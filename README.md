@@ -11,7 +11,8 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 | Part | Status |
 |---|---|
 | Archive of official dengue documents | Working |
-| Bulletin reader and data checks | Next |
+| Weekly and daily report readers with data checks | Working |
+| Automatic daily collection | Next |
 | Climate data | Planned |
 | Forecasting models and evaluation | Planned |
 | Public web app in Sinhala, Tamil and English | Planned |
@@ -33,6 +34,7 @@ cd pipeline
 uv sync
 uv run epinet ndcu-archive   # download new official documents
 uv run epinet ndcu-status    # show what is archived
+uv run epinet cases-build    # read reports into checked tables
 uv run pytest
 ```
 

@@ -136,7 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
     puller.set_defaults(run=_ndcu_pull)
 
     fresh = commands.add_parser("ndcu-fresh", help="fail if collection has stopped")
-    fresh.add_argument("--max-days", type=int, default=3)
+    fresh.add_argument("--max-days", type=int, default=7)
     fresh.set_defaults(run=_ndcu_fresh)
 
     status = commands.add_parser("ndcu-status", help="summarise the archive")

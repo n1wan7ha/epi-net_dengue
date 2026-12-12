@@ -12,7 +12,7 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 |---|---|
 | Archive of official dengue documents | Working |
 | Weekly and daily report readers with data checks | Working |
-| Automatic daily collection | Being set up |
+| Automatic collection | Working |
 | Climate data | Next |
 | Forecasting models and evaluation | Planned |
 | Public web app in Sinhala, Tamil and English | Planned |

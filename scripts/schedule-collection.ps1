@@ -10,7 +10,8 @@ $uv = (Get-Command uv).Source
 if (-not (Test-Path "$root\.env")) { throw "Create $root\.env first. See .env.example" }
 
 $log = "$root\data\collect.log"
-$command = "& '$uv' run --env-file ..\.env epinet ndcu-collect *> '$log'; exit `$LASTEXITCODE"
+# uv treats a backslash in --env-file as an escape, so use a forward slash
+$command = "& '$uv' run --env-file ../.env epinet ndcu-collect *> '$log'; exit `$LASTEXITCODE"
 $task = @{
     TaskName    = "EPI-NET collection"
     Description = "Collects new dengue documents and copies them to cloud storage"

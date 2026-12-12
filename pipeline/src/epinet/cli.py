@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 
 from epinet import build_cases
-from epinet.ingest import collect, ndcu
+from epinet.ingest import collect, history, ndcu
 from epinet.storage import Bucket
 
 BUCKET = "ndcu-raw"
@@ -119,6 +119,37 @@ def _cases_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _history_build(args: argparse.Namespace) -> int:
+    with httpx.Client(timeout=60, follow_redirects=True) as client:
+        path = history.download(client, args.data_dir / "raw" / "denguedatahub")
+    weeks = history.parse(path.read_text(encoding="utf-8"))
+    issues = history.find_issues(weeks)
+    out = args.data_dir / "processed"
+    build_cases.write_csv(
+        out / "history_weekly.csv",
+        ("week_start", "week_end", "unit", "cases"),
+        [(w.start, w.end, unit, cases) for w in weeks for unit, cases in w.cases.items()],
+    )
+    build_cases.write_csv(out / "history_issues.csv", ("week_start", "problem"), issues)
+    print(f"{len(weeks)} weeks, {weeks[0].start} to {weeks[-1].end}, saved in {out}")
+    print(f"Issues for a person to review: {len(issues)}")
+    for start, problem in issues:
+        print(f"  {start}: {problem}")
+
+    bulletins = build_cases.latest_weekly(out / "weekly_cases.csv")
+    if not bulletins:
+        print("Run cases-build first to compare with NDCU bulletins")
+        return 0
+    print("Compared with NDCU bulletins (history moved by this many weeks):")
+    for result in history.compare_lags(weeks, bulletins):
+        print(
+            f"  {result.year} lag {result.lag_weeks:+d}: {result.pairs} values, "
+            f"exact {result.exact / result.pairs:.1%}, difference {result.difference:.1%}, "
+            f"correlation {result.correlation:.3f}"
+        )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="epinet")
     parser.add_argument("--data-dir", type=Path, default=Path("../data"))
@@ -144,6 +175,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     cases = commands.add_parser("cases-build", help="read reports into checked case tables")
     cases.set_defaults(run=_cases_build)
+
+    past = commands.add_parser("history-build", help="load and check the 2006-2026 history")
+    past.set_defaults(run=_history_build)
     return parser
 
 

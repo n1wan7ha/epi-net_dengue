@@ -1,0 +1,26 @@
+code,old_code,name,name_si,name_ta,province,population_2012,population_2024,neighbours
+LKA.001.001,LK11,Colombo,කොළඹ,கொழும்பு,Western,2324349,2375415,Gampaha|Kalutara|Kegalle|Ratnapura
+LKA.001.002,LK12,Gampaha,ගම්පහ,கம்பஹா,Western,2304833,2436142,Colombo|Kegalle|Kurunegala|Puttalam
+LKA.001.003,LK13,Kalutara,කළුතර,களுத்துறை,Western,1221948,1305784,Colombo|Galle|Ratnapura
+LKA.002.001,LK21,Kandy,මහනුවර,கண்டி,Central,1375382,1461895,Badulla|Kegalle|Kurunegala|Matale|Nuwara Eliya
+LKA.002.002,LK22,Matale,මාතලේ,மாத்தளை,Central,484531,526870,Ampara|Anuradhapura|Badulla|Kandy|Kurunegala|Polonnaruwa
+LKA.002.003,LK23,Nuwara Eliya,නුවරඑළිය,நுவரெலியா,Central,711644,725280,Badulla|Kandy|Kegalle|Ratnapura
+LKA.003.001,LK31,Galle,ගාල්ල,காலி,Southern,1063334,1097372,Kalutara|Matara|Ratnapura
+LKA.003.002,LK32,Matara,මාතර,மாத்தறை,Southern,814048,837889,Galle|Hambantota|Ratnapura
+LKA.003.003,LK33,Hambantota,හම්බන්තොට,அம்பாந்தோட்டை,Southern,599903,671418,Ampara|Matara|Monaragala|Ratnapura
+LKA.004.001,LK41,Jaffna,යාපනය,யாழ்ப்பாணம்,Northern,583882,594751,Kilinochchi|Mullaitivu
+LKA.004.002,LK42,Mannar,මන්නාරම,மன்னார்,Northern,99570,123756,Anuradhapura|Kilinochchi|Mullaitivu|Puttalam|Vavuniya
+LKA.004.003,LK43,Vavuniya,වවුනියාව,வவுனியா,Northern,172115,172312,Anuradhapura|Mannar|Mullaitivu
+LKA.004.004,LK44,Mullaitivu,මුලතිව්,முல்லைத்தீவு,Northern,92238,122619,Anuradhapura|Jaffna|Kilinochchi|Mannar|Trincomalee|Vavuniya
+LKA.004.005,LK45,Kilinochchi,කිලිනොච්චිය,கிளிநொச்சி,Northern,113510,136710,Jaffna|Mannar|Mullaitivu
+LKA.005.001,LK51,Batticaloa,මඩකලපුව,மட்டக்களப்பு,Eastern,526567,595918,Ampara|Polonnaruwa|Trincomalee
+LKA.005.002,LK52,Ampara,අම්පාර,அம்பாறை,Eastern,649402,744551,Badulla|Batticaloa|Hambantota|Matale|Monaragala|Polonnaruwa
+LKA.005.003,LK53,Trincomalee,ත්‍රිකුණාමලය,திருகோணமலை,Eastern,379541,442745,Anuradhapura|Batticaloa|Mullaitivu|Polonnaruwa
+LKA.006.001,LK61,Kurunegala,කුරුණෑගල,குருநாகல்,North Western,1618465,1768156,Anuradhapura|Gampaha|Kandy|Kegalle|Matale|Puttalam
+LKA.006.002,LK62,Puttalam,පුත්තලම,புத்தளம்,North Western,762396,818816,Anuradhapura|Gampaha|Kurunegala|Mannar
+LKA.007.001,LK71,Anuradhapura,අනුරාධපුරය,அனுராதபுரம்,North Central,860575,960080,Kurunegala|Mannar|Matale|Mullaitivu|Polonnaruwa|Puttalam|Trincomalee|Vavuniya
+LKA.007.002,LK72,Polonnaruwa,පොළොන්නරුව,பொலன்னறுவை,North Central,406088,447530,Ampara|Anuradhapura|Batticaloa|Matale|Trincomalee
+LKA.008.001,LK81,Badulla,බදුල්ල,பதுளை,Uva,815405,872307,Ampara|Kandy|Matale|Monaragala|Nuwara Eliya|Ratnapura
+LKA.008.002,LK82,Monaragala,මොණරාගල,மொணராகலை,Uva,451058,527585,Ampara|Badulla|Hambantota|Ratnapura
+LKA.009.001,LK91,Ratnapura,රත්නපුර,இரத்தினபுரி,Sabaragamuwa,1088007,1145423,Badulla|Colombo|Galle|Hambantota|Kalutara|Kegalle|Matara|Monaragala|Nuwara Eliya
+LKA.009.002,LK92,Kegalle,කෑගල්ල,கேகாலை,Sabaragamuwa,840648,870476,Colombo|Gampaha|Kandy|Kurunegala|Nuwara Eliya|Ratnapura

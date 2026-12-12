@@ -4,8 +4,6 @@ on:
   schedule:
     - cron: "40 3 * * *" # 09:10 in Sri Lanka
   workflow_dispatch:
-  push:
-    branches: [feat/cloud-collection]
 
 permissions:
   contents: read

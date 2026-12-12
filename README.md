@@ -13,6 +13,7 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 | Archive of official dengue documents | Working |
 | Weekly and daily report readers with data checks | Working |
 | Automatic collection | Working |
+| District table and 2006-2026 case history | Working |
 | Climate data | Next |
 | Forecasting models and evaluation | Planned |
 | Public web app in Sinhala, Tamil and English | Planned |
@@ -35,6 +36,7 @@ uv sync
 uv run epinet ndcu-archive   # download new official documents
 uv run epinet ndcu-status    # show what is archived
 uv run epinet cases-build    # read reports into checked tables
+uv run epinet history-build  # load and check the 2006-2026 history
 uv run pytest
 ```
 
@@ -62,7 +64,9 @@ docs/decisions/   why important choices were made
 ## Data sources
 
 - [National Dengue Control Unit](https://www.dengue.health.gov.lk/weekly-report/), Ministry of Health, Sri Lanka
-- [denguedatahub](https://github.com/thiyangt/denguedatahub) by Thiyanga S. Talagala, for historical weekly cases (planned)
+- [denguedatahub](https://github.com/thiyangt/denguedatahub) by Thiyanga S. Talagala (GPL-3), for historical weekly cases from the Epidemiology Unit's reports. It is downloaded when needed and not copied here
+- [Census of Population and Housing 2024](https://www.statistics.gov.lk/Resource/en/Population/CPH_2024/CPH2024_Final_Eng.pdf), Department of Census and Statistics, Sri Lanka, for district populations
+- [Sri Lanka administrative boundaries](https://data.humdata.org/dataset/cod-ab-lka), OCHA (CC BY-IGO), for district codes and neighbours
 
 Source data belongs to its publishers and keeps its own terms.
 

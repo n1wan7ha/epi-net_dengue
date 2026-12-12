@@ -98,6 +98,19 @@ def write_csv(path: Path, header: Sequence[str], rows: Iterable[Sequence[object]
         writer.writerows(rows)
 
 
+def latest_weekly(path: Path) -> dict[date, dict[str, int]]:
+    """Read the newest bulletin value for each week and unit. Skip failed checks."""
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = sorted(csv.DictReader(handle), key=lambda r: r["available_at"])
+    latest: dict[date, dict[str, int]] = defaultdict(dict)
+    for row in rows:
+        if row["measure"] == "weekly" and row["check"] != Check.MISMATCH:
+            latest[date.fromisoformat(row["week_end"])][row["unit"]] = int(row["cases"])
+    return dict(latest)
+
+
 @dataclass(frozen=True)
 class Comparison:
     """How well weekly counts rebuilt from daily updates match the bulletins."""

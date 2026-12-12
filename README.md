@@ -12,8 +12,8 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 |---|---|
 | Archive of official dengue documents | Working |
 | Weekly and daily report readers with data checks | Working |
-| Automatic daily collection | Next |
-| Climate data | Planned |
+| Automatic daily collection | Working |
+| Climate data | Next |
 | Forecasting models and evaluation | Planned |
 | Public web app in Sinhala, Tamil and English | Planned |
 | Demo tools for health officers, with an offline Android app | Planned |
@@ -38,12 +38,20 @@ uv run epinet cases-build    # read reports into checked tables
 uv run pytest
 ```
 
+A [scheduled job](.github/workflows/collect.yml) collects new documents every day into private cloud storage. To use your own storage, create a private Supabase bucket called `ndcu-raw`, copy `.env.example` to `.env`, fill it in, and run:
+
+```bash
+uv run --env-file ../.env epinet ndcu-collect   # site to cloud
+uv run --env-file ../.env epinet ndcu-pull      # cloud to this computer
+```
+
 Downloaded files are stored in `data/raw/` and are not part of this repository. `data/manifests/` lists each file with its source address, upload time and SHA-256 hash.
 
 ## Layout
 
 ```
 pipeline/         data collection and forecasting (Python)
+notebooks/        model training on Google Colab
 data/manifests/   record of every source file
 docs/decisions/   why important choices were made
 ```

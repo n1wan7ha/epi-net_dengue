@@ -3,32 +3,75 @@
 from __future__ import annotations
 
 import argparse
+import os
 from collections import Counter
 from pathlib import Path
 
 import httpx
 
 from epinet import build_cases
-from epinet.ingest import ndcu
+from epinet.ingest import collect, ndcu
+from epinet.storage import Bucket
+
+BUCKET = "ndcu-raw"
 
 
-def _ndcu_archive(args: argparse.Namespace) -> int:
-    with httpx.Client(
+def _site() -> httpx.Client:
+    return httpx.Client(
         headers={"User-Agent": ndcu.USER_AGENT},
         timeout=60,
         follow_redirects=True,
         transport=httpx.HTTPTransport(retries=3),
-    ) as client:
+    )
+
+
+def _bucket() -> Bucket:
+    try:
+        return Bucket(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"], BUCKET)
+    except KeyError as missing:
+        raise SystemExit(f"Set {missing.args[0]} first. See .env.example") from None
+
+
+def _report(added: int, failures: list[str]) -> int:
+    print(f"Archived {added} new file version(s), {len(failures)} failure(s)")
+    for failure in failures:
+        print(f"  FAILED {failure}")
+    return 1 if failures else 0
+
+
+def _ndcu_archive(args: argparse.Namespace) -> int:
+    with _site() as site:
         added, failures = ndcu.archive(
-            client,
+            site,
             args.data_dir / "raw" / "ndcu",
             args.data_dir / "manifests" / "ndcu.csv",
             recheck=args.recheck,
         )
-    print(f"Archived {len(added)} new file version(s), {len(failures)} failure(s)")
-    for failure in failures:
-        print(f"  FAILED {failure}")
-    return 1 if failures else 0
+    return _report(len(added), failures)
+
+
+def _ndcu_collect(args: argparse.Namespace) -> int:
+    with _site() as site, _bucket() as bucket:
+        result = collect.collect(
+            site,
+            bucket,
+            args.data_dir / "raw" / "ndcu",
+            args.data_dir / "manifests" / "ndcu.csv",
+            recheck=args.recheck,
+        )
+    for row in result.added:
+        print(f"  NEW {row.kind} {row.period_end} {ndcu.file_name(row.url)}")
+    print(f"Uploaded {result.uploaded} file(s) to cloud storage")
+    return _report(len(result.added), result.failures)
+
+
+def _ndcu_pull(args: argparse.Namespace) -> int:
+    with _bucket() as bucket:
+        saved = collect.pull(
+            bucket, args.data_dir / "raw" / "ndcu", args.data_dir / "manifests" / "ndcu.csv"
+        )
+    print(f"Downloaded {saved} file(s) from cloud storage")
+    return 0
 
 
 def _ndcu_status(args: argparse.Namespace) -> int:
@@ -74,6 +117,13 @@ def build_parser() -> argparse.ArgumentParser:
     archive = commands.add_parser("ndcu-archive", help="download new NDCU documents")
     archive.add_argument("--recheck", action="store_true", help="look for silent replacements")
     archive.set_defaults(run=_ndcu_archive)
+
+    collector = commands.add_parser("ndcu-collect", help="archive new documents in the cloud")
+    collector.add_argument("--recheck", action="store_true", help="look for silent replacements")
+    collector.set_defaults(run=_ndcu_collect)
+
+    puller = commands.add_parser("ndcu-pull", help="copy the cloud archive to this computer")
+    puller.set_defaults(run=_ndcu_pull)
 
     status = commands.add_parser("ndcu-status", help="summarise the archive")
     status.set_defaults(run=_ndcu_status)

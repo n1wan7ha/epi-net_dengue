@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from dataclasses import asdict, dataclass, fields
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -104,23 +105,30 @@ def list_media(client: httpx.Client) -> Iterator[MediaItem]:
             page += 1
 
 
+def parse_manifest(text: str) -> list[ManifestRow]:
+    return [
+        ManifestRow(
+            kind=row["kind"],
+            period_end=row["period_end"],
+            uploaded_at=row["uploaded_at"],
+            modified_at=row["modified_at"],
+            retrieved_at=row["retrieved_at"],
+            sha256=row["sha256"],
+            size_bytes=int(row["size_bytes"]),
+            url=row["url"],
+        )
+        for row in csv.DictReader(io.StringIO(text, newline=""))
+    ]
+
+
 def read_manifest(path: Path) -> list[ManifestRow]:
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8", newline="") as handle:
-        return [
-            ManifestRow(
-                kind=row["kind"],
-                period_end=row["period_end"],
-                uploaded_at=row["uploaded_at"],
-                modified_at=row["modified_at"],
-                retrieved_at=row["retrieved_at"],
-                sha256=row["sha256"],
-                size_bytes=int(row["size_bytes"]),
-                url=row["url"],
-            )
-            for row in csv.DictReader(handle)
-        ]
+    return parse_manifest(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
+def write_manifest(path: Path, rows: list[ManifestRow]) -> None:
+    path.unlink(missing_ok=True)
+    for row in rows:
+        _append(path, row)
 
 
 def _append(path: Path, row: ManifestRow) -> None:
@@ -135,9 +143,21 @@ def _append(path: Path, row: ManifestRow) -> None:
         writer.writerow(asdict(row))
 
 
+def archive_key(row: ManifestRow) -> str:
+    """Name of a stored file, the same on disk and in the cloud."""
+    return f"{row.kind}/{row.sha256}{Path(file_name(row.url)).suffix.lower()}"
+
+
 def archive_path(raw_dir: Path, row: ManifestRow) -> Path:
-    suffix = Path(file_name(row.url)).suffix.lower()
-    return raw_dir / row.kind / f"{row.sha256}{suffix}"
+    return raw_dir / archive_key(row)
+
+
+def save(target: Path, content: bytes) -> None:
+    """Write a file in one step, so a crash cannot leave half of it."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(".part")
+    partial.write_bytes(content)
+    partial.replace(target)
 
 
 def _check_content(url: str, content: bytes) -> None:
@@ -155,21 +175,28 @@ def archive(
     *,
     recheck: bool = False,
     delay_seconds: float = 0.5,
+    stored: Collection[str] = (),
 ) -> tuple[list[ManifestRow], list[str]]:
     """Download new or changed documents. Return the new rows and any failures.
 
     With recheck, known files are downloaded again to find silent replacements.
-    One bad file does not stop the rest.
+    One bad file does not stop the rest. Files named in stored are kept
+    elsewhere, so they are not downloaded just because they are missing here.
     """
     rows = read_manifest(manifest_path)
     seen_versions = {(row.url, row.sha256) for row in rows}
     seen_listings = {
-        (row.url, row.modified_at) for row in rows if archive_path(raw_dir, row).exists()
+        (row.url, row.modified_at)
+        for row in rows
+        if archive_key(row) in stored or archive_path(raw_dir, row).exists()
     }
     added: list[ManifestRow] = []
     failures: list[str] = []
 
-    for item in list(list_media(client)):
+    listing = list(list_media(client))
+    if not listing:
+        raise NdcuError("The site listed no documents, so its address or format may have changed")
+    for item in listing:
         try:
             found = classify(file_name(item.url))
             if found is None:
@@ -197,10 +224,7 @@ def archive(
         )
         target = archive_path(raw_dir, row)
         if not target.exists():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            partial = target.with_suffix(".part")
-            partial.write_bytes(response.content)
-            partial.replace(target)
+            save(target, response.content)
         if (row.url, row.sha256) not in seen_versions:
             _append(manifest_path, row)
             seen_versions.add((row.url, row.sha256))

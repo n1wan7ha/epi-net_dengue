@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -17,6 +18,7 @@ from epinet.ingest import ndcu
 from epinet.storage import Bucket
 
 MANIFEST = "manifest.csv"
+LAST_SUCCESS = "last-success.txt"
 CONTENT_TYPES = {".pdf": "application/pdf", ".csv": "text/csv"}
 
 
@@ -80,7 +82,16 @@ def collect(
         stored.add(key)
         uploaded += 1
     bucket.write(MANIFEST, manifest_path.read_bytes(), "text/csv")
+    if not failures:
+        bucket.write(LAST_SUCCESS, datetime.now(UTC).isoformat().encode(), "text/plain")
     return Result(added, uploaded, failures)
+
+
+def time_since_success(bucket: Bucket) -> timedelta | None:
+    """Return how long ago a collection last finished cleanly, or None if never."""
+    if LAST_SUCCESS not in bucket.names():
+        return None
+    return datetime.now(UTC) - datetime.fromisoformat(bucket.read(LAST_SUCCESS).decode())
 
 
 def pull(bucket: Bucket, raw_dir: Path, manifest_path: Path) -> int:

@@ -74,6 +74,16 @@ def _ndcu_pull(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ndcu_fresh(args: argparse.Namespace) -> int:
+    with _bucket() as bucket:
+        age = collect.time_since_success(bucket)
+    if age is None:
+        print("No collection has finished successfully yet")
+        return 1
+    print(f"Last successful collection: {age.total_seconds() / 3600:.1f} hours ago")
+    return 1 if age.days >= args.max_days else 0
+
+
 def _ndcu_status(args: argparse.Namespace) -> int:
     rows = ndcu.read_manifest(args.data_dir / "manifests" / "ndcu.csv")
     for kind, count in sorted(Counter(row.kind for row in rows).items()):
@@ -124,6 +134,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     puller = commands.add_parser("ndcu-pull", help="copy the cloud archive to this computer")
     puller.set_defaults(run=_ndcu_pull)
+
+    fresh = commands.add_parser("ndcu-fresh", help="fail if collection has stopped")
+    fresh.add_argument("--max-days", type=int, default=3)
+    fresh.set_defaults(run=_ndcu_fresh)
 
     status = commands.add_parser("ndcu-status", help="summarise the archive")
     status.set_defaults(run=_ndcu_status)

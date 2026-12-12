@@ -1,0 +1,28 @@
+name: Watch collection
+
+on:
+  schedule:
+    - cron: "40 3 * * *" # 09:10 in Sri Lanka
+  workflow_dispatch:
+  push:
+    branches: [feat/cloud-collection]
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --no-dev
+      - name: Fail if collection has stopped
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: uv run --no-dev epinet ndcu-fresh

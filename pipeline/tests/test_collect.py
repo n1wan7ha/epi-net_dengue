@@ -52,7 +52,7 @@ def run(site: FakeSite, cloud: FakeCloud, root: Path, *, recheck: bool = False) 
 def test_fresh_computer_downloads_only_new_documents(tmp_path: Path) -> None:
     site, cloud = FakeSite({WEEKLY: b"%PDF-1.7 48"}), FakeCloud()
     assert run(site, cloud, tmp_path / "monday").uploaded == 1
-    assert cloud.writes[-1] == collect.MANIFEST
+    assert cloud.writes[-2:] == [collect.MANIFEST, collect.LAST_SUCCESS]
 
     site.files[f"{BASE}/Weekly-Dengue-Update-2026-Week-49.pdf"] = b"%PDF-1.7 49"
     result = run(site, cloud, tmp_path / "tuesday")
@@ -77,6 +77,8 @@ def test_lost_version_is_reported(tmp_path: Path) -> None:
     cloud.files = {collect.MANIFEST: cloud.files[collect.MANIFEST]}
     site.files[WEEKLY] = b"%PDF-1.7 second"
     assert len(run(site, cloud, tmp_path / "b").failures) == 1
+    with cloud.bucket() as bucket:
+        assert collect.time_since_success(bucket) is None
 
 
 def test_pull_restores_files_and_rejects_damaged_ones(tmp_path: Path) -> None:

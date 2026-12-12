@@ -1,1 +1,58 @@
-# epi-net_dengue
+# EPI-NET
+
+**Early Predictive Intelligence Network for Spatial Dengue Outbreaks**
+
+Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI-NET aims to turn them into data automatically, combine them with weather data, and forecast cases for all 25 districts up to five weeks ahead, with an honest range of uncertainty.
+
+> **Status: early development.** There are no forecasts yet. EPI-NET is an independent research project. It is not medical advice and not a Ministry of Health product.
+
+## Progress
+
+| Part | Status |
+|---|---|
+| Archive of official dengue documents | Working |
+| Bulletin reader and data checks | Next |
+| Climate data | Planned |
+| Forecasting models and evaluation | Planned |
+| Public web app in Sinhala, Tamil and English | Planned |
+| Demo tools for health officers, with an offline Android app | Planned |
+
+## How it will work
+
+1. **Collect** official bulletins and weather data, recording when each value became public.
+2. **Check** every bulletin against its own totals. Anything doubtful goes to a person.
+3. **Forecast** with statistical models, machine learning and time series foundation models, all tested in the same way.
+4. **Publish** forecasts with their uncertainty, then score them against what really happened.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/). It installs the right Python version for you.
+
+```bash
+cd pipeline
+uv sync
+uv run epinet ndcu-archive   # download new official documents
+uv run epinet ndcu-status    # show what is archived
+uv run pytest
+```
+
+Downloaded files are stored in `data/raw/` and are not part of this repository. `data/manifests/` lists each file with its source address, upload time and SHA-256 hash.
+
+## Layout
+
+```
+pipeline/         data collection and forecasting (Python)
+data/manifests/   record of every source file
+docs/decisions/   why important choices were made
+```
+
+## Data sources
+
+- [National Dengue Control Unit](https://www.dengue.health.gov.lk/weekly-report/), Ministry of Health, Sri Lanka
+- [denguedatahub](https://github.com/thiyangt/denguedatahub) by Thiyanga S. Talagala, for historical weekly cases (planned)
+
+Source data belongs to its publishers and keeps its own terms.
+
+## Licence
+
+Code: [Apache-2.0](LICENSE). Created by [Niwantha Sithumal](https://github.com/n1wan7ha).

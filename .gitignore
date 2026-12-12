@@ -1,0 +1,57 @@
+# --- Private working files (never publish) ---
+/resources/
+/CLAUDE.md
+/CLAUDE.local.md
+/DEV_PLAN.md
+/learning/
+/.claude/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*service-account*.json
+google-services.json
+
+# --- Data and model artefacts (rebuilt by the pipelines) ---
+/data/*
+!/data/manifests/
+*.duckdb
+*.parquet
+*.joblib
+mlruns/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# --- Android ---
+.gradle/
+local.properties
+/android/**/build/
+*.apk
+*.aab
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

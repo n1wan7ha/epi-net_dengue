@@ -12,12 +12,18 @@ jobs:
   pipeline:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        # 3.13 is what Google Colab runs
+        python: ["3.12", "3.13"]
     defaults:
       run:
         working-directory: pipeline
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
       - run: uv sync --locked
       - run: uv run ruff format --check .
       - run: uv run ruff check .

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import httpx
 
+from epinet import build_cases
 from epinet.ingest import ndcu
 
 
@@ -41,6 +42,30 @@ def _ndcu_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cases_build(args: argparse.Namespace) -> int:
+    tables = build_cases.build(
+        args.data_dir / "raw" / "ndcu", args.data_dir / "manifests" / "ndcu.csv"
+    )
+    out = args.data_dir / "processed"
+    build_cases.write_csv(out / "weekly_cases.csv", build_cases.WEEKLY_HEADER, tables.weekly)
+    build_cases.write_csv(out / "daily_cumulative.csv", build_cases.DAILY_HEADER, tables.daily)
+    build_cases.write_csv(out / "issues.csv", build_cases.ISSUE_HEADER, tables.issues)
+    print(f"Read {tables.documents} documents into {out}")
+    print(f"Weekly values: {len(tables.weekly)}, daily values: {len(tables.daily)}")
+    print(f"Issues for a person to review: {len(tables.issues)}")
+    for kind, name, problem, _ in tables.issues:
+        print(f"  [{kind}] {name}: {problem}")
+
+    result = build_cases.compare(tables)
+    if result.pairs:
+        print(f"Daily updates against bulletins, {result.weeks} weeks, {result.pairs} values:")
+        print(f"  exact match {result.exact / result.pairs:.1%}")
+        print(f"  within 5% or 2 cases {result.within_5_percent_or_2 / result.pairs:.1%}")
+        print(f"  total cases {result.daily_total} against {result.bulletin_total}")
+        print(f"  daily source is earlier by {result.median_days_earlier:.1f} days (median)")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="epinet")
     parser.add_argument("--data-dir", type=Path, default=Path("../data"))
@@ -52,6 +77,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     status = commands.add_parser("ndcu-status", help="summarise the archive")
     status.set_defaults(run=_ndcu_status)
+
+    cases = commands.add_parser("cases-build", help="read reports into checked case tables")
+    cases.set_defaults(run=_cases_build)
     return parser
 
 

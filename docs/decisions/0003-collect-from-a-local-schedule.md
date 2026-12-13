@@ -8,7 +8,7 @@ Daily updates can disappear from the source site, and a file that was never save
 
 ## Decision
 
-- A scheduled task on a computer in Sri Lanka collects twice a day. If the computer was off, the task runs when it is next on.
+- A scheduled task on a computer in Sri Lanka collects twice a day. If the computer was off, the task runs when it is next on, and it retries for about 25 minutes in case the network is not ready.
 - Every file and the live manifest are copied to a private Supabase bucket, so the archive survives the loss of that computer.
 - A GitHub Actions job checks once a day that the last successful collection is recent. If it is seven or more days old, the job fails and GitHub emails the owner.
 - We do not use proxies to get around the connection problem.

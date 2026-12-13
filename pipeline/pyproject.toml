@@ -9,6 +9,9 @@ dependencies = [
     "pdfplumber>=0.11.11",
 ]
 
+[project.optional-dependencies]
+climate = ["earthengine-api>=1.4"]
+
 [project.scripts]
 epinet = "epinet.cli:main"
 
@@ -31,6 +34,10 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PTH", "RUF"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = "ee.*"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

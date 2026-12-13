@@ -5,12 +5,13 @@ from __future__ import annotations
 import argparse
 import os
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 
 from epinet import build_cases
-from epinet.ingest import collect, history, ndcu
+from epinet.ingest import climate, collect, history, ndcu
 from epinet.storage import Bucket
 
 BUCKET = "ndcu-raw"
@@ -150,6 +151,21 @@ def _history_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _climate_build(args: argparse.Namespace) -> int:
+    project = os.environ.get("EARTHENGINE_PROJECT")
+    if not project:
+        raise SystemExit("Set EARTHENGINE_PROJECT first. See .env.example")
+    raw_dir = args.data_dir / "raw" / "climate"
+    newest = climate.download(climate.earth_engine(project), raw_dir, datetime.now(UTC).date())
+    rows = list(climate.table(raw_dir))
+    out = args.data_dir / "processed" / "climate_daily.csv"
+    build_cases.write_csv(out, climate.HEADER, rows)
+    print(f"{len(rows)} rows saved in {out}")
+    for key, day in newest.items():
+        print(f"  {key}: complete from {climate.START} to {day}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="epinet")
     parser.add_argument("--data-dir", type=Path, default=Path("../data"))
@@ -178,6 +194,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     past = commands.add_parser("history-build", help="load and check the 2006-2026 history")
     past.set_defaults(run=_history_build)
+
+    weather = commands.add_parser("climate-build", help="load daily climate for each district")
+    weather.set_defaults(run=_climate_build)
     return parser
 
 

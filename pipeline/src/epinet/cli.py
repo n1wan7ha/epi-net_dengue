@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import statistics
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
@@ -163,6 +164,12 @@ def _climate_build(args: argparse.Namespace) -> int:
     print(f"{len(rows)} rows saved in {out}")
     for key, day in newest.items():
         print(f"  {key}: complete from {climate.START} to {day}")
+    agreement = climate.rain_agreement(rows)
+    lowest = min(agreement, key=lambda name: agreement[name])
+    print(
+        "Weekly rain, CHIRPS against ERA5-Land: median correlation "
+        f"{statistics.median(agreement.values()):.2f}, lowest {agreement[lowest]:.2f} in {lowest}"
+    )
     return 0
 
 

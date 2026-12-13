@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import statistics
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
@@ -165,7 +166,10 @@ def table(raw_dir: Path) -> Iterable[tuple[object, ...]]:
     for product in (CHIRPS, ERA5_LAND):
         for path in sorted((raw_dir / product.key).glob("*.json")):
             for row in json.loads(path.read_text(encoding="utf-8"))["rows"]:
-                joined[row["date"], row["name"]].update({b: row[b] for b in product.bands})
+                joined[row["date"], row["name"]].update(
+                    # A dry day arrives as the whole number 0.
+                    {b: float(row[b]) for b in product.bands}
+                )
     for (day, name), v in sorted(joined.items()):
         era5: tuple[object, ...] = ("",) * 6
         if "temperature_2m" in v:
@@ -176,3 +180,19 @@ def table(raw_dir: Path) -> Iterable[tuple[object, ...]]:
             era5 = tuple(round(n, 2) for n in numbers)
         chirps = round(v["precipitation"], 2) if "precipitation" in v else ""
         yield (day, name, chirps, *era5)
+
+
+def rain_agreement(rows: Iterable[tuple[object, ...]]) -> dict[str, float]:
+    """Correlate weekly rain (Monday to Sunday) from the two products, by district."""
+    weeks: dict[tuple[str, date], list[tuple[float, float]]] = defaultdict(list)
+    for day_text, name, chirps, era5, *_ in rows:
+        if isinstance(chirps, float) and isinstance(era5, float):
+            day = date.fromisoformat(str(day_text))
+            weeks[str(name), day - timedelta(days=day.weekday())].append((chirps, era5))
+    totals: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    for (name, _), days in weeks.items():
+        if len(days) == 7:
+            totals[name].append((sum(c for c, _ in days), sum(e for _, e in days)))
+    return {
+        name: statistics.correlation(*zip(*pairs, strict=True)) for name, pairs in totals.items()
+    }

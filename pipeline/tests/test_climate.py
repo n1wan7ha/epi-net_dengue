@@ -56,6 +56,13 @@ def test_table_converts_units_and_leaves_late_rain_empty(tmp_path: Path) -> None
     assert rows["2006-08-01", "Galle"][0] == ""
 
 
+def test_dry_days_count_as_numbers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(VALUES, "precipitation", 0)
+    climate.download(FakeEarthEngine(), tmp_path, date(2006, 9, 1))
+    first = next(iter(climate.table(tmp_path)))
+    assert isinstance(first[2], float)
+
+
 def test_gaps_are_rejected() -> None:
     start, end = date(2006, 1, 1), date(2006, 6, 30)
     rows = FakeEarthEngine()(CHIRPS, start, end)
@@ -66,6 +73,15 @@ def test_gaps_are_rejected() -> None:
         climate.check(CHIRPS, rows[1:], start, end)
     with pytest.raises(climate.ClimateError, match="no "):
         climate.check(ERA5_LAND, rows, start, end)
+
+
+def test_rain_agreement_uses_whole_weeks_only() -> None:
+    monday = date(2026, 1, 5)
+    rows = [
+        ((monday + timedelta(days=i)).isoformat(), "Galle", float(i), 2.0 * i) for i in range(21)
+    ]
+    part = [((monday + timedelta(days=21)).isoformat(), "Galle", 500.0, 0.0)]
+    assert climate.rain_agreement(rows + part)["Galle"] == pytest.approx(1)
 
 
 def test_humidity_is_never_above_100() -> None:

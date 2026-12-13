@@ -14,7 +14,7 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 | Weekly and daily report readers with data checks | Working |
 | Automatic collection | Working |
 | District table and 2006-2026 case history | Working |
-| Climate data | Next |
+| Climate data for each district from 2006 | Working |
 | Forecasting models and evaluation | Planned |
 | Public web app in Sinhala, Tamil and English | Planned |
 | Demo tools for health officers, with an offline Android app | Planned |
@@ -38,6 +38,13 @@ uv run epinet ndcu-status    # show what is archived
 uv run epinet cases-build    # read reports into checked tables
 uv run epinet history-build  # load and check the 2006-2026 history
 uv run pytest
+```
+
+Climate data needs a Google Earth Engine project. Set `EARTHENGINE_PROJECT` in `.env`, then run:
+
+```bash
+uv run --extra climate earthengine authenticate   # once
+uv run --extra climate --env-file ../.env epinet climate-build
 ```
 
 New documents are collected twice a day by a scheduled task and copied to private cloud storage. [A daily check](.github/workflows/watch-collection.yml) raises an alarm if that stops. To use your own storage, create a private Supabase bucket called `ndcu-raw`, copy `.env.example` to `.env`, fill it in, and run:
@@ -66,7 +73,9 @@ docs/decisions/   why important choices were made
 - [National Dengue Control Unit](https://www.dengue.health.gov.lk/weekly-report/), Ministry of Health, Sri Lanka
 - [denguedatahub](https://github.com/thiyangt/denguedatahub) by Thiyanga S. Talagala (GPL-3), for historical weekly cases from the Epidemiology Unit's reports. It is downloaded when needed and not copied here
 - [Census of Population and Housing 2024](https://www.statistics.gov.lk/Resource/en/Population/CPH_2024/CPH2024_Final_Eng.pdf), Department of Census and Statistics, Sri Lanka, for district populations
-- [Sri Lanka administrative boundaries](https://data.humdata.org/dataset/cod-ab-lka), OCHA (CC BY-IGO), for district codes and neighbours
+- [Sri Lanka administrative boundaries](https://data.humdata.org/dataset/cod-ab-lka), OCHA (CC BY-IGO), for district codes, neighbours and a simplified map
+- [CHIRPS v3](https://doi.org/10.15780/G2JQ0P), Climate Hazards Center, UC Santa Barbara, for rainfall
+- [ERA5-Land](https://doi.org/10.24381/cds.e2161bac), Muñoz Sabater (2019), for temperature, humidity and recent rainfall. Generated using Copernicus Climate Change Service information 2026
 
 Source data belongs to its publishers and keeps its own terms.
 

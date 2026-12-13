@@ -11,7 +11,9 @@ if (-not (Test-Path "$root\.env")) { throw "Create $root\.env first. See .env.ex
 
 $log = "$root\data\collect.log"
 # uv treats a backslash in --env-file as an escape, so use a forward slash
-$command = "& '$uv' run --env-file ../.env epinet ndcu-collect *> '$log'; exit `$LASTEXITCODE"
+# After waking, the laptop may not be online yet, so try up to 6 times, 5 minutes apart
+$command = "foreach (`$try in 1..6) { & '$uv' run --env-file ../.env epinet ndcu-collect *> '$log'; " +
+    "if (`$LASTEXITCODE -eq 0) { exit 0 }; if (`$try -lt 6) { Start-Sleep 300 } }; exit 1"
 $task = @{
     TaskName    = "EPI-NET collection"
     Description = "Collects new dengue documents and copies them to cloud storage"
@@ -19,7 +21,7 @@ $task = @{
         -Argument "-NoProfile -WindowStyle Hidden -Command `"$command`""
     Trigger     = @((New-ScheduledTaskTrigger -Daily -At "07:00"), (New-ScheduledTaskTrigger -Daily -At "19:00"))
     Settings    = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable `
-        -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+        -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 1)
 }
 if ($PSCmdlet.ShouldProcess($task.TaskName, "Register scheduled task")) {
     Register-ScheduledTask @task -Force | Out-Null

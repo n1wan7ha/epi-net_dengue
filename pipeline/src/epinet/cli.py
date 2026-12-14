@@ -125,6 +125,26 @@ def _cases_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ocr_benchmark(args: argparse.Namespace) -> int:
+    from epinet import ocr_benchmark
+
+    results = ocr_benchmark.run(
+        args.data_dir / "raw" / "ndcu",
+        args.data_dir / "manifests" / "ndcu.csv",
+        ocr_benchmark.DAMAGES,
+        args.every,
+    )
+    print("kind    picture           reports read  numbers correct  wrong and not noticed")
+    for (kind, damage), scored in results.items():
+        scores = [score for _, score in scored]
+        cells = sum(score.cells for score in scores)
+        read = f"{sum(score.was_read for score in scores)}/{len(scores)}"
+        correct = sum(score.correct for score in scores) / cells
+        unnoticed = sum(score.unnoticed for score in scores)
+        print(f"{kind:7} {damage:17} {read:>12} {correct:>16.2%} {unnoticed:>15} of {cells}")
+    return 0
+
+
 def _history_build(args: argparse.Namespace) -> int:
     with httpx.Client(timeout=60, follow_redirects=True) as client:
         path = history.download(client, args.data_dir / "raw" / "denguedatahub")
@@ -205,6 +225,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     cases = commands.add_parser("cases-build", help="read reports into checked case tables")
     cases.set_defaults(run=_cases_build)
+
+    pictures = commands.add_parser("ocr-benchmark", help="test OCR on reports we can already read")
+    pictures.add_argument("--every", type=int, default=1, help="use every nth report")
+    pictures.set_defaults(run=_ocr_benchmark)
 
     past = commands.add_parser("history-build", help="load and check the 2006-2026 history")
     past.set_defaults(run=_history_build)

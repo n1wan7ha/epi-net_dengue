@@ -11,6 +11,9 @@ dependencies = [
 
 [project.optional-dependencies]
 climate = ["earthengine-api>=1.4"]
+ocr = [
+    "opencv-python-headless>=4.10",
+]
 
 [project.scripts]
 epinet = "epinet.cli:main"

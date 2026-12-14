@@ -6,7 +6,7 @@ import argparse
 import os
 import statistics
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -54,6 +54,10 @@ def _ndcu_archive(args: argparse.Namespace) -> int:
 
 def _ndcu_collect(args: argparse.Namespace) -> int:
     with _site() as site, _bucket() as bucket:
+        age = collect.time_since_success(bucket) if args.skip_hours else None
+        if age is not None and age < timedelta(hours=args.skip_hours):
+            print(f"Skipped: last collected {age.total_seconds() / 3600:.1f} hours ago")
+            return 0
         result = collect.collect(
             site,
             bucket,
@@ -184,6 +188,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     collector = commands.add_parser("ndcu-collect", help="archive new documents in the cloud")
     collector.add_argument("--recheck", action="store_true", help="look for silent replacements")
+    collector.add_argument(
+        "--skip-hours", type=float, default=0, help="do nothing if the last success is newer"
+    )
     collector.set_defaults(run=_ndcu_collect)
 
     puller = commands.add_parser("ndcu-pull", help="copy the cloud archive to this computer")
@@ -209,7 +216,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    result: int = args.run(args)
+    try:
+        result: int = args.run(args)
+    except httpx.TransportError as error:
+        raise SystemExit(f"Network problem: {error}") from None
     return result
 
 

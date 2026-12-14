@@ -5,6 +5,7 @@ import httpx
 import pytest
 from test_ndcu import BASE, WEEKLY, FakeSite
 
+from epinet import cli
 from epinet.ingest import collect, ndcu
 from epinet.storage import Bucket
 
@@ -101,3 +102,22 @@ def test_merge_keeps_the_first_time_a_version_was_seen() -> None:
 def test_empty_listing_is_an_error(tmp_path: Path) -> None:
     with pytest.raises(ndcu.NdcuError):
         run(FakeSite({}), FakeCloud(), tmp_path)
+
+
+def test_recent_success_is_skipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    site, cloud = FakeSite({WEEKLY: b"%PDF-1.7 48"}), FakeCloud()
+    monkeypatch.setattr(cli, "_site", site.client)
+    monkeypatch.setattr(cli, "_bucket", cloud.bucket)
+    command = ["epinet", "--data-dir", str(tmp_path), "ndcu-collect", "--skip-hours", "10"]
+    monkeypatch.setattr("sys.argv", command)
+
+    assert cli.main() == 0
+    assert "Archived 1" in capsys.readouterr().out
+    assert cli.main() == 0
+    assert "Skipped" in capsys.readouterr().out
+
+    cloud.files[collect.LAST_SUCCESS] = b"2026-01-01T00:00:00+00:00"
+    assert cli.main() == 0
+    assert "Archived 0" in capsys.readouterr().out

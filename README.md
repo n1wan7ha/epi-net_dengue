@@ -47,7 +47,7 @@ uv run --extra climate earthengine authenticate   # once
 uv run --extra climate --env-file ../.env epinet climate-build
 ```
 
-New documents are collected twice a day by a scheduled task and copied to private cloud storage. [A daily check](.github/workflows/watch-collection.yml) raises an alarm if that stops. To use your own storage, create a private Supabase bucket called `ndcu-raw`, copy `.env.example` to `.env`, fill it in, and run:
+New documents are collected about twice a day by a scheduled task and copied to private cloud storage. [A daily check](.github/workflows/watch-collection.yml) raises an alarm if that stops. To use your own storage, create a private Supabase bucket called `ndcu-raw`, copy `.env.example` to `.env`, fill it in, and run:
 
 ```bash
 uv run --env-file ../.env epinet ndcu-collect   # site to cloud

@@ -32,13 +32,16 @@ You need [uv](https://docs.astral.sh/uv/). It installs the right Python version 
 
 ```bash
 cd pipeline
-uv sync
+uv sync --extra ocr
 uv run epinet ndcu-archive   # download new official documents
 uv run epinet ndcu-status    # show what is archived
 uv run epinet cases-build    # read reports into checked tables
 uv run epinet history-build  # load and check the 2006-2026 history
+uv run epinet ocr-benchmark  # test OCR on reports we can already read
 uv run pytest
 ```
+
+If the text of a report cannot be read, `cases-build` tries OCR. This needs [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
 
 Climate data needs a Google Earth Engine project. Set `EARTHENGINE_PROJECT` in `.env`, then run:
 

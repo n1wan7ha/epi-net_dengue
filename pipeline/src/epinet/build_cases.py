@@ -47,7 +47,21 @@ def distinct_documents(rows: Iterable[ManifestRow], kind: str) -> list[ManifestR
 
 def page_text(path: Path) -> str:
     with pdfplumber.open(path) as pdf:
-        return pdf.pages[0].extract_text() or ""
+        page = pdf.pages[0]
+        for char in page.chars:
+            # Some files turn the text by an invisible amount, and pdfplumber then
+            # reads it as vertical. Text that is really turned is left alone.
+            across, up, sideways, _, _, _ = char["matrix"]
+            if abs(up) + abs(sideways) < 0.01 * abs(across):
+                char["upright"] = True
+        return page.extract_text() or ""
+
+
+def picture_text(path: Path) -> str:
+    """Read the page as a picture. Needs the ocr extra and Tesseract."""
+    from epinet.readers import ocr
+
+    return ocr.page_text(ocr.render(path))
 
 
 def build(raw_dir: Path, manifest_path: Path) -> CaseTables:
@@ -56,11 +70,16 @@ def build(raw_dir: Path, manifest_path: Path) -> CaseTables:
     for kind in ("weekly", "daily"):
         for row in distinct_documents(manifest, kind):
             tables.documents += 1
-            text = page_text(archive_path(raw_dir, row))
+            add = _add_weekly if kind == "weekly" else _add_daily
+            path = archive_path(raw_dir, row)
             try:
-                notes = (_add_weekly if kind == "weekly" else _add_daily)(tables, row, text)
+                notes = add(tables, row, page_text(path))
             except ReadError as error:
-                notes = [f"not read: {error}"]
+                notes = [f"text not read: {error}"]
+                try:
+                    notes += [*add(tables, row, picture_text(path)), "read by OCR, please check"]
+                except (ReadError, ImportError, RuntimeError) as failure:
+                    notes.append(f"OCR failed: {failure}")
             tables.issues += [(kind, file_name(row.url), note, row.sha256) for note in notes]
     return tables
 

@@ -41,7 +41,7 @@ def _number(token: str) -> int:
     return 0 if token == "-" or token.startswith("Ni") else int(token.strip("*").replace(",", ""))
 
 
-def _columns(week_end: date) -> list[tuple[Measure, date]]:
+def table_columns(week_end: date) -> list[tuple[Measure, date]]:
     """Describe the six columns, left to right.
 
     Last year's columns carry only a week number. We read it as an ISO week,
@@ -77,7 +77,7 @@ def read_weekly(text: str) -> WeeklyReport:
     if missing := set(WEEKLY_UNITS) - set(rows):
         raise ReadError(f"missing rows: {sorted(missing)}")
 
-    columns = _columns(week_end)
+    columns = table_columns(week_end)
     checks: list[Check] = []
     notes: list[str] = []
     for index, (measure, column_end) in enumerate(columns):

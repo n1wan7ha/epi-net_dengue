@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import statistics
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -145,6 +146,48 @@ def _ocr_benchmark(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hand_check_make(args: argparse.Namespace) -> int:
+    from epinet import hand_check
+
+    out = args.data_dir / "hand-check"
+    if (out / "sheet.csv").exists() and not args.force:
+        raise SystemExit(
+            f"{out / 'sheet.csv'} exists and may hold your work. Use --force to replace it"
+        )
+    cells = hand_check.make(
+        args.data_dir / "processed" / "weekly_cases.csv",
+        args.data_dir / "manifests" / "ndcu.csv",
+        args.data_dir / "raw" / "ndcu",
+        out,
+    )
+    print(f"Wrote {cells} cells to {out / 'sheet.csv'}, with the bulletins beside it")
+    return 0
+
+
+def _hand_check_score(args: argparse.Namespace) -> int:
+    from epinet import hand_check
+
+    sheet = args.data_dir / "hand-check" / "sheet.csv"
+    result = hand_check.score(sheet, args.data_dir / "processed" / "weekly_cases.csv")
+    first = sheet.with_name("sheet-first-full-score.csv")
+    if result.blank == 0 and not first.exists():
+        # Keep the sheet as it was before any second look, so both results can be reported.
+        shutil.copyfile(sheet, first)
+        print(f"Kept a copy of this first full sheet as {first.name}")
+    for d in result.disagreements:
+        print(
+            f"  #{d.id} {d.file} {d.row}, column {d.column}: "
+            f"you {d.you_read!r}, program {d.program_read}"
+        )
+    print(f"Checked {result.checked} cells ({result.blank} still blank): {result.agree} agree")
+    if result.checked:
+        print(
+            f"Agreement {result.agree / result.checked:.2%}; error rate at most "
+            f"{result.error_upper_limit():.2%} (exact one-sided 95% limit)"
+        )
+    return 1 if result.disagreements else 0
+
+
 def _history_build(args: argparse.Namespace) -> int:
     with httpx.Client(timeout=60, follow_redirects=True) as client:
         path = history.download(client, args.data_dir / "raw" / "denguedatahub")
@@ -229,6 +272,17 @@ def build_parser() -> argparse.ArgumentParser:
     pictures = commands.add_parser("ocr-benchmark", help="test OCR on reports we can already read")
     pictures.add_argument("--every", type=int, default=1, help="use every nth report")
     pictures.set_defaults(run=_ocr_benchmark)
+
+    sample = commands.add_parser(
+        "hand-check-make", help="choose bulletin cells for a person to read"
+    )
+    sample.add_argument("--force", action="store_true", help="replace an existing sheet")
+    sample.set_defaults(run=_hand_check_make)
+
+    scoring = commands.add_parser(
+        "hand-check-score", help="compare the filled sheet with the program"
+    )
+    scoring.set_defaults(run=_hand_check_score)
 
     past = commands.add_parser("history-build", help="load and check the 2006-2026 history")
     past.set_defaults(run=_history_build)

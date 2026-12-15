@@ -38,8 +38,12 @@ uv run epinet ndcu-status    # show what is archived
 uv run epinet cases-build    # read reports into checked tables
 uv run epinet history-build  # load and check the 2006-2026 history
 uv run epinet ocr-benchmark  # test OCR on reports we can already read
+uv run epinet hand-check-make   # choose bulletin cells for a person to read
+uv run epinet hand-check-score  # compare their reading with the program's
 uv run pytest
 ```
+
+The hand check is described in [decision 0007](docs/decisions/0007-hand-check-of-bulletin-reading.md).
 
 If the text of a report cannot be read, `cases-build` tries OCR. This needs [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
 

@@ -188,6 +188,20 @@ def compare(tables: CaseTables) -> Comparison:
     )
 
 
+# Earlier bulletins were mostly uploaded together on 3 June 2026.
+FIRST_REAL_UPLOAD = date(2026, 5, 31)
+
+
+def publication_delays(tables: CaseTables, since: date = FIRST_REAL_UPLOAD) -> list[float]:
+    """Days from the end of each week (Sunday midnight, Sri Lanka) to its first bulletin."""
+    first: dict[date, str] = {}
+    for report_end, *_, available_at, _ in tables.weekly:
+        assert isinstance(report_end, date)
+        if report_end >= since:
+            first[report_end] = min(first.get(report_end, str(available_at)), str(available_at))
+    return [_days_between(f"{end}T18:30:00Z", upload) for end, upload in sorted(first.items())]
+
+
 def _days_between(start: str, end: str) -> float:
     delta = datetime.fromisoformat(end) - datetime.fromisoformat(start)
     return delta.total_seconds() / 86400

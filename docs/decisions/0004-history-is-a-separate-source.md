@@ -1,6 +1,6 @@
 # 4. Keep the long history as a separate source
 
-Date: 13 December 2026. Status: accepted.
+Date: 13 December 2026. Status: accepted. [Decision 8](0008-which-source-for-which-period.md) adds which source to use for which period, and a better comparison.
 
 ## Context
 

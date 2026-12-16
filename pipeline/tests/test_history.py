@@ -66,6 +66,59 @@ def test_lag_comparison_finds_a_one_week_shift() -> None:
     assert (best.lag_weeks, best.exact, best.difference) == (1, 5 * 26, 0)
 
 
+def by_unit(*factors: int) -> list[Week]:
+    """Weeks where every district has its own steady level."""
+    return [
+        Week(w.start, w.end, {unit: f * (10 + 5 * n) for n, unit in enumerate(WEEKLY_UNITS)})
+        for w, f in zip(weeks(*factors), factors, strict=True)
+    ]
+
+
+def test_steady_weeks_have_no_doubts() -> None:
+    assert history.find_doubts(by_unit(4, 5, 6, 5, 4, 5)) == {}
+
+
+def test_a_run_of_zeros_between_busy_weeks_is_doubtful() -> None:
+    data = by_unit(4, 5, 4, 5, 4, 5, 4)
+    for week in data[2:5]:
+        week.cases["Kandy"] = 0
+    assert set(history.find_doubts(data)) == {(w.start, "Kandy") for w in data[2:5]}
+
+
+def test_zeros_in_a_quiet_district_are_believed() -> None:
+    data = by_unit(4, 5, 4, 5, 4)
+    for week, cases in zip(data, (2, 0, 0, 1, 3), strict=True):
+        week.cases["Mannar"] = cases
+    assert history.find_doubts(data) == {}
+
+
+def test_swapped_districts_are_doubtful_although_the_total_is_right() -> None:
+    data = by_unit(4, 5, 4, 5, 4, 5)
+    swapped = dict(zip(WEEKLY_UNITS, reversed(data[3].cases.values()), strict=True))
+    data[3].cases.update(swapped)
+    assert history.find_issues(data) == []
+    assert history.find_doubts(data) == {
+        (data[3].start, unit): "districts look mixed up" for unit in WEEKLY_UNITS
+    }
+
+
+def test_same_day_comparison_lines_up_the_calendars() -> None:
+    data = by_unit(7, 14, 7, 14, 7, 14)
+    # Monday to Sunday takes 5 days from one history week and 2 from the next.
+    bulletins = {
+        data[i].end + timedelta(days=2): {
+            unit: (5 * data[i].cases[unit] + 2 * data[i + 1].cases[unit]) // 7
+            for unit in WEEKLY_UNITS
+        }
+        for i in range(5)
+    }
+    doubts = {(data[0].start, "Galle"): "test"}
+    (result,) = history.compare_same_days(data, bulletins, doubts)
+    assert result.pairs == 5 * 26 - 1
+    assert result.difference == pytest.approx(0, abs=1e-9)
+    assert result.level == pytest.approx(1)
+
+
 def test_changed_file_is_rejected(tmp_path: Path) -> None:
     transport = httpx.MockTransport(lambda _: httpx.Response(200, text=HEADER))
     with httpx.Client(transport=transport) as client, pytest.raises(history.HistoryError):

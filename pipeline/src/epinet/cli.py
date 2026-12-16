@@ -123,6 +123,13 @@ def _cases_build(args: argparse.Namespace) -> int:
         print(f"  within 5% or 2 cases {result.within_5_percent_or_2 / result.pairs:.1%}")
         print(f"  total cases {result.daily_total} against {result.bulletin_total}")
         print(f"  daily source is earlier by {result.median_days_earlier:.1f} days (median)")
+    if delays := build_cases.publication_delays(tables):
+        print(
+            f"Bulletin delay, {len(delays)} weeks since {build_cases.FIRST_REAL_UPLOAD}: "
+            f"median {statistics.median(delays):.1f} days, longest {max(delays):.1f}"
+        )
+        for days in (7, 8, 14, 15):
+            print(f"  published within {days} days: {sum(d <= days for d in delays)}")
     return 0
 
 
@@ -193,17 +200,26 @@ def _history_build(args: argparse.Namespace) -> int:
         path = history.download(client, args.data_dir / "raw" / "denguedatahub")
     weeks = history.parse(path.read_text(encoding="utf-8"))
     issues = history.find_issues(weeks)
+    doubts = history.find_doubts(weeks)
     out = args.data_dir / "processed"
     build_cases.write_csv(
         out / "history_weekly.csv",
-        ("week_start", "week_end", "unit", "cases"),
-        [(w.start, w.end, unit, cases) for w in weeks for unit, cases in w.cases.items()],
+        ("week_start", "week_end", "unit", "cases", "doubt"),
+        [
+            (w.start, w.end, unit, cases, doubts.get((w.start, unit), ""))
+            for w in weeks
+            for unit, cases in w.cases.items()
+        ],
     )
     build_cases.write_csv(out / "history_issues.csv", ("week_start", "problem"), issues)
     print(f"{len(weeks)} weeks, {weeks[0].start} to {weeks[-1].end}, saved in {out}")
     print(f"Issues for a person to review: {len(issues)}")
     for start, problem in issues:
         print(f"  {start}: {problem}")
+    print(f"Values labelled doubtful: {len(doubts)}")
+    reasons = Counter((start.year, reason.split(",")[0]) for (start, _), reason in doubts.items())
+    for (year, reason), count in sorted(reasons.items()):
+        print(f"  {year} {reason}: {count}")
 
     bulletins = build_cases.latest_weekly(out / "weekly_cases.csv")
     if not bulletins:
@@ -215,6 +231,13 @@ def _history_build(args: argparse.Namespace) -> int:
             f"  {result.year} lag {result.lag_weeks:+d}: {result.pairs} values, "
             f"exact {result.exact / result.pairs:.1%}, difference {result.difference:.1%}, "
             f"correlation {result.correlation:.3f}"
+        )
+    print("Compared over the same days, without doubtful values:")
+    for o in history.compare_same_days(weeks, bulletins, doubts):
+        print(
+            f"  {o.year}: {o.pairs} values, difference {o.difference:.1%}, "
+            f"level {o.level:.3f}, correlation {o.correlation:.3f} "
+            f"(bulletins change {o.week_to_week:.1%} from week to week)"
         )
     return 0
 

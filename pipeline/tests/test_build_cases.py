@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from epinet.build_cases import CaseTables, compare, distinct_documents
+from epinet.build_cases import CaseTables, compare, distinct_documents, publication_delays
 from epinet.ingest.ndcu import ManifestRow
 from epinet.readers import Check
 
@@ -37,3 +37,16 @@ def test_same_file_uploaded_twice_keeps_the_earliest_time() -> None:
 
     late, early, other = row("2026-12-13", "x"), row("2026-12-12", "x"), row("2026-12-14", "y")
     assert distinct_documents([late, early, other], "daily") == [early, other]
+
+
+def test_publication_delay_uses_the_first_upload() -> None:
+    tables = CaseTables()
+    for report_end, upload in (
+        (date(2026, 6, 7), "2026-06-14T18:30:00Z"),
+        (date(2026, 6, 7), "2026-06-12T18:30:00Z"),
+        (date(2026, 5, 3), "2026-06-03T18:30:00Z"),  # bulk upload, not a real delay
+    ):
+        tables.weekly.append(
+            (report_end, report_end, "weekly", "Galle", 1, False, "ok", upload, "x")
+        )
+    assert publication_delays(tables) == [5.0]

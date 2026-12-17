@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 
 from epinet import build_cases
-from epinet.ingest import climate, collect, history, ndcu
+from epinet.ingest import climate, collect, history, indices, ndcu
 from epinet.storage import Bucket
 
 BUCKET = "ndcu-raw"
@@ -195,6 +195,20 @@ def _hand_check_score(args: argparse.Namespace) -> int:
     return 1 if result.disagreements else 0
 
 
+def _indices_build(args: argparse.Namespace) -> int:
+    with httpx.Client(timeout=60, follow_redirects=True) as client:
+        files = indices.download(client)
+    out = args.data_dir / "processed" / "climate_indices.csv"
+    build_cases.write_csv(
+        out,
+        ("index", "month", "value"),
+        [(name, month, value) for name, months in files.items() for month, value in months.items()],
+    )
+    for name, months in files.items():
+        print(f"{name}: {len(months)} months, {min(months):%Y-%m} to {max(months):%Y-%m}")
+    return 0
+
+
 def _features_check(args: argparse.Namespace) -> int:
     import numpy as np
 
@@ -344,6 +358,9 @@ def build_parser() -> argparse.ArgumentParser:
         "hand-check-score", help="compare the filled sheet with the program"
     )
     scoring.set_defaults(run=_hand_check_score)
+
+    ocean = commands.add_parser("indices-build", help="load El Nino and Indian Ocean indices")
+    ocean.set_defaults(run=_indices_build)
 
     inputs = commands.add_parser(
         "features-check", help="build model inputs and test them for future data"

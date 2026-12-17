@@ -195,6 +195,44 @@ def _hand_check_score(args: argparse.Namespace) -> int:
     return 1 if result.disagreements else 0
 
 
+def _features_check(args: argparse.Namespace) -> int:
+    import numpy as np
+
+    from epinet import features, vintages
+
+    primary_step = 6
+    failed = False
+    for delay in vintages.Delay:
+        data = vintages.load(args.data_dir / "processed", delay)
+        weeks = range(len(data.calendar))
+        if delay is vintages.Delay.REAL:
+            first = data.calendar.index(build_cases.FIRST_REAL_UPLOAD)
+            origins = weeks[first:]
+        else:
+            origins = weeks[max(features.CASE_LAGS) + 2 :]
+
+        leaking = {week: found for week in origins if (found := features.leaks(data, week))}
+        failed |= bool(leaking)
+        built = features.snapshots(data, origins)
+        rows = features.rows_for_step(data, built, primary_step)
+        gaps = np.isnan(rows.inputs).mean(axis=0)
+        print(f"{delay}: {len(origins)} issue weeks, {len(features.NAMES)} features")
+        print(f"  issue weeks with a leak: {len(leaking)}")
+        for week, found in list(leaking.items())[:5]:
+            print(f"    {data.calendar.days(week)[1]}: {', '.join(found)}")
+        print(
+            f"  step {primary_step}: {len(rows.target)} rows, "
+            f"{int(np.isfinite(rows.target).sum())} with a trusted outcome"
+        )
+        for name, share in zip(features.NAMES, gaps, strict=True):
+            if share:
+                print(f"  {name} is missing in {share:.2%} of rows")
+        missing = [week - snap.newest_week for week, snap in zip(origins, built, strict=True)]
+        for count, times in sorted(Counter(missing).items()):
+            print(f"  {count} newest week(s) missing: {times} times")
+    return 1 if failed else 0
+
+
 def _history_build(args: argparse.Namespace) -> int:
     with httpx.Client(timeout=60, follow_redirects=True) as client:
         path = history.download(client, args.data_dir / "raw" / "denguedatahub")
@@ -306,6 +344,11 @@ def build_parser() -> argparse.ArgumentParser:
         "hand-check-score", help="compare the filled sheet with the program"
     )
     scoring.set_defaults(run=_hand_check_score)
+
+    inputs = commands.add_parser(
+        "features-check", help="build model inputs and test them for future data"
+    )
+    inputs.set_defaults(run=_features_check)
 
     past = commands.add_parser("history-build", help="load and check the 2006-2026 history")
     past.set_defaults(run=_history_build)

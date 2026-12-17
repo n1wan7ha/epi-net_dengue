@@ -3,7 +3,8 @@
 Codes and borders come from the OCHA boundary dataset (HDX, cod-ab-lka).
 Populations are the 2012 and 2024 census totals (Department of Census and
 Statistics, final 2024 report, Table 3.3). The boundary dataset cuts off longer
-Sinhala and Tamil names, so those are written by hand.
+Sinhala and Tamil names, so those are written by hand. Areas are worked out from
+the same boundaries and include lakes and lagoons.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ class District:
     province: str
     population_2012: int
     population_2024: int
+    area_km2: int
     neighbours: tuple[str, ...]
 
 
@@ -41,6 +43,7 @@ def districts() -> dict[str, District]:
             province=row["province"],
             population_2012=int(row["population_2012"]),
             population_2024=int(row["population_2024"]),
+            area_km2=int(row["area_km2"]),
             neighbours=tuple(row["neighbours"].split("|")),
         )
         for row in csv.DictReader(text.splitlines())

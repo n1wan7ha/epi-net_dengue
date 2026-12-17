@@ -257,6 +257,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
+    { name = "numpy" },
     { name = "pdfplumber" },
 ]
 
@@ -279,6 +280,7 @@ dev = [
 requires-dist = [
     { name = "earthengine-api", marker = "extra == 'climate'", specifier = ">=1.4" },
     { name = "httpx", specifier = ">=0.28" },
+    { name = "numpy", specifier = ">=2.1" },
     { name = "opencv-python-headless", marker = "extra == 'ocr'", specifier = ">=4.10" },
     { name = "pdfplumber", specifier = ">=0.11.11" },
 ]

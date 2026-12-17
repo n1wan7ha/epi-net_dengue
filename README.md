@@ -37,6 +37,7 @@ uv run epinet ndcu-archive   # download new official documents
 uv run epinet ndcu-status    # show what is archived
 uv run epinet cases-build    # read reports into checked tables
 uv run epinet history-build  # load and check the 2006-2026 history
+uv run epinet indices-build  # load El Nino and Indian Ocean indices
 uv run epinet features-check # build model inputs and test them for future data
 uv run epinet ocr-benchmark  # test OCR on reports we can already read
 uv run epinet hand-check-make   # choose bulletin cells for a person to read

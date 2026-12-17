@@ -34,7 +34,7 @@ All changes below were made **after** seeing this, and change 4 was made because
 
 ## 3. Changes
 
-All changes are dated 17 December 2026.
+Changes 1 to 13 are dated 17 December 2026, and change 14 is dated 18 December 2026.
 
 | # | Original | Change | Reason |
 |---|---|---|---|
@@ -51,6 +51,7 @@ All changes are dated 17 December 2026.
 | 11 | Every case value used | 344 of 26,753 history values are treated as missing. Results are repeated with them included | They show mixed-up districts, copied weeks or zeros that look like missing reports |
 | 12 | Outbreak: above the 75th percentile of past years for that week | Same, using past weeks within 2 weeks of the same time of year, and at least 5 cases | One week a year gives too few values. Without a minimum, 1 case counts as an outbreak in the quietest districts |
 | 13 | Loss for the primary test not stated clearly (absolute error or WIS) | Squared error and WIS | The submitted Contextual Report names RMSE and WIS |
+| 14 | No ocean indices | Compare the main model with and without El Nino and Indian Ocean Dipole indices. The main model does not use them | Earlier studies link them to dengue in Sri Lanka over several months. New question, secondary only |
 
 ## 4. Data rules
 
@@ -58,6 +59,7 @@ All changes are dated 17 December 2026.
 - Forecasts are issued at **noon on Tuesday** (Sri Lanka time), on the first Tuesday after a week ends.
 - **Three delay cases.** The two assumed cases in change 9 apply to every week, including the hold-out, so the primary test is the same task throughout. A third case uses the real upload times, for weeks from 31 May 2026 only, and is secondary. If more than two weeks are missing there, longer steps are trained in the same way.
 - **Climate delay:** ERA5-Land is assumed to arrive 10 days after each day. A month of CHIRPS is assumed to arrive 60 days after the month ends. No weather forecasts are used.
+- **Ocean index delay:** a month is assumed to arrive 10 days after it ends for El Nino and 150 days for the dipole. Only today's versions of these files exist, so later corrections to old months cannot be removed.
 - **Climate is added up in 7-day blocks counted back from the issue day,** not by reporting week. History weeks end on Friday and bulletin weeks on Sunday, so this keeps the climate equally fresh in both.
 - **True value for scoring:** the history value up to 2025. From 2026, the value printed in the next week's bulletin, or the first bulletin if that one is missing or fails its check.
 - The doubt labels use later weeks. They clean training targets and scores only, and never create a feature.
@@ -66,6 +68,7 @@ All changes are dated 17 December 2026.
 
 - One model per step, from 1 to 7 weeks after the newest published week. The primary test is step 6.
 - **Features (51):** log(1 + rate) at 0, 1, 2, 3, 4, 8, 12 and 52 weeks before the newest visible week; the same for the neighbours' mean rate at 0, 1 and 2 weeks; ERA5-Land rain, temperature and humidity in 12 weekly blocks; one 4-week CHIRPS total (92 to 119 days before the issue day, the newest block that is always published); time of year; and population density.
+- **Ocean indices (3, for change 14 only):** the newest Nino 3.4 value, the one 3 months before it, and the newest dipole value.
 - **Growth target:** log(1 + rate) in the target week minus the mean of log(1 + rate) over the newest 4 visible weeks.
 - **Forest:** 500 trees. Minimum leaf size is chosen from 5, 10, 20 and 40, and the share of features from 1/3 and 1/2.
 - **LightGBM:** 15 or 31 leaves, and a learning rate of 0.05 or 0.1.
@@ -101,6 +104,7 @@ All changes are dated 17 December 2026.
 - The other 6 steps, and the case with one missing week.
 - The main model against persistence, negative binomial and LightGBM.
 - Climate ablation at `h = 3, 4, 5` (hypothesis H2).
+- The main model with and without ocean indices at `h = 3, 4, 5`.
 - Foundation models against the main model and seasonal-naive, two-sided.
 
 **Calibration (hypothesis H4):** the 80% range should contain the true value 75% to 85% of the time, and calibration should improve WIS.

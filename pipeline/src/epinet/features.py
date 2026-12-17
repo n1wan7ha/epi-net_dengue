@@ -8,12 +8,21 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import numpy as np
 
 from epinet.reference import districts
-from epinet.vintages import DISTRICTS, CaseValue, Climate, Data, Floats, Known, Truth
+from epinet.vintages import (
+    DISTRICTS,
+    CaseValue,
+    Climate,
+    Data,
+    Floats,
+    Known,
+    Truth,
+    index_available,
+)
 
 CASE_LAGS = (0, 1, 2, 3, 4, 8, 12, 52)
 NEIGHBOUR_LAGS = (0, 1, 2)
@@ -50,6 +59,8 @@ NAMES = (
     "season_sin",
     "season_cos",
 )
+# Only for the extra test of ocean indices. The main model does not use them.
+INDEX_NAMES = ("nino34", "nino34_3_months_before", "dipole")
 
 
 def rate(cases: Floats) -> Floats:
@@ -66,6 +77,7 @@ class Snapshot:
     newest_week: int
     inputs: Floats  # every feature except the season, which depends on the target week
     base: Floats  # mean log(1 + rate) over the newest visible weeks
+    indices: Floats  # follows INDEX_NAMES, the same for every district
 
 
 def snapshot(known: Known) -> Snapshot:
@@ -82,7 +94,19 @@ def snapshot(known: Known) -> Snapshot:
     columns += _climate_columns(known.climate, known.issued)
     columns.append(np.log(DENSITY))
     base = np.mean([back(log_rates, k) for k in range(BASE_WEEKS)], axis=0)
-    return Snapshot(known.issued, newest, np.column_stack(columns), base)
+    return Snapshot(known.issued, newest, np.column_stack(columns), base, _index_values(known))
+
+
+def _index_values(known: Known) -> Floats:
+    def newest(name: str, months_before: int = 0) -> float:
+        months = sorted(month for other, month in known.indices if other == name)
+        if not months:
+            return math.nan
+        number = months[-1].year * 12 + months[-1].month - 1 - months_before
+        month = date(number // 12, number % 12 + 1, 1)
+        return known.indices.get((name, month), math.nan)
+
+    return np.array([newest("nino34"), newest("nino34", 3), newest("dipole")])
 
 
 def _climate_columns(climate: Climate, issued: datetime) -> list[Floats]:
@@ -137,7 +161,9 @@ def snapshots(data: Data, origins: Iterable[int]) -> list[Snapshot]:
     return [snapshot(data.known_at(data.calendar.issue_time(week))) for week in origins]
 
 
-def rows_for_step(data: Data, built: list[Snapshot], step: int) -> Rows:
+def rows_for_step(
+    data: Data, built: list[Snapshot], step: int, *, with_indices: bool = False
+) -> Rows:
     """Pair each snapshot with the week `step` weeks after its newest published week."""
     inputs, base, true, weeks, known = [], [], [], [], []
     for snap in built:
@@ -148,7 +174,8 @@ def rows_for_step(data: Data, built: list[Snapshot], step: int) -> Rows:
         start, _ = data.calendar.days(week)
         angle = 2 * math.pi * (start + timedelta(days=3)).timetuple().tm_yday / 365.25
         season = np.tile([math.sin(angle), math.cos(angle)], (len(DISTRICTS), 1))
-        inputs.append(np.hstack([snap.inputs, season]))
+        extra = [np.tile(snap.indices, (len(DISTRICTS), 1))] if with_indices else []
+        inputs.append(np.hstack([snap.inputs, season, *extra]))
         base.append(snap.base)
         weeks.append([week] * len(DISTRICTS))
     true_rate = rate(np.array(true, dtype=float))
@@ -177,6 +204,10 @@ def spoil_future(data: Data, when: datetime) -> Data:
         cases=tuple(_spoiled(v) if v.available_at > when else v for v in data.cases),
         truth={k: Truth(9e6, t.available_at) for k, t in data.truth.items()},
         climate=replace(data.climate, values=climate),
+        indices={
+            (name, month): value if index_available(name, month, when) else 9e6
+            for (name, month), value in data.indices.items()
+        },
     )
 
 
@@ -191,6 +222,8 @@ def leaks(data: Data, origin: int) -> list[str]:
     tested = snapshot(spoil_future(data, when).known_at(when))
     same = np.isclose(honest.inputs, tested.inputs, rtol=0, atol=0, equal_nan=True).all(axis=0)
     found = [name for name, ok in zip(NAMES, same, strict=False) if not ok]
+    if not np.array_equal(honest.indices, tested.indices, equal_nan=True):
+        found.append("ocean indices")
     if not np.array_equal(honest.base, tested.base, equal_nan=True):
         found.append("base")
     if honest.newest_week != tested.newest_week:

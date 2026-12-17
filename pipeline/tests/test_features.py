@@ -84,6 +84,15 @@ def processed(tmp_path_factory: pytest.TempPathFactory) -> Path:
             for name in DISTRICTS
         ],
     )
+    write(
+        folder / "climate_indices.csv",
+        [
+            {"index": name, "month": date(year, month, 1), "value": year + month / 100}
+            for name in ("nino34", "dipole")
+            for year in (2024, 2025, 2026)
+            for month in range(1, 13)
+        ],
+    )
     return folder
 
 
@@ -232,3 +241,23 @@ def test_every_chirps_day_used_is_published_whatever_the_date(data: Data) -> Non
         when = datetime(2023, 1, 3, 6, 30, tzinfo=UTC) + timedelta(weeks=week)
         day = climate.day(when.date() - timedelta(days=features.CHIRPS_DAYS[0]))
         assert climate.available(when)[: day + 1, 3].all()
+
+
+def test_ocean_indices_wait_for_their_delay_and_stay_optional(data: Data) -> None:
+    origin = data.calendar.index(LAST_FRIDAY)  # issued on 30 December 2025
+    snap = features.snapshot(data.known_at(data.calendar.issue_time(origin)))
+    assert snap.indices.tolist() == [2025.11, 2025.08, 2025.07]
+    plain = features.rows_for_step(data, [snap], 6)
+    extended = features.rows_for_step(data, [snap], 6, with_indices=True)
+    assert plain.inputs.shape[1] == len(features.NAMES)
+    assert extended.inputs[:, len(features.NAMES) :].tolist() == [snap.indices.tolist()] * 25
+
+
+def test_the_leak_test_covers_ocean_indices(data: Data, monkeypatch: pytest.MonkeyPatch) -> None:
+    honest = Data.known_at
+    monkeypatch.setattr(
+        Data,
+        "known_at",
+        lambda self, when: replace(honest(self, when), indices=self.indices),
+    )
+    assert features.leaks(data, 80) == ["ocean indices"]

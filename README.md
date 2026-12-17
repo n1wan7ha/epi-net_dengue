@@ -43,6 +43,8 @@ uv run epinet hand-check-score  # compare their reading with the program's
 uv run pytest
 ```
 
+The rules for testing the forecasts are in the [analysis plan](docs/analysis-plan.md) (draft).
+
 The hand check is described in [decision 0007](docs/decisions/0007-hand-check-of-bulletin-reading.md).
 
 If the text of a report cannot be read, `cases-build` tries OCR. This needs [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).

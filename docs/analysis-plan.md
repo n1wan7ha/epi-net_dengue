@@ -4,7 +4,7 @@
 |---|---|
 | Original plan | `EPI-NET-SAP-2026-10-15`, sent to the project supervisor on 15 October 2026 |
 | This amendment | Drafted 17 December 2026 |
-| Status | **DRAFT. Not locked.** To be locked by 15 January 2027 |
+| Status | **Approved by the project owner on 17 December 2026. Not locked yet.** To be locked by 15 January 2027, after the supervisor has been told |
 
 The original plan is not replaced. This document lists every change with its reason, then states the full rules that apply. When it is locked, the status line gets the date, and the Git commit is the public record. Any later change becomes a new numbered amendment.
 
@@ -55,17 +55,17 @@ All changes are dated 17 December 2026.
 ## 4. Data rules
 
 - A forecast issued at time T uses only values that were available at T. Automatic tests enforce this.
-- Forecasts are issued on **Tuesday** for weeks that end on Sunday.
-- **Real publication times** are used for bulletins from 31 May 2026. Earlier weeks, and the whole history, use the two assumed cases in change 9.
+- Forecasts are issued at **noon on Tuesday** (Sri Lanka time), on the first Tuesday after a week ends.
+- **Three delay cases.** The two assumed cases in change 9 apply to every week, including the hold-out, so the primary test is the same task throughout. A third case uses the real upload times, for weeks from 31 May 2026 only, and is secondary. If more than two weeks are missing there, longer steps are trained in the same way.
 - **Climate delay:** ERA5-Land is assumed to arrive 10 days after each day. A month of CHIRPS is assumed to arrive 60 days after the month ends. No weather forecasts are used.
-- **Climate is added up over each row's own dates,** because history weeks end on Friday until 2025 and bulletin weeks end on Sunday.
+- **Climate is added up in 7-day blocks counted back from the issue day,** not by reporting week. History weeks end on Friday and bulletin weeks on Sunday, so this keeps the climate equally fresh in both.
 - **True value for scoring:** the history value up to 2025. From 2026, the value printed in the next week's bulletin, or the first bulletin if that one is missing or fails its check.
 - The doubt labels use later weeks. They clean training targets and scores only, and never create a feature.
 
 ## 5. Models
 
 - One model per step, from 1 to 7 weeks after the newest published week. The primary test is step 6.
-- **Features:** past case rates (0, 1, 2, 3, 4, 8, 12 and 52 weeks back), neighbours' mean rates, climate lags up to 12 weeks, time of year and population density.
+- **Features (51):** log(1 + rate) at 0, 1, 2, 3, 4, 8, 12 and 52 weeks before the newest visible week; the same for the neighbours' mean rate at 0, 1 and 2 weeks; ERA5-Land rain, temperature and humidity in 12 weekly blocks; one 4-week CHIRPS total (92 to 119 days before the issue day, the newest block that is always published); time of year; and population density.
 - **Growth target:** log(1 + rate) in the target week minus the mean of log(1 + rate) over the newest 4 visible weeks.
 - **Forest:** 500 trees. Minimum leaf size is chosen from 5, 10, 20 and 40, and the share of features from 1/3 and 1/2.
 - **LightGBM:** 15 or 31 leaves, and a learning rate of 0.05 or 0.1.

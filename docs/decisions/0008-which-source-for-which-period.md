@@ -48,7 +48,7 @@ In the week ending 14 June 2026, for example, the history gives Colombo 20 cases
 
 ## Decision
 
-1. **Weeks ending up to 26 December 2025: history.** Keep its own week dates. Do not recut weeks to Monday-Sunday, because that would invent daily counts. Add up climate over each row's real dates.
+1. **Weeks ending up to 26 December 2025: history.** Keep its own week dates. Do not recut weeks to Monday-Sunday, because that would invent daily counts. Add up climate by real dates, not by week number. *(Made exact on 18 December 2026: 7-day blocks counted back from the issue day, see the [analysis plan](../analysis-plan.md).)*
 2. **Weeks starting from 29 December 2025: weekly bulletins only.** The 2026 part of the history is used for comparison, never for training or scoring.
 3. **The 2025 columns in the bulletins** are used only to measure the difference between sources. They were printed a year later.
 4. **Daily updates never replace a bulletin.** They may fill a week whose bulletin is not out yet, labelled as an estimate. Forecasts with and without them are scored separately.

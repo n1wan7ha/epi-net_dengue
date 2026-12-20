@@ -30,6 +30,8 @@ NOON_IN_SRI_LANKA = time(6, 30, tzinfo=UTC)
 TUESDAY = 1
 ERA5_DELAY = timedelta(days=10)
 CHIRPS_DELAY = timedelta(days=60)  # after the end of the month
+# After the end of the month. On 18 December 2026 the newest dipole value was July.
+INDEX_DELAY = {"nino34": timedelta(days=10), "dipole": timedelta(days=150)}
 CLIMATE = ("rain_era5_mm", "temp_mean_c", "humidity_pct", "rain_chirps_mm")
 
 
@@ -117,6 +119,7 @@ class Data:
     cases: tuple[CaseValue, ...]
     truth: dict[tuple[int, str], Truth]
     climate: Climate
+    indices: dict[tuple[str, date], float]  # by name and first day of the month
 
     def known_at(self, when: datetime) -> Known:
         """Return only what had been published by this time."""
@@ -131,7 +134,12 @@ class Data:
         cases = np.full((weeks, len(DISTRICTS)), np.nan)
         for (week, district), value in newest.items():
             cases[week, DISTRICTS.index(district)] = value.cases
-        return Known(when, cases, self.climate.known_at(when))
+        indices = {
+            (name, month): value
+            for (name, month), value in self.indices.items()
+            if index_available(name, month, when)
+        }
+        return Known(when, cases, self.climate.known_at(when), indices)
 
 
 @dataclass(frozen=True)
@@ -141,6 +149,7 @@ class Known:
     issued: datetime
     cases: Floats
     climate: Climate
+    indices: dict[tuple[str, date], float]
 
     @property
     def newest_week(self) -> int:
@@ -149,6 +158,10 @@ class Known:
 
 def _order(value: CaseValue) -> tuple[datetime, int]:
     return value.available_at, value.report
+
+
+def index_available(name: str, month: date, when: datetime) -> bool:
+    return _month_end(month) + INDEX_DELAY[name] <= when.date()
 
 
 def _month_end(day: date) -> date:
@@ -176,7 +189,12 @@ def load(processed: Path, delay: Delay) -> Data:
     newer_cases, newer_truth = _from_bulletins(bulletins, calendar, delay)
     cases += newer_cases
     truth |= newer_truth
-    return Data(calendar, tuple(cases), truth, load_climate(processed / "climate_daily.csv"))
+    climate = load_climate(processed / "climate_daily.csv")
+    indices = {
+        (row["index"], date.fromisoformat(row["month"])): float(row["value"])
+        for row in _rows(processed / "climate_indices.csv")
+    }
+    return Data(calendar, tuple(cases), truth, climate, indices)
 
 
 def _rows(path: Path) -> list[dict[str, str]]:

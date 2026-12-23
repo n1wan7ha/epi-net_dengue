@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import shutil
 import statistics
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -214,9 +216,18 @@ def _indices_build(args: argparse.Namespace) -> int:
 
 
 def _backtest(args: argparse.Namespace) -> int:
-    from epinet import backtest, baselines, vintages
+    from epinet import backtest, baselines, models, vintages
 
-    models = {model.name: model for model in (baselines.Persistence(), baselines.SeasonalNaive())}
+    choices: dict[str, Callable[[], backtest.Forecaster]] = {
+        "persistence": baselines.Persistence,
+        "seasonal-naive": baselines.SeasonalNaive,
+        "sarima": models.Sarima,
+        "negative-binomial": models.NegativeBinomial,
+        **{
+            f"lightgbm-{leaves}-{rate}": functools.partial(models.LightGbm, leaves, rate)
+            for leaves, rate in models.lightgbm_settings()
+        },
+    }
     opened = args.period == "holdout"
     if opened and args.open_holdout != "I understand this is done once":
         raise SystemExit(
@@ -228,18 +239,24 @@ def _backtest(args: argparse.Namespace) -> int:
     first, last = (data.calendar.index(day) for day in _period_weeks(data, args.period))
     # Start early enough that every step reaches the first week of the period.
     origins = range(first - max(backtest.STEPS), last + 1)
-    model = models[args.model]
+    model = choices[args.model]()
     forecasts = backtest.run(model, data, origins)
     keep = backtest.in_period(forecasts, args.period)
     chosen = forecasts.subset(keep)
     out = args.data_dir / "backtest" / f"{model.name}-{delay.name.lower()}-{args.period}.csv"
     backtest.write(out, chosen, data)
     truth = backtest.truth_rate(data, chosen, open_holdout=opened)
+    scale = backtest.mase_scale(data, backtest.PERIODS[args.period][0])
     print(f"{model.name}, {delay}, {args.period}. Forecasts saved in {out}")
-    print("step  weeks     WIS     MAE    RMSE   50%   80%   95% covered")
-    for s in backtest.summarise(chosen, truth):
+    failures = getattr(model, "failures", None)
+    if failures is not None:
+        print(f"SARIMA fits that failed (seasonal-naive used instead): {failures}")
+    print("step  weeks     WIS     MAE    RMSE    MASE   50%   80%   95% covered")
+    for s in backtest.summarise(chosen, truth, scale):
         cover = "".join(f"{s.coverage[level]:6.0%}" for level in (0.5, 0.8, 0.95))
-        print(f"{s.step:4} {s.weeks:6} {s.wis:7.2f} {s.mae:7.2f} {s.rmse:7.2f}{cover}")
+        print(
+            f"{s.step:4} {s.weeks:6} {s.wis:7.2f} {s.mae:7.2f} {s.rmse:7.2f} {s.mase:7.2f}{cover}"
+        )
     return 0
 
 
@@ -403,7 +420,20 @@ def build_parser() -> argparse.ArgumentParser:
     scoring.set_defaults(run=_hand_check_score)
 
     rolling = commands.add_parser("backtest", help="score a model by rolling origin")
-    rolling.add_argument("--model", choices=("persistence", "seasonal-naive"), required=True)
+    rolling.add_argument(
+        "--model",
+        choices=(
+            "persistence",
+            "seasonal-naive",
+            "sarima",
+            "negative-binomial",
+            "lightgbm-15-0.05",
+            "lightgbm-15-0.1",
+            "lightgbm-31-0.05",
+            "lightgbm-31-0.1",
+        ),
+        required=True,
+    )
     rolling.add_argument("--period", choices=("tuning", "development", "holdout"), required=True)
     rolling.add_argument(
         "--delay",

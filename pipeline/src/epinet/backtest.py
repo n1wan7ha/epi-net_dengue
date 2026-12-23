@@ -119,11 +119,31 @@ class Summary:
     wis: float
     mae: float
     rmse: float
+    mase: float
     coverage: dict[float, float]
 
 
-def summarise(forecasts: Forecasts, truth: Floats) -> list[Summary]:
-    """Average over districts within each target week first, then over weeks."""
+def mase_scale(data: Data, before: date) -> Floats:
+    """Per district: mean absolute 52-week change of the true rate before a period.
+
+    This is the in-sample error of seasonal-naive. MASE divides each absolute
+    error by it, so a model that does no better than last year scores about 1.
+    """
+    weeks = [w for w in range(len(data.calendar)) if data.calendar.days(w)[1] < before]
+    cases = [
+        [t.cases if (t := data.truth.get((w, name))) else np.nan for name in DISTRICTS]
+        for w in weeks
+    ]
+    rates = rate(np.array(cases, dtype=float))
+    scale: Floats = np.nanmean(np.abs(rates[52:] - rates[:-52]), axis=0)
+    return scale
+
+
+def summarise(forecasts: Forecasts, truth: Floats, scale: Floats | None = None) -> list[Summary]:
+    """Average over districts within each target week first, then over weeks.
+
+    MASE needs `scale` from `mase_scale`; without it MASE is NaN.
+    """
     scores = wis(forecasts.quantiles, truth)
     error = forecasts.quantiles[:, len(QUANTILES) // 2] - truth
     results = []
@@ -143,6 +163,9 @@ def summarise(forecasts: Forecasts, truth: Floats) -> list[Summary]:
                 wis=per_week(scores),
                 mae=per_week(np.abs(error)),
                 rmse=float(np.sqrt(per_week(error**2))),
+                mase=per_week(np.abs(error) / scale[forecasts.district])
+                if scale is not None
+                else float("nan"),
                 coverage={
                     level: per_week(covered(forecasts.quantiles, truth, level))
                     for level in (0.5, 0.8, 0.95)

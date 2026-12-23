@@ -7,14 +7,18 @@ import os
 import shutil
 import statistics
 from collections import Counter
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
 
 from epinet import build_cases
 from epinet.ingest import climate, collect, history, indices, ndcu
 from epinet.storage import Bucket
+
+if TYPE_CHECKING:
+    from epinet import vintages
 
 BUCKET = "ndcu-raw"
 
@@ -209,6 +213,45 @@ def _indices_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _backtest(args: argparse.Namespace) -> int:
+    from epinet import backtest, baselines, vintages
+
+    models = {model.name: model for model in (baselines.Persistence(), baselines.SeasonalNaive())}
+    opened = args.period == "holdout"
+    if opened and args.open_holdout != "I understand this is done once":
+        raise SystemExit(
+            "The hold-out is scored once, after all models are frozen. To do it, add\n"
+            '  --open-holdout "I understand this is done once"'
+        )
+    delay = vintages.Delay(args.delay)
+    data = vintages.load(args.data_dir / "processed", delay)
+    first, last = (data.calendar.index(day) for day in _period_weeks(data, args.period))
+    # Start early enough that every step reaches the first week of the period.
+    origins = range(first - max(backtest.STEPS), last + 1)
+    model = models[args.model]
+    forecasts = backtest.run(model, data, origins)
+    keep = backtest.in_period(forecasts, args.period)
+    chosen = forecasts.subset(keep)
+    out = args.data_dir / "backtest" / f"{model.name}-{delay.name.lower()}-{args.period}.csv"
+    backtest.write(out, chosen, data)
+    truth = backtest.truth_rate(data, chosen, open_holdout=opened)
+    print(f"{model.name}, {delay}, {args.period}. Forecasts saved in {out}")
+    print("step  weeks     WIS     MAE    RMSE   50%   80%   95% covered")
+    for s in backtest.summarise(chosen, truth):
+        cover = "".join(f"{s.coverage[level]:6.0%}" for level in (0.5, 0.8, 0.95))
+        print(f"{s.step:4} {s.weeks:6} {s.wis:7.2f} {s.mae:7.2f} {s.rmse:7.2f}{cover}")
+    return 0
+
+
+def _period_weeks(data: vintages.Data, period: str) -> tuple[date, date]:
+    from epinet import backtest
+
+    first, last = backtest.PERIODS[period]
+    ends = [data.calendar.days(w)[1] for w in range(len(data.calendar))]
+    inside = [end for end in ends if first <= end <= last]
+    return inside[0], inside[-1]
+
+
 def _features_check(args: argparse.Namespace) -> int:
     import numpy as np
 
@@ -358,6 +401,17 @@ def build_parser() -> argparse.ArgumentParser:
         "hand-check-score", help="compare the filled sheet with the program"
     )
     scoring.set_defaults(run=_hand_check_score)
+
+    rolling = commands.add_parser("backtest", help="score a model by rolling origin")
+    rolling.add_argument("--model", choices=("persistence", "seasonal-naive"), required=True)
+    rolling.add_argument("--period", choices=("tuning", "development", "holdout"), required=True)
+    rolling.add_argument(
+        "--delay",
+        choices=("two newest weeks missing", "newest week missing", "real upload times"),
+        default="two newest weeks missing",
+    )
+    rolling.add_argument("--open-holdout", default="", help=argparse.SUPPRESS)
+    rolling.set_defaults(run=_backtest)
 
     ocean = commands.add_parser("indices-build", help="load El Nino and Indian Ocean indices")
     ocean.set_defaults(run=_indices_build)

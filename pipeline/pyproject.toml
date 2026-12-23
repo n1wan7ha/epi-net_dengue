@@ -15,6 +15,11 @@ climate = ["earthengine-api>=1.7.57"]
 ocr = [
     "opencv-python-headless>=4.10",
 ]
+models = [
+    "lightgbm>=4.5",
+    "scipy>=1.14",
+    "statsmodels>=0.14.4",
+]
 
 [project.scripts]
 epinet = "epinet.cli:main"
@@ -40,7 +45,7 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = "ee.*"
+module = ["ee.*", "statsmodels.*", "lightgbm.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

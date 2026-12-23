@@ -4,7 +4,7 @@
 |---|---|
 | Original plan | `EPI-NET-SAP-2026-10-15`, sent to the project supervisor on 15 October 2026 |
 | This amendment | Drafted 17 December 2026 |
-| Status | **Approved by the project owner on 17 December 2026. Not locked yet.** To be locked by 15 January 2027, after the supervisor has been told |
+| Status | **Locked on 23 December 2026.** Approved by the project owner on 17 December 2026; the supervisor was told and agreed |
 
 The original plan is not replaced. This document lists every change with its reason, then states the full rules that apply. When it is locked, the status line gets the date, and the Git commit is the public record. Any later change becomes a new numbered amendment.
 
@@ -34,7 +34,7 @@ All changes below were made **after** seeing this, and change 4 was made because
 
 ## 3. Changes
 
-Changes 1 to 13 are dated 17 December 2026, and change 14 is dated 18 December 2026.
+Changes 1 to 13 are dated 17 December 2026, change 14 is dated 18 December 2026, and change 15 is dated 23 December 2026.
 
 | # | Original | Change | Reason |
 |---|---|---|---|
@@ -52,6 +52,7 @@ Changes 1 to 13 are dated 17 December 2026, and change 14 is dated 18 December 2
 | 12 | Outbreak: above the 75th percentile of past years for that week | Same, using past weeks within 2 weeks of the same time of year, and at least 5 cases | One week a year gives too few values. Without a minimum, 1 case counts as an outbreak in the quietest districts |
 | 13 | Loss for the primary test not stated clearly (absolute error or WIS) | Squared error and WIS | The submitted Contextual Report names RMSE and WIS |
 | 14 | No ocean indices | Compare the main model with and without El Nino and Indian Ocean Dipole indices. The main model does not use them | Earlier studies link them to dengue in Sri Lanka over several months. New question, secondary only |
+| 15 | No combined forecast | An ensemble: for each quantile, the median across the main model, the better foundation model on development weeks, and seasonal-naive. Secondary only | Combining models is often more reliable than any one of them. Which members to use is fixed on development weeks, never on the hold-out |
 
 ## 4. Data rules
 
@@ -106,6 +107,7 @@ Changes 1 to 13 are dated 17 December 2026, and change 14 is dated 18 December 2
 - Climate ablation at `h = 3, 4, 5` (hypothesis H2).
 - The main model with and without ocean indices at `h = 3, 4, 5`.
 - Foundation models against the main model and seasonal-naive, two-sided.
+- The ensemble against the main model, two-sided.
 
 **Calibration (hypothesis H4):** the 80% range should contain the true value 75% to 85% of the time, and calibration should improve WIS.
 

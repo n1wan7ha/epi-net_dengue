@@ -7,6 +7,7 @@ import functools
 import os
 import shutil
 import statistics
+import sys
 from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
@@ -246,7 +247,13 @@ def _backtest(args: argparse.Namespace) -> int:
     warmup = getattr(model, "warmup_weeks", 0)
     origins = range(first - max(backtest.STEPS) - warmup, last + 1)
     steps = tuple(args.steps) if args.steps else backtest.STEPS
-    forecasts = backtest.run(model, data, origins, steps)
+
+    def progress(done: int, total: int) -> None:
+        if done % 10 == 0 or done == total:
+            stamp = datetime.now().strftime("%H:%M")
+            print(f"progress {done}/{total} issue weeks at {stamp}", file=sys.stderr, flush=True)
+
+    forecasts = backtest.run(model, data, origins, steps, progress)
     keep = backtest.in_period(forecasts, args.period)
     chosen = forecasts.subset(keep)
     only = "" if steps == backtest.STEPS else "-step" + "-".join(map(str, steps))

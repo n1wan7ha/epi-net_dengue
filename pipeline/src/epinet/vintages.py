@@ -121,6 +121,20 @@ class Data:
     climate: Climate
     indices: dict[tuple[str, date], float]  # by name and first day of the month
 
+    def as_of(self, when: datetime) -> Data:
+        """A copy with everything published later removed. Models get only this."""
+        return Data(
+            self.calendar,
+            tuple(value for value in self.cases if value.available_at <= when),
+            {key: t for key, t in self.truth.items() if t.available_at <= when},
+            self.climate.known_at(when),
+            {
+                (name, month): value
+                for (name, month), value in self.indices.items()
+                if index_available(name, month, when)
+            },
+        )
+
     def known_at(self, when: datetime) -> Known:
         """Return only what had been published by this time."""
         newest: dict[tuple[int, str], CaseValue] = {}

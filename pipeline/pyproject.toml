@@ -17,6 +17,7 @@ ocr = [
 ]
 models = [
     "lightgbm>=4.5",
+    "quantile-forest>=1.4",
     "scipy>=1.14",
     "statsmodels>=0.14.4",
 ]
@@ -45,7 +46,7 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["ee.*", "statsmodels.*", "lightgbm.*", "scipy.*"]
+module = ["ee.*", "statsmodels.*", "lightgbm.*", "scipy.*", "quantile_forest.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

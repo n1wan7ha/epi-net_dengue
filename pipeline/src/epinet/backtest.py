@@ -63,16 +63,18 @@ class Forecasts:
         )
 
 
-def run(model: Forecaster, data: Data, origins: Sequence[int]) -> Forecasts:
+def run(
+    model: Forecaster, data: Data, origins: Sequence[int], steps: Sequence[int] = STEPS
+) -> Forecasts:
     rows: list[tuple[int, int, int, int, date]] = []
     quantiles = []
     for origin in origins:
         when = data.calendar.issue_time(origin)
         past = data.as_of(when)
         newest = past.known_at(when).newest_week
-        predicted = model.forecast(past, when, STEPS)
+        predicted = model.forecast(past, when, steps)
         check_quantiles(predicted)
-        for s, step in enumerate(STEPS):
+        for s, step in enumerate(steps):
             target = newest + step
             end = data.calendar.days(target)[1]
             for d in range(len(DISTRICTS)):

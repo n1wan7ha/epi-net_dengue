@@ -68,3 +68,25 @@ def test_forest_gives_calibrated_ordered_ranges(data: Data) -> None:
     scoring.check_quantiles(forecasts.quantiles)
     assert np.isfinite(forecasts.quantiles).all()
     assert len(model.past[1].target_week) == 12
+
+
+def test_ablations_drop_exactly_one_group(data: Data) -> None:
+    from epinet import features
+
+    rows = features.rows_for_step(data, features.snapshots(data, [66]), 6)
+    assert rows.inputs.shape[1] == len(features.NAMES)
+    full = forest.Forest(5, "third").columns
+    no_climate = forest.Forest(5, "third", without="climate").columns
+    no_neighbours = forest.Forest(5, "third", without="neighbours").columns
+    assert len(full) == len(features.NAMES)
+    assert len(full) - len(no_climate) == len(features.CLIMATE_NAMES)
+    assert len(full) - len(no_neighbours) == len(features.NEIGHBOUR_NAMES)
+    kept = {features.NAMES[i] for i in no_climate}
+    assert not kept & set(features.CLIMATE_NAMES)
+    assert forest.Forest(5, "third", without="climate").name == "forest-5-third-no-climate"
+
+
+def test_an_ablated_forest_runs(data: Data) -> None:
+    model = forest.Forest(20, "half", without="neighbours")
+    forecasts = backtest.run(model, data, range(66, 68), steps=(6,))
+    scoring.check_quantiles(forecasts.quantiles)

@@ -232,6 +232,14 @@ def _backtest(args: argparse.Namespace) -> int:
             f"forest-{leaf}-{share}": functools.partial(forest.Forest, leaf, share)
             for leaf, share in forest.settings()
         },
+        # Ablations of the chosen forest (leaf 5, a third of the inputs).
+        "forest-5-third-none": functools.partial(forest.Forest, 5, "third", "none"),
+        "forest-5-third-no-climate": functools.partial(
+            forest.Forest, 5, "third", without="climate"
+        ),
+        "forest-5-third-no-neighbours": functools.partial(
+            forest.Forest, 5, "third", without="neighbours"
+        ),
     }
     opened = args.period == "holdout"
     if opened and args.open_holdout != "I understand this is done once":
@@ -446,6 +454,9 @@ def build_parser() -> argparse.ArgumentParser:
             "lightgbm-31-0.05",
             "lightgbm-31-0.1",
             *(f"forest-{leaf}-{share}" for leaf in (5, 10, 20, 40) for share in ("third", "half")),
+            "forest-5-third-none",
+            "forest-5-third-no-climate",
+            "forest-5-third-no-neighbours",
         ),
         required=True,
     )

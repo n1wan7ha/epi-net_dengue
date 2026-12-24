@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 
+from epinet import features
 from epinet.features import rate
 from epinet.models import TrainingRows, _current, _due
 from epinet.scoring import QUANTILES, RANGES
@@ -127,12 +128,19 @@ class Forest:
     warmup_weeks = CALIBRATION_WEEKS + 14
 
     def __init__(
-        self, min_leaf: int = 10, share: str = "third", calibration: Calibration = "district"
+        self,
+        min_leaf: int = 10,
+        share: str = "third",
+        calibration: Calibration = "district",
+        without: str | None = None,
     ) -> None:
+        """`without` is "climate" or "neighbours", for the ablations."""
         self.min_leaf = min_leaf
         self.share = share
         self.calibration = calibration
+        self.columns = _kept_columns(without)
         suffix = "" if calibration == "district" else f"-{calibration}"
+        suffix += f"-no-{without}" if without else ""
         self.name = f"forest-{min_leaf}-{share}{suffix}"
         self.training = TrainingRows()
         self.fits: dict[int, tuple[RandomForestQuantileRegressor, Floats]] = {}
@@ -147,7 +155,8 @@ class Forest:
         for step in steps:
             forest, fill = self.fits[step]
             current = _current(past, when, step)
-            inputs = np.where(np.isfinite(current.inputs), current.inputs, fill)
+            chosen = current.inputs[:, self.columns]
+            inputs = np.where(np.isfinite(chosen), chosen, fill)
             growth = np.asarray(forest.predict(inputs, quantiles=list(QUANTILES)))
             raw = np.sort(current.base[:, None] + growth, axis=1)
             mine = self.past.setdefault(step, Past())
@@ -165,9 +174,10 @@ class Forest:
         from quantile_forest import RandomForestQuantileRegressor
 
         rows = self.training.rows(past, when, step)
-        fill: Floats = np.nanmedian(rows.inputs, axis=0)
+        chosen = rows.inputs[:, self.columns]
+        fill: Floats = np.nanmedian(chosen, axis=0)
         fill = np.where(np.isfinite(fill), fill, 0.0)
-        inputs = np.where(np.isfinite(rows.inputs), rows.inputs, fill)
+        inputs = np.where(np.isfinite(chosen), chosen, fill)
         forest = RandomForestQuantileRegressor(
             n_estimators=TREES,
             min_samples_leaf=self.min_leaf,
@@ -177,6 +187,16 @@ class Forest:
         )
         forest.fit(inputs, rows.target)
         return forest, fill
+
+
+def _kept_columns(without: str | None) -> list[int]:
+    """Input columns to use. Rows hold the inputs in the order of `features.NAMES`."""
+    dropped = {
+        None: (),
+        "climate": features.CLIMATE_NAMES,
+        "neighbours": features.NEIGHBOUR_NAMES,
+    }[without]
+    return [i for i, name in enumerate(features.NAMES) if name not in dropped]
 
 
 def settings() -> list[tuple[int, str]]:

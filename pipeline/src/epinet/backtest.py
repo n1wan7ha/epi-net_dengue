@@ -8,7 +8,7 @@ not joined to forecasts unless the hold-out is opened on purpose.
 from __future__ import annotations
 
 import csv
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -63,21 +63,30 @@ class Forecasts:
         )
 
 
-def run(model: Forecaster, data: Data, origins: Sequence[int]) -> Forecasts:
+def run(
+    model: Forecaster,
+    data: Data,
+    origins: Sequence[int],
+    steps: Sequence[int] = STEPS,
+    progress: Callable[[int, int], None] | None = None,
+) -> Forecasts:
+    """Forecast from each origin. `progress(done, total)` is called after each one."""
     rows: list[tuple[int, int, int, int, date]] = []
     quantiles = []
-    for origin in origins:
+    for number, origin in enumerate(origins, 1):
         when = data.calendar.issue_time(origin)
         past = data.as_of(when)
         newest = past.known_at(when).newest_week
-        predicted = model.forecast(past, when, STEPS)
+        predicted = model.forecast(past, when, steps)
         check_quantiles(predicted)
-        for s, step in enumerate(STEPS):
+        for s, step in enumerate(steps):
             target = newest + step
             end = data.calendar.days(target)[1]
             for d in range(len(DISTRICTS)):
                 rows.append((origin, step, d, target, end))
                 quantiles.append(predicted[s, d])
+        if progress:
+            progress(number, len(origins))
     columns = list(zip(*rows, strict=True))
     return Forecasts(
         np.array(columns[0]),

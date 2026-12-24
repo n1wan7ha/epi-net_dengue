@@ -7,6 +7,7 @@ import functools
 import os
 import shutil
 import statistics
+import sys
 from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
@@ -216,7 +217,7 @@ def _indices_build(args: argparse.Namespace) -> int:
 
 
 def _backtest(args: argparse.Namespace) -> int:
-    from epinet import backtest, baselines, models, vintages
+    from epinet import backtest, baselines, forest, models, vintages
 
     choices: dict[str, Callable[[], backtest.Forecaster]] = {
         "persistence": baselines.Persistence,
@@ -226,6 +227,10 @@ def _backtest(args: argparse.Namespace) -> int:
         **{
             f"lightgbm-{leaves}-{rate}": functools.partial(models.LightGbm, leaves, rate)
             for leaves, rate in models.lightgbm_settings()
+        },
+        **{
+            f"forest-{leaf}-{share}": functools.partial(forest.Forest, leaf, share)
+            for leaf, share in forest.settings()
         },
     }
     opened = args.period == "holdout"
@@ -238,12 +243,21 @@ def _backtest(args: argparse.Namespace) -> int:
     data = vintages.load(args.data_dir / "processed", delay)
     first, last = (data.calendar.index(day) for day in _period_weeks(data, args.period))
     # Start early enough that every step reaches the first week of the period.
-    origins = range(first - max(backtest.STEPS), last + 1)
     model = choices[args.model]()
-    forecasts = backtest.run(model, data, origins)
+    warmup = getattr(model, "warmup_weeks", 0)
+    origins = range(first - max(backtest.STEPS) - warmup, last + 1)
+    steps = tuple(args.steps) if args.steps else backtest.STEPS
+
+    def progress(done: int, total: int) -> None:
+        if done % 10 == 0 or done == total:
+            stamp = datetime.now().strftime("%H:%M")
+            print(f"progress {done}/{total} issue weeks at {stamp}", file=sys.stderr, flush=True)
+
+    forecasts = backtest.run(model, data, origins, steps, progress)
     keep = backtest.in_period(forecasts, args.period)
     chosen = forecasts.subset(keep)
-    out = args.data_dir / "backtest" / f"{model.name}-{delay.name.lower()}-{args.period}.csv"
+    only = "" if steps == backtest.STEPS else "-step" + "-".join(map(str, steps))
+    out = args.data_dir / "backtest" / f"{model.name}-{delay.name.lower()}-{args.period}{only}.csv"
     backtest.write(out, chosen, data)
     truth = backtest.truth_rate(data, chosen, open_holdout=opened)
     scale = backtest.mase_scale(data, backtest.PERIODS[args.period][0])
@@ -431,8 +445,12 @@ def build_parser() -> argparse.ArgumentParser:
             "lightgbm-15-0.1",
             "lightgbm-31-0.05",
             "lightgbm-31-0.1",
+            *(f"forest-{leaf}-{share}" for leaf in (5, 10, 20, 40) for share in ("third", "half")),
         ),
         required=True,
+    )
+    rolling.add_argument(
+        "--steps", type=int, nargs="+", choices=range(1, 8), help="Only these steps (default: all)"
     )
     rolling.add_argument("--period", choices=("tuning", "development", "holdout"), required=True)
     rolling.add_argument(

@@ -218,7 +218,7 @@ def _indices_build(args: argparse.Namespace) -> int:
 
 
 def _backtest(args: argparse.Namespace) -> int:
-    from epinet import backtest, baselines, forest, models, vintages
+    from epinet import backtest, baselines, forest, foundation, models, vintages
 
     choices: dict[str, Callable[[], backtest.Forecaster]] = {
         "persistence": baselines.Persistence,
@@ -241,6 +241,10 @@ def _backtest(args: argparse.Namespace) -> int:
         "forest-5-third-no-neighbours": functools.partial(
             forest.Forest, 5, "third", without="neighbours"
         ),
+        "chronos-2": foundation.Chronos2,
+        "chronos-2-calibrated": functools.partial(foundation.Chronos2, "district"),
+        "timesfm-2.5": foundation.TimesFm25,
+        "timesfm-2.5-calibrated": functools.partial(foundation.TimesFm25, "district"),
     }
     opened = args.period == "holdout"
     if opened and args.open_holdout != "I understand this is done once":
@@ -356,7 +360,23 @@ def _significance(args: argparse.Namespace) -> int:
             "calibrated better than",
             [(MAIN_MODEL, f"{MAIN_MODEL}-none", primary, "wis")],
         ),
+        (
+            f"Foundation models, step {primary}, two-sided: do they differ?",
+            "differs from",
+            [
+                (fm, other, primary, loss)
+                for fm in (
+                    "chronos-2",
+                    "chronos-2-calibrated",
+                    "timesfm-2.5",
+                    "timesfm-2.5-calibrated",
+                )
+                for other in (MAIN_MODEL, "seasonal-naive")
+                for loss in losses
+            ],
+        ),
     ]
+    two_sided_groups = {"differs from"}
     print(f"Diebold-Mariano tests, {delay}, {args.period}. One-sided: is the first model better?")
     print("Losses are averaged over districts each week. Holm correction within each group.")
     print(
@@ -369,8 +389,12 @@ def _significance(args: argparse.Namespace) -> int:
             if a is None or b is None:
                 missing |= {m for m, f in ((main, a), (other, b)) if f is None}
                 continue
-            label = f"{verb} {other}"
-            results.append(significance.compare(label, a[0], b[0], a[1], b[1], step, loss))
+            label = f"{main} {verb} {other}" if verb in two_sided_groups else f"{verb} {other}"
+            results.append(
+                significance.compare(
+                    label, a[0], b[0], a[1], b[1], step, loss, two_sided=verb in two_sided_groups
+                )
+            )
         print(f"\n{title}")
         if missing:
             print(f"  not run, no forecasts for: {', '.join(sorted(missing))}")
@@ -562,6 +586,10 @@ def build_parser() -> argparse.ArgumentParser:
             "forest-5-third-none",
             "forest-5-third-no-climate",
             "forest-5-third-no-neighbours",
+            "chronos-2",
+            "chronos-2-calibrated",
+            "timesfm-2.5",
+            "timesfm-2.5-calibrated",
         ),
         required=True,
     )

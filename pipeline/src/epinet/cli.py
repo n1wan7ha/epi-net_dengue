@@ -287,6 +287,39 @@ def _backtest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _forecast(args: argparse.Namespace) -> int:
+    from epinet import forest, live, vintages
+
+    data = vintages.load(args.data_dir / "processed", vintages.Delay.REAL)
+    now = datetime.now(UTC)
+    origin = live.latest_origin(data, now)
+    for week in live.gaps(args.out_dir, data, origin):
+        live.record_missed(args.out_dir, data, week, "not made in time")
+        print(f"Missed: {data.calendar.issue_time(week):%Y-%m-%d}")
+    issued = data.calendar.issue_time(origin)
+    path = live.path_for(args.out_dir, data, origin)
+    if args.due:
+        return 0 if live.due(args.out_dir, data, origin) else 3
+    if path.exists():
+        print(f"The forecast issued {issued:%Y-%m-%d} is already in {path}")
+        return 0
+    if live.too_late(data, origin, now):
+        live.record_missed(args.out_dir, data, origin, "first target week already published")
+        print(f"Too late for {issued:%Y-%m-%d}: listed as missed")
+        return 0
+    start = datetime.now()
+    forecasts = live.make(forest.Forest(5, "third"), data, origin)
+    live.write(path, forecasts, data, now)
+    first, last = (
+        data.calendar.days(int(w))[1]
+        for w in (forecasts.target_week.min(), forecasts.target_week.max())
+    )
+    minutes = (datetime.now() - start).total_seconds() / 60
+    print(f"{live.MODEL} v{live.VERSION}, issued {issued:%Y-%m-%d %H:%M} UTC")
+    print(f"Target weeks ending {first} to {last}. Saved in {path} ({minutes:.0f} min)")
+    return 0
+
+
 def _print_scores(
     data: vintages.Data, chosen: backtest.Forecasts, truth: Floats, period: str
 ) -> None:
@@ -693,6 +726,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--period", choices=("development", "holdout"), help="only this one (default: both)"
     )
     tune.set_defaults(run=_fine_tune)
+
+    live_forecast = commands.add_parser("forecast", help="make this week's live forecast")
+    live_forecast.add_argument("--out-dir", type=Path, default=Path("../forecasts"))
+    live_forecast.add_argument(
+        "--due", action="store_true", help="only check: exit 0 if a forecast is needed, else 3"
+    )
+    live_forecast.set_defaults(run=_forecast)
 
     combined = commands.add_parser("ensemble", help="build and score the ensemble")
     combined.add_argument("--period", choices=("tuning", "development"), required=True)

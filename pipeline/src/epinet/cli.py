@@ -22,6 +22,7 @@ from epinet.storage import Bucket
 
 if TYPE_CHECKING:
     from epinet import vintages
+    from epinet.vintages import Floats
 
 BUCKET = "ndcu-raw"
 
@@ -282,6 +283,95 @@ def _backtest(args: argparse.Namespace) -> int:
     return 0
 
 
+MAIN_MODEL = "forest-5-third"
+
+
+def _significance(args: argparse.Namespace) -> int:
+    """The test groups of the plan, section 7, from saved backtest forecasts."""
+    from epinet import backtest, significance, vintages
+
+    delay = vintages.Delay(args.delay)
+    data = vintages.load(args.data_dir / "processed", delay)
+    folder = args.data_dir / "backtest"
+    loaded: dict[str, tuple[backtest.Forecasts, Floats] | None] = {}
+
+    def forecasts(model: str) -> tuple[backtest.Forecasts, Floats] | None:
+        if model not in loaded:
+            path = folder / f"{model}-{delay.name.lower()}-{args.period}.csv"
+            if path.exists():
+                found = significance.read(path, data)
+                loaded[model] = (found, backtest.truth_rate(data, found))
+            else:
+                loaded[model] = None
+        return loaded[model]
+
+    losses: tuple[significance.Loss, ...] = ("squared error", "wis")
+    groups: list[tuple[str, str, list[tuple[str, str, int, significance.Loss]]]] = [
+        (
+            "Primary (H1), step 6",
+            "main better than",
+            [(MAIN_MODEL, m, 6, loss) for m in ("seasonal-naive", "sarima") for loss in losses],
+        ),
+        (
+            "Other steps",
+            "main better than",
+            [
+                (MAIN_MODEL, m, step, loss)
+                for step in (1, 2, 3, 4, 5, 7)
+                for m in ("seasonal-naive", "sarima")
+                for loss in losses
+            ],
+        ),
+        (
+            "Other models, step 6",
+            "main better than",
+            [
+                (MAIN_MODEL, m, 6, loss)
+                for m in ("persistence", "negative-binomial", "lightgbm-15-0.05")
+                for loss in losses
+            ],
+        ),
+        (
+            "Climate (H2), h = 3, 4, 5 (steps 5, 6, 7)",
+            "with climate better than",
+            [
+                (MAIN_MODEL, f"{MAIN_MODEL}-no-climate", s, loss)
+                for s in (5, 6, 7)
+                for loss in losses
+            ],
+        ),
+        (
+            "Calibration (H4), step 6",
+            "calibrated better than",
+            [(MAIN_MODEL, f"{MAIN_MODEL}-none", 6, "wis")],
+        ),
+    ]
+    print(f"Diebold-Mariano tests, {delay}, {args.period}. One-sided: is the first model better?")
+    print("Losses are averaged over districts each week. Holm correction within each group.")
+    for title, verb, tests in groups:
+        results, missing = [], set()
+        for main, other, step, loss in tests:
+            a, b = forecasts(main), forecasts(other)
+            if a is None or b is None:
+                missing |= {m for m, f in ((main, a), (other, b)) if f is None}
+                continue
+            label = f"{verb} {other}"
+            results.append(significance.compare(label, a[0], b[0], a[1], b[1], step, loss))
+        print(f"\n{title}")
+        if missing:
+            print(f"  not run, no forecasts for: {', '.join(sorted(missing))}")
+        if not results:
+            continue
+        print(f"  {'test':52} {'loss':13} step weeks  better    DM      p   Holm p")
+        for r in significance.holm(results):
+            mark = "pass" if r.passed else "-"
+            print(
+                f"  {r.label:52} {r.loss:13} {r.step:4} {r.weeks:5} {r.better:7.1%} "
+                f"{r.statistic:6.2f} {r.p:6.3f} {r.holm_p:7.3f} {mark}"
+            )
+    return 0
+
+
 def _period_weeks(data: vintages.Data, period: str) -> tuple[date, date]:
     from epinet import backtest
 
@@ -471,6 +561,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rolling.add_argument("--open-holdout", default="", help=argparse.SUPPRESS)
     rolling.set_defaults(run=_backtest)
+
+    tests = commands.add_parser("significance", help="Diebold-Mariano tests from the plan")
+    # The hold-out is left out on purpose: it is tested once, after everything is frozen.
+    tests.add_argument("--period", choices=("tuning", "development"), required=True)
+    tests.add_argument(
+        "--delay",
+        choices=("two newest weeks missing", "newest week missing", "real upload times"),
+        default="two newest weeks missing",
+    )
+    tests.set_defaults(run=_significance)
 
     ocean = commands.add_parser("indices-build", help="load El Nino and Indian Ocean indices")
     ocean.set_defaults(run=_indices_build)

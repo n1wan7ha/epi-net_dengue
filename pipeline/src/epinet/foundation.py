@@ -153,6 +153,10 @@ FINE_TUNE_PERIODS = {"development": date(2020, 1, 1), "holdout": date(2025, 12, 
 FINE_TUNE_STEPS = 1000
 FINE_TUNE_LEARNING_RATE = 1e-6
 FINE_TUNE_BATCH = 256
+# The hold-out model reads 984 weeks against 671 and needs more memory than a
+# 15 GB T4 has, so each step's 256 series are taken in 2 halves of 128 and
+# their gradients added: the same learning, with half the memory.
+FINE_TUNE_SPLITS = {"development": 1, "holdout": 2}
 LONGEST_STEP = 7
 
 
@@ -172,7 +176,7 @@ def fine_tune_series(data: Data, period: str) -> Floats:
     return context(data.as_of(when), when)
 
 
-def fine_tune(series: Floats, out: Path, work: Path) -> None:
+def fine_tune(series: Floats, out: Path, work: Path, splits: int = 1) -> None:
     """Fine-tune Chronos-2 on these series (all weights) and save it in `out`."""
     import torch
     from chronos import Chronos2Pipeline
@@ -187,7 +191,8 @@ def fine_tune(series: Floats, out: Path, work: Path) -> None:
         finetune_mode="full",
         learning_rate=FINE_TUNE_LEARNING_RATE,
         num_steps=FINE_TUNE_STEPS,
-        batch_size=FINE_TUNE_BATCH,
+        batch_size=FINE_TUNE_BATCH // splits,
+        gradient_accumulation_steps=splits,
         output_dir=str(work),
         seed=0,
         report_to="none",

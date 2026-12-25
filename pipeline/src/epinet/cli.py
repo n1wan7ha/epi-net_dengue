@@ -347,7 +347,8 @@ def _fine_tune(args: argparse.Namespace) -> int:
             continue
         out = args.out_dir / foundation.checkpoint_name(period)
         print(f"Fine-tuning for {period} on {len(series)} weeks; saving in {out}", flush=True)
-        foundation.fine_tune(series, out, args.out_dir / "work" / period)
+        work = args.out_dir / "work" / period
+        foundation.fine_tune(series, out, work, foundation.FINE_TUNE_SPLITS[period])
     return 0
 
 

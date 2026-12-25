@@ -245,9 +245,11 @@ def _backtest(args: argparse.Namespace) -> int:
         "chronos-2-calibrated": functools.partial(foundation.Chronos2, "district"),
         "timesfm-2.5": foundation.TimesFm25,
         "timesfm-2.5-calibrated": functools.partial(foundation.TimesFm25, "district"),
-        "chronos-2-ft": functools.partial(foundation.Chronos2FineTuned, args.data_dir / "models"),
+        "chronos-2-ft": functools.partial(
+            foundation.Chronos2FineTuned, args.data_dir / "models", args.period
+        ),
         "chronos-2-ft-calibrated": functools.partial(
-            foundation.Chronos2FineTuned, args.data_dir / "models", "district"
+            foundation.Chronos2FineTuned, args.data_dir / "models", args.period, "district"
         ),
     }
     opened = args.period == "holdout"
@@ -343,9 +345,12 @@ def _fine_tune(args: argparse.Namespace) -> int:
     from epinet import foundation
 
     for period, series in foundation.read_series(args.series).items():
+        if args.period and period != args.period:
+            continue
         out = args.out_dir / foundation.checkpoint_name(period)
         print(f"Fine-tuning for {period} on {len(series)} weeks; saving in {out}", flush=True)
-        foundation.fine_tune(series, out, args.out_dir / "work" / period)
+        work = args.out_dir / "work" / period
+        foundation.fine_tune(series, out, work, foundation.FINE_TUNE_SPLITS[period])
     return 0
 
 
@@ -427,6 +432,8 @@ def _significance(args: argparse.Namespace) -> int:
                 for fm in (
                     "chronos-2",
                     "chronos-2-calibrated",
+                    "chronos-2-ft",
+                    "chronos-2-ft-calibrated",
                     "timesfm-2.5",
                     "timesfm-2.5-calibrated",
                 )
@@ -682,6 +689,9 @@ def build_parser() -> argparse.ArgumentParser:
     tune = commands.add_parser("chronos-fine-tune", help="fine-tune Chronos-2 (needs a GPU)")
     tune.add_argument("--series", type=Path, required=True)
     tune.add_argument("--out-dir", type=Path, required=True)
+    tune.add_argument(
+        "--period", choices=("development", "holdout"), help="only this one (default: both)"
+    )
     tune.set_defaults(run=_fine_tune)
 
     combined = commands.add_parser("ensemble", help="build and score the ensemble")

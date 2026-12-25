@@ -153,6 +153,10 @@ FINE_TUNE_PERIODS = {"development": date(2020, 1, 1), "holdout": date(2025, 12, 
 FINE_TUNE_STEPS = 1000
 FINE_TUNE_LEARNING_RATE = 1e-6
 FINE_TUNE_BATCH = 256
+# The hold-out model reads 984 weeks against 671 and needs more memory than a
+# 15 GB T4 has, so each step's 256 series are taken in 2 halves of 128 and
+# their gradients added: the same learning, with half the memory.
+FINE_TUNE_SPLITS = {"development": 1, "holdout": 2}
 LONGEST_STEP = 7
 
 
@@ -172,7 +176,7 @@ def fine_tune_series(data: Data, period: str) -> Floats:
     return context(data.as_of(when), when)
 
 
-def fine_tune(series: Floats, out: Path, work: Path) -> None:
+def fine_tune(series: Floats, out: Path, work: Path, splits: int = 1) -> None:
     """Fine-tune Chronos-2 on these series (all weights) and save it in `out`."""
     import torch
     from chronos import Chronos2Pipeline
@@ -187,12 +191,19 @@ def fine_tune(series: Floats, out: Path, work: Path) -> None:
         finetune_mode="full",
         learning_rate=FINE_TUNE_LEARNING_RATE,
         num_steps=FINE_TUNE_STEPS,
-        batch_size=FINE_TUNE_BATCH,
+        batch_size=FINE_TUNE_BATCH // splits,
+        gradient_accumulation_steps=splits,
         output_dir=str(work),
         seed=0,
         report_to="none",
     )
     tuned.save_pretrained(str(out))
+    # Free the GPU, so another model can be trained in the same process.
+    del base, tuned
+    import gc
+
+    gc.collect()
+    torch.cuda.empty_cache()
 
 
 def checkpoint_name(period: str) -> str:
@@ -200,20 +211,25 @@ def checkpoint_name(period: str) -> str:
 
 
 class Chronos2FineTuned(Chronos2):
-    """Chronos-2 fine-tuned on data published before the period it forecasts."""
+    """Chronos-2 fine-tuned on data published before the period it forecasts.
+
+    A backtest of one period uses only that period's model (plan, section 5).
+    """
 
     base_name = "chronos-2-ft"
 
-    def __init__(self, models: Path, calibration: Calibration = "none") -> None:
+    def __init__(self, models: Path, period: str, calibration: Calibration = "none") -> None:
+        if period not in FINE_TUNE_PERIODS:
+            raise SystemExit(f"Chronos-2 is fine-tuned only for {', '.join(FINE_TUNE_PERIODS)}.")
         super().__init__(calibration)
         self.models = models
+        self.period = period
         self.loaded: str | None = None
 
     def forecast(self, past: Data, when: datetime, steps: Sequence[int]) -> Floats:
-        # The newest fine-tuned model whose training data was all published by now;
-        # before the first one exists (start-up only), the original Chronos-2.
-        usable = [p for p in FINE_TUNE_PERIODS if trained_at(past, p) <= when]
-        wanted = usable[-1] if usable else "original"
+        # The period's model once all its training data was published; before
+        # that (start-up forecasts for calibration only), the original Chronos-2.
+        wanted = self.period if trained_at(past, self.period) <= when else "original"
         if wanted != self.loaded:
             import torch
             from chronos import Chronos2Pipeline

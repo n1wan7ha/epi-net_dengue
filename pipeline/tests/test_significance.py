@@ -60,6 +60,7 @@ def test_saved_forecasts_read_back_the_same(data: Data, tmp_path: Path) -> None:
     path = tmp_path / "f.csv"
     backtest.write(path, forecasts, data)
     back = significance.read(path, data)
+    assert np.array_equal(back.origin, forecasts.origin)
     assert np.array_equal(back.step, forecasts.step)
     assert np.array_equal(back.district, forecasts.district)
     assert np.array_equal(back.target_week, forecasts.target_week)

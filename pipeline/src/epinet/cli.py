@@ -21,7 +21,7 @@ from epinet.ingest import climate, collect, history, indices, ndcu
 from epinet.storage import Bucket
 
 if TYPE_CHECKING:
-    from epinet import vintages
+    from epinet import backtest, vintages
     from epinet.vintages import Floats
 
 BUCKET = "ndcu-raw"
@@ -273,21 +273,49 @@ def _backtest(args: argparse.Namespace) -> int:
     out = args.data_dir / "backtest" / f"{model.name}-{delay.name.lower()}-{args.period}{only}.csv"
     backtest.write(out, chosen, data)
     truth = backtest.truth_rate(data, chosen, open_holdout=opened)
-    scale = backtest.mase_scale(data, backtest.PERIODS[args.period][0])
     print(f"{model.name}, {delay}, {args.period}. Forecasts saved in {out}")
     failures = getattr(model, "failures", None)
     if failures is not None:
         print(f"SARIMA fits that failed (seasonal-naive used instead): {failures}")
+    _print_scores(data, chosen, truth, args.period)
+    return 0
+
+
+def _print_scores(
+    data: vintages.Data, chosen: backtest.Forecasts, truth: Floats, period: str
+) -> None:
+    from epinet import backtest
+
+    scale = backtest.mase_scale(data, backtest.PERIODS[period][0])
     print("step  weeks     WIS     MAE    RMSE    MASE   50%   80%   95% covered")
     for s in backtest.summarise(chosen, truth, scale):
         cover = "".join(f"{s.coverage[level]:6.0%}" for level in (0.5, 0.8, 0.95))
         print(
             f"{s.step:4} {s.weeks:6} {s.wis:7.2f} {s.mae:7.2f} {s.rmse:7.2f} {s.mase:7.2f}{cover}"
         )
-    return 0
 
 
 MAIN_MODEL = "forest-5-third"
+
+
+def _ensemble(args: argparse.Namespace) -> int:
+    """Build the ensemble from the members' saved backtests and score it."""
+    from epinet import backtest, ensemble, significance, vintages
+
+    delay = vintages.Delay(args.delay)
+    data = vintages.load(args.data_dir / "processed", delay)
+    folder = args.data_dir / "backtest"
+    paths = [folder / f"{m}-{delay.name.lower()}-{args.period}.csv" for m in ensemble.MEMBERS]
+    missing = [p.name for p in paths if not p.exists()]
+    if missing:
+        raise SystemExit(f"Run the backtest for these first: {', '.join(missing)}")
+    chosen = ensemble.combine([significance.read(p, data) for p in paths])
+    out = folder / f"ensemble-{delay.name.lower()}-{args.period}.csv"
+    backtest.write(out, chosen, data)
+    truth = backtest.truth_rate(data, chosen)
+    print(f"ensemble of {', '.join(ensemble.MEMBERS)}, {delay}, {args.period}. Saved in {out}")
+    _print_scores(data, chosen, truth, args.period)
+    return 0
 
 
 def _significance(args: argparse.Namespace) -> int:
@@ -376,6 +404,13 @@ def _significance(args: argparse.Namespace) -> int:
             ],
         ),
     ]
+    groups.append(
+        (
+            f"Ensemble, step {primary}, two-sided: does it differ from the main model?",
+            "differs from",
+            [("ensemble", MAIN_MODEL, primary, loss) for loss in losses],
+        )
+    )
     two_sided_groups = {"differs from"}
     print(f"Diebold-Mariano tests, {delay}, {args.period}. One-sided: is the first model better?")
     print("Losses are averaged over districts each week. Holm correction within each group.")
@@ -604,6 +639,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rolling.add_argument("--open-holdout", default="", help=argparse.SUPPRESS)
     rolling.set_defaults(run=_backtest)
+
+    combined = commands.add_parser("ensemble", help="build and score the ensemble")
+    combined.add_argument("--period", choices=("tuning", "development"), required=True)
+    combined.add_argument(
+        "--delay",
+        choices=("two newest weeks missing", "newest week missing", "real upload times"),
+        default="two newest weeks missing",
+    )
+    combined.set_defaults(run=_ensemble)
 
     tests = commands.add_parser("significance", help="Diebold-Mariano tests from the plan")
     # The hold-out is left out on purpose: it is tested once, after everything is frozen.

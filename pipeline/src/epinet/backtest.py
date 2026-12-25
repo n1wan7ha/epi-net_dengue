@@ -17,7 +17,7 @@ from typing import Protocol
 import numpy as np
 
 from epinet.features import rate
-from epinet.scoring import QUANTILES, check_quantiles, covered, wis
+from epinet.scoring import QUANTILES, RANGES, check_quantiles, covered, wis
 from epinet.vintages import DISTRICTS, FIRST_BULLETIN_WEEK, Data, Floats
 
 STEPS = tuple(range(1, 8))
@@ -130,6 +130,7 @@ class Summary:
     rmse: float
     mase: float
     coverage: dict[float, float]
+    width: dict[float, float]  # mean width of each range, per 100,000
 
 
 def mase_scale(data: Data, before: date) -> Floats:
@@ -178,6 +179,10 @@ def summarise(forecasts: Forecasts, truth: Floats, scale: Floats | None = None) 
                 coverage={
                     level: per_week(covered(forecasts.quantiles, truth, level))
                     for level in (0.5, 0.8, 0.95)
+                },
+                width={
+                    level: per_week(forecasts.quantiles[:, high] - forecasts.quantiles[:, low])
+                    for level, (low, high) in RANGES.items()
                 },
             )
         )

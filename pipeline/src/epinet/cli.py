@@ -320,6 +320,90 @@ def _forecast(args: argparse.Namespace) -> int:
     return 0
 
 
+def _extra_report(args: argparse.Namespace) -> int:
+    """The extra results of the plan, section 7, from saved backtest forecasts."""
+    import numpy as np
+
+    from epinet import backtest, reporting, significance, vintages
+
+    delay = vintages.Delay(args.delay)
+    if delay is vintages.Delay.REAL:
+        raise SystemExit("The real-upload case has too few weeks before 2026 to report.")
+    data = vintages.load(args.data_dir / "processed", delay)
+    step = args.step or (6 if delay is vintages.Delay.TWO_MISSING else 5)
+    ending = f"-{delay.name.lower()}-{args.period}.csv"
+    paths = sorted((args.data_dir / "backtest").glob(f"*{ending}"))
+    names = sorted((p.name.removesuffix(ending) for p in paths), key=lambda n: n != MAIN_MODEL)
+    if not names:
+        raise SystemExit(f"No saved backtests end in {ending}")
+    scale = backtest.mase_scale(data, backtest.PERIODS[args.period][0])
+    runs = {}
+    for name in names:
+        found = significance.read(args.data_dir / "backtest" / f"{name}{ending}", data)
+        found = found.subset(found.step == step)
+        runs[name] = found, backtest.truth_rate(data, found)
+
+    def scores(name: str, keep: np.ndarray | None = None) -> backtest.Summary:
+        found, truth = runs[name]
+        if keep is not None:
+            found, truth = found.subset(keep), truth[keep]
+        return backtest.summarise(found, truth, scale)[0]
+
+    width = max(len(n) for n in names)
+    print(f"{args.period}, {delay}, step {step}. Rates per 100,000; width is the mean range width")
+    print(f"\n{'model':{width}}   WIS   MAE  MASE   50% width   80% width   95% width")
+    for name in names:
+        s = scores(name)
+        ranges = "".join(f" {s.coverage[v]:5.0%} {s.width[v]:5.1f}" for v in (0.5, 0.8, 0.95))
+        print(f"{name:{width}} {s.wis:5.2f} {s.mae:5.2f} {s.mase:5.2f}{ranges}")
+
+    lines = {
+        rule: {name: reporting.row_lines(data, runs[name][0], rule) for name in names}
+        for rule in reporting.RULES
+    }
+    for rule in reporting.RULES:
+        print(f"\nOutbreaks, {rule}: PR-AUC and Brier score (lower is better)")
+        print(f"{'model':{width}}  weeks  share  PR-AUC  Brier")
+        for name in names:
+            found, truth = runs[name]
+            keep = np.ones(len(truth), dtype=bool)
+            det = reporting.detection(found, truth, lines[rule][name], rule, keep)
+            print(
+                f"{name:{width}} {det.rows:6} {det.share:6.1%} {det.pr_auc:7.3f} {det.brier:6.3f}"
+            )
+
+    rule = reporting.RULES[0]
+    print(f"\nWIS in outbreak and quiet weeks ({rule})")
+    print(f"{'model':{width}} outbreak  quiet")
+    for name in names:
+        label = reporting.outbreak(runs[name][1], lines[rule][name], rule)
+        busy, quiet = scores(name, label == 1), scores(name, label == 0)
+        print(f"{name:{width}} {busy.wis:8.2f} {quiet.wis:6.2f}")
+
+    if args.period == "development":
+        print("\nWIS by years (2020-2021 had COVID-19 restrictions)")
+        print(f"{'model':{width}} 2020-2021 2022-2025")
+        for name in names:
+            covid = reporting.in_covid(runs[name][0])
+            print(f"{name:{width}} {scores(name, covid).wis:9.2f} {scores(name, ~covid).wis:9.2f}")
+
+    main, other = MAIN_MODEL, "seasonal-naive"
+    if main in runs and other in runs:
+        found, truth = runs[main]
+        print(f"\nBy district: {main} against {other}")
+        print(f"{'district':14}   WIS  naive  ratio  MASE   80%  outbreaks  PR-AUC")
+        for d, district in enumerate(vintages.DISTRICTS):
+            mine = scores(main, found.district == d)
+            naive = scores(other, runs[other][0].district == d)
+            keep = found.district == d
+            o = reporting.detection(found, truth, lines[rule][main], rule, keep)
+            print(
+                f"{district:14} {mine.wis:5.2f} {naive.wis:6.2f} {mine.wis / naive.wis:6.2f}"
+                f" {mine.mase:5.2f} {mine.coverage[0.8]:5.0%} {o.share:10.1%} {o.pr_auc:7.3f}"
+            )
+    return 0
+
+
 def _print_scores(
     data: vintages.Data, chosen: backtest.Forecasts, truth: Floats, period: str
 ) -> None:
@@ -733,6 +817,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--due", action="store_true", help="only check: exit 0 if a forecast is needed, else 3"
     )
     live_forecast.set_defaults(run=_forecast)
+
+    extra = commands.add_parser("report", help="extra results: outbreaks, years, districts")
+    extra.add_argument("--period", choices=("tuning", "development"), required=True)
+    extra.add_argument(
+        "--delay",
+        choices=("two newest weeks missing", "newest week missing"),
+        default="two newest weeks missing",
+    )
+    extra.add_argument("--step", type=int, help="default: h = 4 for the delay case")
+    extra.set_defaults(run=_extra_report)
 
     combined = commands.add_parser("ensemble", help="build and score the ensemble")
     combined.add_argument("--period", choices=("tuning", "development"), required=True)

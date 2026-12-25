@@ -828,6 +828,7 @@ def build_parser() -> argparse.ArgumentParser:
             "forest-5-third-none",
             "forest-5-third-no-climate",
             "forest-5-third-no-neighbours",
+            "forest-5-third-rate",
             "chronos-2",
             "chronos-2-calibrated",
             "timesfm-2.5",

@@ -42,24 +42,24 @@ SEED = 20261225
 
 
 def read(path: Path, data: Data) -> Forecasts:
-    """Read forecasts saved by `backtest.write`. `origin` holds target week minus step."""
+    """Read forecasts saved by `backtest.write`."""
     names = {name: i for i, name in enumerate(DISTRICTS)}
-    step, district, week, end, quantiles = [], [], [], [], []
+    origins = {data.calendar.issue_time(w).isoformat(): w for w in range(len(data.calendar))}
+    origin, step, district, week, end, quantiles = [], [], [], [], [], []
     with path.open(encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             last = date.fromisoformat(row["target_week_end"])
+            origin.append(origins[row["issued"]])
             step.append(int(row["step"]))
             district.append(names[row["district"]])
             week.append(data.calendar.index(last))
             end.append(last)
             quantiles.append([float(v) for k, v in row.items() if k.startswith("q")])
-    steps = np.array(step, dtype=np.int64)
-    weeks = np.array(week, dtype=np.int64)
     return Forecasts(
-        weeks - steps,
-        steps,
+        np.array(origin, dtype=np.int64),
+        np.array(step, dtype=np.int64),
         np.array(district, dtype=np.int64),
-        weeks,
+        np.array(week, dtype=np.int64),
         np.array(end, dtype="datetime64[D]"),
         np.array(quantiles),
     )

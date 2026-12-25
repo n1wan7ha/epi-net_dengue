@@ -241,6 +241,8 @@ def _backtest(args: argparse.Namespace) -> int:
         "forest-5-third-no-neighbours": functools.partial(
             forest.Forest, 5, "third", without="neighbours"
         ),
+        # Sensitivity check: the original target, the rate itself.
+        "forest-5-third-rate": functools.partial(forest.Forest, 5, "third", target="rate"),
         "chronos-2": foundation.Chronos2,
         "chronos-2-calibrated": functools.partial(foundation.Chronos2, "district"),
         "timesfm-2.5": foundation.TimesFm25,
@@ -259,7 +261,7 @@ def _backtest(args: argparse.Namespace) -> int:
             '  --open-holdout "I understand this is done once"'
         )
     delay = vintages.Delay(args.delay)
-    data = vintages.load(args.data_dir / "processed", delay)
+    data = _variant_data(args.data_dir / "processed", delay, args.variant)
     first, last = (data.calendar.index(day) for day in _period_weeks(data, args.period))
     # Start early enough that every step reaches the first week of the period.
     model = choices[args.model]()
@@ -276,7 +278,9 @@ def _backtest(args: argparse.Namespace) -> int:
     keep = backtest.in_period(forecasts, args.period)
     chosen = forecasts.subset(keep)
     only = "" if steps == backtest.STEPS else "-step" + "-".join(map(str, steps))
-    out = args.data_dir / "backtest" / f"{model.name}-{delay.name.lower()}-{args.period}{only}.csv"
+    variant = f"-{args.variant}" if args.variant else ""
+    name = f"{model.name}-{delay.name.lower()}-{args.period}{only}{variant}.csv"
+    out = args.data_dir / "backtest" / name
     backtest.write(out, chosen, data)
     truth = backtest.truth_rate(data, chosen, open_holdout=opened)
     print(f"{model.name}, {delay}, {args.period}. Forecasts saved in {out}")
@@ -401,6 +405,54 @@ def _extra_report(args: argparse.Namespace) -> int:
                 f"{district:14} {mine.wis:5.2f} {naive.wis:6.2f} {mine.wis / naive.wis:6.2f}"
                 f" {mine.mase:5.2f} {mine.coverage[0.8]:5.0%} {o.share:10.1%} {o.pr_auc:7.3f}"
             )
+    return 0
+
+
+def _variant_data(processed: Path, delay: vintages.Delay, variant: str | None) -> vintages.Data:
+    """The data for one sensitivity check, or the usual data."""
+    from epinet import sensitivity, vintages
+
+    if variant == "doubtful":
+        return vintages.load(processed, delay, doubtful=True)
+    if variant == "rescaled":
+        return vintages.load(processed, delay, scale=sensitivity.history_scale(processed))
+    return vintages.load(processed, delay)
+
+
+def _sensitivity(args: argparse.Namespace) -> int:
+    """The three sensitivity checks of the plan, from saved backtests at h = 4."""
+    from epinet import backtest, significance, vintages
+
+    delay = vintages.Delay.TWO_MISSING
+    step = 6
+    folder = args.data_dir / "backtest"
+    tail = f"two_missing-{args.period}"
+    versions = (
+        ("main", None, MAIN_MODEL, f"{tail}.csv"),
+        ("doubtful values kept", "doubtful", MAIN_MODEL, f"{tail}-step6-doubtful.csv"),
+        ("history rescaled", "rescaled", MAIN_MODEL, f"{tail}-step6-rescaled.csv"),
+        ("rate target", None, "forest-5-third-rate", f"{tail}-step6.csv"),
+    )
+    print(f"{args.period}, {delay}, step {step}. Each version against seasonal-naive on its data")
+    print("version                 forest  naive  ratio   80%   95%  DM p (WIS)")
+    for label, variant, model, ending in versions:
+        main_path = folder / f"{model}-{ending}"
+        naive_ending = f"{tail}.csv" if variant is None else ending
+        naive_path = folder / f"seasonal-naive-{naive_ending}"
+        if not (main_path.exists() and naive_path.exists()):
+            print(f"{label:22}  not run yet ({main_path.name}, {naive_path.name})")
+            continue
+        data = _variant_data(args.data_dir / "processed", delay, variant)
+        mine, naive = (significance.read(p, data) for p in (main_path, naive_path))
+        mine, naive = mine.subset(mine.step == step), naive.subset(naive.step == step)
+        truth_mine, truth_naive = (backtest.truth_rate(data, f) for f in (mine, naive))
+        a = backtest.summarise(mine, truth_mine)[0]
+        b = backtest.summarise(naive, truth_naive)[0]
+        test = significance.compare(label, mine, naive, truth_mine, truth_naive, step, "wis")
+        print(
+            f"{label:22} {a.wis:6.2f} {b.wis:6.2f} {a.wis / b.wis:6.2f}"
+            f" {a.coverage[0.8]:5.0%} {a.coverage[0.95]:5.0%}  {test.p:.2g}"
+        )
     return 0
 
 
@@ -794,6 +846,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("two newest weeks missing", "newest week missing", "real upload times"),
         default="two newest weeks missing",
     )
+    rolling.add_argument(
+        "--variant",
+        choices=("doubtful", "rescaled"),
+        help="sensitivity check: doubtful values kept, or history rescaled",
+    )
     rolling.add_argument("--open-holdout", default="", help=argparse.SUPPRESS)
     rolling.set_defaults(run=_backtest)
 
@@ -827,6 +884,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     extra.add_argument("--step", type=int, help="default: h = 4 for the delay case")
     extra.set_defaults(run=_extra_report)
+
+    checks = commands.add_parser("sensitivity", help="the plan's sensitivity checks at h = 4")
+    checks.add_argument("--period", choices=("tuning", "development"), required=True)
+    checks.set_defaults(run=_sensitivity)
 
     combined = commands.add_parser("ensemble", help="build and score the ensemble")
     combined.add_argument("--period", choices=("tuning", "development"), required=True)

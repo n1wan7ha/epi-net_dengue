@@ -34,7 +34,9 @@ if ($due -eq 0) {
     }
     $code = Invoke-Epinet @("forecast")
     Write-Log "forecast finished with $code"
-} elseif ($due -ne 3) {
+} elseif ($due -eq 3) {
+    Write-Log "nothing due"
+} else {
     Write-Log "forecast check failed with $due"
     exit 1
 }

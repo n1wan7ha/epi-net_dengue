@@ -182,8 +182,18 @@ def _month_end(day: date) -> date:
     return (day.replace(day=1) + timedelta(days=31)).replace(day=1) - timedelta(days=1)
 
 
-def load(processed: Path, delay: Delay) -> Data:
-    """Join the history, the bulletins and the climate under one delay rule."""
+def load(
+    processed: Path,
+    delay: Delay,
+    *,
+    doubtful: bool = False,
+    scale: dict[str, float] | None = None,
+) -> Data:
+    """Join the history, the bulletins and the climate under one delay rule.
+
+    For the sensitivity checks only: `doubtful` keeps doubtful history values
+    as true values, and `scale` multiplies each district's history.
+    """
     history = [
         row
         for row in _rows(processed / "history_weekly.csv")
@@ -199,7 +209,7 @@ def load(processed: Path, delay: Delay) -> Data:
     weeks |= {(end - timedelta(days=6), end) for end in ends}
     calendar = Calendar([(start, end) for start, end in weeks])
 
-    cases, truth = _from_history(history, calendar, delay)
+    cases, truth = _from_history(history, calendar, delay, doubtful=doubtful, scale=scale)
     newer_cases, newer_truth = _from_bulletins(bulletins, calendar, delay)
     cases += newer_cases
     truth |= newer_truth
@@ -231,25 +241,33 @@ def _by_district(units: dict[str, float]) -> dict[str, float]:
 
 
 def _from_history(
-    rows: list[dict[str, str]], calendar: Calendar, delay: Delay
+    rows: list[dict[str, str]],
+    calendar: Calendar,
+    delay: Delay,
+    *,
+    doubtful: bool = False,
+    scale: dict[str, float] | None = None,
 ) -> tuple[list[CaseValue], dict[tuple[int, str], Truth]]:
     units: dict[int, dict[str, float]] = defaultdict(dict)
     trusted: dict[int, dict[str, float]] = defaultdict(dict)
     for row in rows:
         week = calendar.index(date.fromisoformat(row["week_end"]))
         units[week][row["unit"]] = float(row["cases"])
-        if not row["doubt"]:
+        if doubtful or not row["doubt"]:
             trusted[week][row["unit"]] = float(row["cases"])
 
     cases: list[CaseValue] = []
     truth: dict[tuple[int, str], Truth] = {}
+
+    def scaled(counts: dict[str, float]) -> dict[str, float]:
+        totals = _by_district(counts)
+        return {d: n * scale[d] for d, n in totals.items()} if scale else totals
+
     for week, counts in units.items():
         known = _assumed(calendar, week, delay)
         # Features see the raw values: the doubt labels were made with later weeks.
-        cases += [CaseValue(week, d, n, known, week) for d, n in _by_district(counts).items()]
-        truth.update(
-            {(week, d): Truth(n, known) for d, n in _by_district(trusted.get(week, {})).items()}
-        )
+        cases += [CaseValue(week, d, n, known, week) for d, n in scaled(counts).items()]
+        truth.update({(week, d): Truth(n, known) for d, n in scaled(trusted.get(week, {})).items()})
     return cases, truth
 
 

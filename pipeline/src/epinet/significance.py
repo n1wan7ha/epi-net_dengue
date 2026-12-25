@@ -8,6 +8,14 @@
 - The Harvey, Leybourne and Newbold (1997) small-sample correction, with a
   t distribution on n - 1 degrees of freedom.
 - Holm correction within each group of tests, at 0.05.
+
+Two checks support the Diebold-Mariano result (they are shown, not corrected):
+
+- Giacomini-White conditional test (2006): can last known loss difference
+  predict the next one? It asks whether the models differ in any predictable
+  way, not only on average. Two-sided, chi-squared with 2 degrees of freedom.
+- Circular block bootstrap of the mean difference, blocks of 13 weeks (a
+  quarter, fixed before looking), 10,000 resamples, seed 20261225.
 """
 
 from __future__ import annotations
@@ -15,7 +23,7 @@ from __future__ import annotations
 import csv
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -28,6 +36,9 @@ from epinet.vintages import DISTRICTS, Data, Floats
 
 Loss = Literal["wis", "squared error"]
 LEVEL = 0.05
+BLOCK_WEEKS = 13
+RESAMPLES = 10_000
+SEED = 20261225
 
 
 def read(path: Path, data: Data) -> Forecasts:
@@ -75,6 +86,8 @@ class Result:
     other: float
     statistic: float
     p: float
+    gw_p: float = math.nan
+    bootstrap_p: float = math.nan
     holm_p: float = math.nan
 
     @property
@@ -118,6 +131,39 @@ def diebold_mariano(d: Floats, step: int, *, two_sided: bool = False) -> tuple[f
     return statistic, p
 
 
+def giacomini_white(d: Floats, step: int) -> float:
+    """p-value of the conditional test with instruments (1, d known `step` weeks before)."""
+    from scipy.stats import chi2
+
+    instruments = np.column_stack([np.ones(len(d) - step), d[:-step]])
+    z = instruments * d[step:, None]  # one row per week
+    n = len(z)
+    mean = z.mean(axis=0)
+    centred = z - mean
+    omega = centred.T @ centred / n
+    for k in range(1, step):  # Newey-West, step - 1 lags
+        gamma = centred[k:].T @ centred[:-k] / n
+        omega += (1 - k / step) * (gamma + gamma.T)
+    try:
+        statistic = n * float(mean @ np.linalg.solve(omega, mean))
+    except np.linalg.LinAlgError:
+        return math.nan
+    return float(chi2.sf(statistic, instruments.shape[1]))
+
+
+def block_bootstrap(d: Floats, *, two_sided: bool = False) -> float:
+    """p-value that the mean of d is below zero, from a circular block bootstrap."""
+    rng = np.random.default_rng(SEED)
+    n = len(d)
+    blocks = math.ceil(n / BLOCK_WEEKS)
+    starts = rng.integers(0, n, size=(RESAMPLES, blocks))
+    index = (starts[:, :, None] + np.arange(BLOCK_WEEKS)).reshape(RESAMPLES, -1)[:, :n] % n
+    # Centre on the observed mean, so the resamples show what chance alone would give.
+    centred = d[index].mean(axis=1) - d.mean()
+    one_sided = float((centred <= d.mean()).mean())
+    return 2 * min(one_sided, 1 - one_sided) if two_sided else one_sided
+
+
 def compare(
     label: str,
     main: Forecasts,
@@ -135,8 +181,20 @@ def compare(
     weeks = sorted(set(a) & set(b))
     la = np.array([a[w] for w in weeks])
     lb = np.array([b[w] for w in weeks])
-    statistic, p = diebold_mariano(la - lb, step, two_sided=two_sided)
-    return Result(label, loss, step, len(weeks), float(la.mean()), float(lb.mean()), statistic, p)
+    d = la - lb
+    statistic, p = diebold_mariano(d, step, two_sided=two_sided)
+    return Result(
+        label,
+        loss,
+        step,
+        len(weeks),
+        float(la.mean()),
+        float(lb.mean()),
+        statistic,
+        p,
+        giacomini_white(d, step),
+        block_bootstrap(d, two_sided=two_sided),
+    )
 
 
 def holm(results: Sequence[Result]) -> list[Result]:
@@ -147,7 +205,4 @@ def holm(results: Sequence[Result]) -> list[Result]:
     for rank, i in enumerate(order):
         running = max(running, min(1.0, (len(results) - rank) * results[i].p))
         adjusted[i] = running
-    return [
-        Result(r.label, r.loss, r.step, r.weeks, r.main, r.other, r.statistic, r.p, holm_p)
-        for r, holm_p in zip(results, adjusted, strict=True)
-    ]
+    return [replace(r, holm_p=holm_p) for r, holm_p in zip(results, adjusted, strict=True)]

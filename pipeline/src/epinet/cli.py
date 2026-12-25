@@ -306,48 +306,62 @@ def _significance(args: argparse.Namespace) -> int:
         return loaded[model]
 
     losses: tuple[significance.Loss, ...] = ("squared error", "wis")
+    if delay is vintages.Delay.REAL:
+        raise SystemExit("The real-upload case has too few weeks before 2026 to test.")
+    # h counts weeks after the issue week; steps count from the newest published week.
+    missing_weeks = 2 if delay is vintages.Delay.TWO_MISSING else 1
+    primary = 4 + missing_weeks
+    others = tuple(s for s in backtest.STEPS if s != primary)
+    climate_steps = tuple(h + missing_weeks for h in (3, 4, 5))
     groups: list[tuple[str, str, list[tuple[str, str, int, significance.Loss]]]] = [
         (
-            "Primary (H1), step 6",
+            f"Primary (H1), h = 4 (step {primary})",
             "main better than",
-            [(MAIN_MODEL, m, 6, loss) for m in ("seasonal-naive", "sarima") for loss in losses],
+            [
+                (MAIN_MODEL, m, primary, loss)
+                for m in ("seasonal-naive", "sarima")
+                for loss in losses
+            ],
         ),
         (
             "Other steps",
             "main better than",
             [
                 (MAIN_MODEL, m, step, loss)
-                for step in (1, 2, 3, 4, 5, 7)
+                for step in others
                 for m in ("seasonal-naive", "sarima")
                 for loss in losses
             ],
         ),
         (
-            "Other models, step 6",
+            f"Other models, step {primary}",
             "main better than",
             [
-                (MAIN_MODEL, m, 6, loss)
+                (MAIN_MODEL, m, primary, loss)
                 for m in ("persistence", "negative-binomial", "lightgbm-15-0.05")
                 for loss in losses
             ],
         ),
         (
-            "Climate (H2), h = 3, 4, 5 (steps 5, 6, 7)",
+            f"Climate (H2), h = 3, 4, 5 (steps {', '.join(map(str, climate_steps))})",
             "with climate better than",
             [
                 (MAIN_MODEL, f"{MAIN_MODEL}-no-climate", s, loss)
-                for s in (5, 6, 7)
+                for s in climate_steps
                 for loss in losses
             ],
         ),
         (
-            "Calibration (H4), step 6",
+            f"Calibration (H4), step {primary}",
             "calibrated better than",
-            [(MAIN_MODEL, f"{MAIN_MODEL}-none", 6, "wis")],
+            [(MAIN_MODEL, f"{MAIN_MODEL}-none", primary, "wis")],
         ),
     ]
     print(f"Diebold-Mariano tests, {delay}, {args.period}. One-sided: is the first model better?")
     print("Losses are averaged over districts each week. Holm correction within each group.")
+    print(
+        "GW p (Giacomini-White, two-sided) and boot p (block bootstrap) support DM; not corrected."
+    )
     for title, verb, tests in groups:
         results, missing = [], set()
         for main, other, step, loss in tests:
@@ -362,12 +376,13 @@ def _significance(args: argparse.Namespace) -> int:
             print(f"  not run, no forecasts for: {', '.join(sorted(missing))}")
         if not results:
             continue
-        print(f"  {'test':52} {'loss':13} step weeks  better    DM      p   Holm p")
+        print(f"  {'test':52} {'loss':13} step weeks  better    DM      p   Holm p   GW p boot p")
         for r in significance.holm(results):
             mark = "pass" if r.passed else "-"
             print(
                 f"  {r.label:52} {r.loss:13} {r.step:4} {r.weeks:5} {r.better:7.1%} "
-                f"{r.statistic:6.2f} {r.p:6.3f} {r.holm_p:7.3f} {mark}"
+                f"{r.statistic:6.2f} {r.p:6.3f} {r.holm_p:7.3f} "
+                f"{r.gw_p:6.3f} {r.bootstrap_p:6.3f} {mark}"
             )
     return 0
 

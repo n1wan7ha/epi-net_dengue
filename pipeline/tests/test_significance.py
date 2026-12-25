@@ -77,3 +77,24 @@ def test_weekly_loss_averages_districts_first(data: Data, tmp_path: Path) -> Non
     keep = rows & (forecasts.target_week == first)
     expected = ((forecasts.quantiles[keep, 3] - 1) ** 2).mean()
     assert weekly[int(first)] == pytest.approx(expected)
+
+
+def test_bootstrap_and_giacomini_white_find_a_clear_difference() -> None:
+    rng = np.random.default_rng(1)
+    better = rng.normal(-0.5, 1, 300)
+    assert significance.block_bootstrap(better) < 0.01
+    assert significance.block_bootstrap(-better) > 0.99
+    assert significance.giacomini_white(better, 6) < 0.01
+
+
+def test_checks_do_not_see_a_difference_in_pure_noise() -> None:
+    rng = np.random.default_rng(2)
+    noise = rng.normal(0, 1, 300)
+    noise -= noise.mean()  # exactly no average difference
+    assert 0.3 < significance.block_bootstrap(noise) < 0.7
+    assert significance.giacomini_white(noise, 6) > 0.05
+
+
+def test_bootstrap_is_repeatable() -> None:
+    d = np.random.default_rng(3).normal(-0.1, 1, 200)
+    assert significance.block_bootstrap(d) == significance.block_bootstrap(d)

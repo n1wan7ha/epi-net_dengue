@@ -245,9 +245,11 @@ def _backtest(args: argparse.Namespace) -> int:
         "chronos-2-calibrated": functools.partial(foundation.Chronos2, "district"),
         "timesfm-2.5": foundation.TimesFm25,
         "timesfm-2.5-calibrated": functools.partial(foundation.TimesFm25, "district"),
-        "chronos-2-ft": functools.partial(foundation.Chronos2FineTuned, args.data_dir / "models"),
+        "chronos-2-ft": functools.partial(
+            foundation.Chronos2FineTuned, args.data_dir / "models", args.period
+        ),
         "chronos-2-ft-calibrated": functools.partial(
-            foundation.Chronos2FineTuned, args.data_dir / "models", "district"
+            foundation.Chronos2FineTuned, args.data_dir / "models", args.period, "district"
         ),
     }
     opened = args.period == "holdout"

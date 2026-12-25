@@ -211,20 +211,25 @@ def checkpoint_name(period: str) -> str:
 
 
 class Chronos2FineTuned(Chronos2):
-    """Chronos-2 fine-tuned on data published before the period it forecasts."""
+    """Chronos-2 fine-tuned on data published before the period it forecasts.
+
+    A backtest of one period uses only that period's model (plan, section 5).
+    """
 
     base_name = "chronos-2-ft"
 
-    def __init__(self, models: Path, calibration: Calibration = "none") -> None:
+    def __init__(self, models: Path, period: str, calibration: Calibration = "none") -> None:
+        if period not in FINE_TUNE_PERIODS:
+            raise SystemExit(f"Chronos-2 is fine-tuned only for {', '.join(FINE_TUNE_PERIODS)}.")
         super().__init__(calibration)
         self.models = models
+        self.period = period
         self.loaded: str | None = None
 
     def forecast(self, past: Data, when: datetime, steps: Sequence[int]) -> Floats:
-        # The newest fine-tuned model whose training data was all published by now;
-        # before the first one exists (start-up only), the original Chronos-2.
-        usable = [p for p in FINE_TUNE_PERIODS if trained_at(past, p) <= when]
-        wanted = usable[-1] if usable else "original"
+        # The period's model once all its training data was published; before
+        # that (start-up forecasts for calibration only), the original Chronos-2.
+        wanted = self.period if trained_at(past, self.period) <= when else "original"
         if wanted != self.loaded:
             import torch
             from chronos import Chronos2Pipeline

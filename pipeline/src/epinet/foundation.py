@@ -193,6 +193,12 @@ def fine_tune(series: Floats, out: Path, work: Path) -> None:
         report_to="none",
     )
     tuned.save_pretrained(str(out))
+    # Free the GPU, so another model can be trained in the same process.
+    del base, tuned
+    import gc
+
+    gc.collect()
+    torch.cuda.empty_cache()
 
 
 def checkpoint_name(period: str) -> str:

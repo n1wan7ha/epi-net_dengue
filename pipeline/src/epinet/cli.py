@@ -432,6 +432,8 @@ def _significance(args: argparse.Namespace) -> int:
                 for fm in (
                     "chronos-2",
                     "chronos-2-calibrated",
+                    "chronos-2-ft",
+                    "chronos-2-ft-calibrated",
                     "timesfm-2.5",
                     "timesfm-2.5-calibrated",
                 )

@@ -1,0 +1,53 @@
+# Run every hour by the "EPI-NET forecast" task, from the live-forecasts worktree.
+# Most runs only check that this week's forecast exists. When one is due it collects,
+# rebuilds the data, forecasts, then commits and pushes to the live-forecasts branch.
+# The push time on GitHub is the public proof of when each forecast was made.
+param(
+    [Parameter(Mandatory)][string]$Uv,
+    [Parameter(Mandatory)][string]$Data,  # the data folder of the main checkout
+    [Parameter(Mandatory)][string]$Git
+)
+
+$root = Split-Path -Parent $PSScriptRoot
+$log = "$Data\forecast.log"
+$envFile = (Join-Path (Split-Path -Parent $Data) ".env") -replace "\\", "/"
+Set-Location "$root\pipeline"
+if (Test-Path $log) { (Get-Content $log -Tail 2000) | Set-Content $log -Encoding utf8 }
+
+function Write-Log([string]$text) { "$(Get-Date -Format s) $text" | Out-File $log -Append -Encoding utf8 }
+
+function Invoke-Epinet([string[]]$arguments) {
+    # uv treats a backslash in --env-file as an escape, so the path uses forward slashes
+    & $Uv run --locked --extra climate --extra models --env-file $envFile `
+        epinet --data-dir $Data @arguments 2>&1 | ForEach-Object { "$_" } |
+        Out-File $log -Append -Encoding utf8
+    return $LASTEXITCODE
+}
+
+$due = Invoke-Epinet @("forecast", "--due")
+if ($due -eq 0) {
+    Write-Log "forecast due: refreshing data"
+    # A failed refresh is logged but does not stop the forecast: it uses what is on disk.
+    foreach ($step in @("ndcu-collect"), @("cases-build"), @("climate-build"), @("indices-build")) {
+        $code = Invoke-Epinet $step
+        if ($code -ne 0) { Write-Log "$($step -join ' ') failed with $code" }
+    }
+    $code = Invoke-Epinet @("forecast")
+    Write-Log "forecast finished with $code"
+} elseif ($due -ne 3) {
+    Write-Log "forecast check failed with $due"
+    exit 1
+}
+
+# Commit any new forecast or missed row, and push whatever has not reached GitHub yet.
+& $Git -C $root add forecasts
+& $Git -C $root diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+    & $Git -C $root commit -q -m "Live forecast $(Get-Date -Format yyyy-MM-dd)" 2>&1 | Out-File $log -Append -Encoding utf8
+}
+$ahead = & $Git -C $root rev-list --count "origin/live-forecasts..HEAD"
+if ($LASTEXITCODE -ne 0 -or [int]$ahead -gt 0) {
+    & $Git -C $root push -q origin live-forecasts 2>&1 | ForEach-Object { "$_" } | Out-File $log -Append -Encoding utf8
+    Write-Log "push finished with $LASTEXITCODE"
+}
+exit 0

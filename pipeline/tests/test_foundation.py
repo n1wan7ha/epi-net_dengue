@@ -1,3 +1,6 @@
+from datetime import date
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -52,3 +55,26 @@ def test_the_shared_part_gives_valid_ranges(data: Data, calibration: str) -> Non
         newest = foundation.context(data.as_of(when), when)[-1]
         expected = np.maximum(newest[:, None] + np.array([-3.0, -1, -0.5, 0, 0.5, 1, 3]), 0)
         assert first == pytest.approx(expected, abs=1e-9)
+
+
+def test_training_series_round_trip(tmp_path: Path) -> None:
+    series = {"development": np.arange(50.0).reshape(2, 25), "holdout": np.ones((3, 25))}
+    path = tmp_path / "series.csv"
+    foundation.write_series(path, series)
+    back = foundation.read_series(path)
+    assert back.keys() == series.keys()
+    for period, values in series.items():
+        assert back[period] == pytest.approx(values)
+
+
+def test_fine_tuning_data_ends_before_the_first_scored_forecast(data: Data) -> None:
+    when = foundation.trained_at(data, "holdout")
+    series = foundation.fine_tune_series(data, "holdout")
+    known = data.known_at(when)
+    assert len(series) == len(known.cases)
+    # The first hold-out week is reached by the longest step from this issue time.
+    first = min(
+        w for w in range(len(data.calendar)) if data.calendar.days(w)[1] >= date(2025, 12, 29)
+    )
+    assert when == data.calendar.issue_time(first - 7)
+    assert all(v.available_at <= when for v in data.as_of(when).cases)

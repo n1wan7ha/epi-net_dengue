@@ -245,6 +245,10 @@ def _backtest(args: argparse.Namespace) -> int:
         "chronos-2-calibrated": functools.partial(foundation.Chronos2, "district"),
         "timesfm-2.5": foundation.TimesFm25,
         "timesfm-2.5-calibrated": functools.partial(foundation.TimesFm25, "district"),
+        "chronos-2-ft": functools.partial(foundation.Chronos2FineTuned, args.data_dir / "models"),
+        "chronos-2-ft-calibrated": functools.partial(
+            foundation.Chronos2FineTuned, args.data_dir / "models", "district"
+        ),
     }
     opened = args.period == "holdout"
     if opened and args.open_holdout != "I understand this is done once":
@@ -315,6 +319,33 @@ def _ensemble(args: argparse.Namespace) -> int:
     truth = backtest.truth_rate(data, chosen)
     print(f"ensemble of {', '.join(ensemble.MEMBERS)}, {delay}, {args.period}. Saved in {out}")
     _print_scores(data, chosen, truth, args.period)
+    return 0
+
+
+def _fine_tune_data(args: argparse.Namespace) -> int:
+    """Save the series Chronos-2 is fine-tuned on, to take to a GPU machine."""
+    from epinet import foundation, vintages
+
+    data = vintages.load(args.data_dir / "processed", vintages.Delay.TWO_MISSING)
+    series = {p: foundation.fine_tune_series(data, p) for p in foundation.FINE_TUNE_PERIODS}
+    foundation.write_series(args.out, series)
+    for period, values in series.items():
+        when = foundation.trained_at(data, period)
+        print(
+            f"{period}: {len(values)} weeks x 25 districts, as known at {when:%Y-%m-%d %H:%M} UTC"
+        )
+    print(f"Saved in {args.out}")
+    return 0
+
+
+def _fine_tune(args: argparse.Namespace) -> int:
+    """Fine-tune Chronos-2 for each period. Needs a GPU (Colab)."""
+    from epinet import foundation
+
+    for period, series in foundation.read_series(args.series).items():
+        out = args.out_dir / foundation.checkpoint_name(period)
+        print(f"Fine-tuning for {period} on {len(series)} weeks; saving in {out}", flush=True)
+        foundation.fine_tune(series, out, args.out_dir / "work" / period)
     return 0
 
 
@@ -625,6 +656,8 @@ def build_parser() -> argparse.ArgumentParser:
             "chronos-2-calibrated",
             "timesfm-2.5",
             "timesfm-2.5-calibrated",
+            "chronos-2-ft",
+            "chronos-2-ft-calibrated",
         ),
         required=True,
     )
@@ -639,6 +672,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rolling.add_argument("--open-holdout", default="", help=argparse.SUPPRESS)
     rolling.set_defaults(run=_backtest)
+
+    tune_data = commands.add_parser(
+        "chronos-fine-tune-data", help="save the series Chronos-2 is fine-tuned on"
+    )
+    tune_data.add_argument("--out", type=Path, default=Path("../data/fine-tune/chronos-series.csv"))
+    tune_data.set_defaults(run=_fine_tune_data)
+
+    tune = commands.add_parser("chronos-fine-tune", help="fine-tune Chronos-2 (needs a GPU)")
+    tune.add_argument("--series", type=Path, required=True)
+    tune.add_argument("--out-dir", type=Path, required=True)
+    tune.set_defaults(run=_fine_tune)
 
     combined = commands.add_parser("ensemble", help="build and score the ensemble")
     combined.add_argument("--period", choices=("tuning", "development"), required=True)

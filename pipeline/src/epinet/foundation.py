@@ -19,7 +19,8 @@ any of them was scored:
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -139,3 +140,115 @@ class TimesFm25(Foundation):
                 columns.append((quantiles[:, :, low] + quantiles[:, :, high]) / 2)
         del point
         return np.stack(columns, axis=-1)
+
+
+# Fine-tuning (plan, section 5): one model for the development period and one
+# for the hold-out. The plan says weeks to the end of 2019 and of 2025. To keep
+# every scored forecast free of later data, each model is trained on what was
+# published by the issue time of the first forecast scored in its period (about
+# 7 weeks earlier). Start-up forecasts made before that, used only to prepare
+# calibration and never scored, come from the original Chronos-2. The settings
+# are the library's defaults, fixed before looking, so nothing is tuned.
+FINE_TUNE_PERIODS = {"development": date(2020, 1, 1), "holdout": date(2025, 12, 29)}
+FINE_TUNE_STEPS = 1000
+FINE_TUNE_LEARNING_RATE = 1e-6
+FINE_TUNE_BATCH = 256
+LONGEST_STEP = 7
+
+
+def trained_at(data: Data, period: str) -> datetime:
+    """The issue time of the first forecast scored in the period."""
+    first = min(
+        w
+        for w in range(len(data.calendar))
+        if data.calendar.days(w)[1] >= FINE_TUNE_PERIODS[period]
+    )
+    return data.calendar.issue_time(first - LONGEST_STEP)
+
+
+def fine_tune_series(data: Data, period: str) -> Floats:
+    """Weeks x districts of rates as known at `trained_at`."""
+    when = trained_at(data, period)
+    return context(data.as_of(when), when)
+
+
+def fine_tune(series: Floats, out: Path, work: Path) -> None:
+    """Fine-tune Chronos-2 on these series (all weights) and save it in `out`."""
+    import torch
+    from chronos import Chronos2Pipeline
+
+    if not torch.cuda.is_available():
+        raise SystemExit("No GPU. Switch the runtime to a GPU first.")
+    base = Chronos2Pipeline.from_pretrained(CHRONOS, device_map="cuda")
+    inputs = [torch.tensor(series[:, d], dtype=torch.float32) for d in range(series.shape[1])]
+    tuned = base.fit(
+        inputs,
+        prediction_length=7,
+        finetune_mode="full",
+        learning_rate=FINE_TUNE_LEARNING_RATE,
+        num_steps=FINE_TUNE_STEPS,
+        batch_size=FINE_TUNE_BATCH,
+        output_dir=str(work),
+        seed=0,
+        report_to="none",
+    )
+    tuned.save_pretrained(str(out))
+
+
+def checkpoint_name(period: str) -> str:
+    return f"chronos-2-ft-{period}"
+
+
+class Chronos2FineTuned(Chronos2):
+    """Chronos-2 fine-tuned on data published before the period it forecasts."""
+
+    base_name = "chronos-2-ft"
+
+    def __init__(self, models: Path, calibration: Calibration = "none") -> None:
+        super().__init__(calibration)
+        self.models = models
+        self.loaded: str | None = None
+
+    def forecast(self, past: Data, when: datetime, steps: Sequence[int]) -> Floats:
+        # The newest fine-tuned model whose training data was all published by now;
+        # before the first one exists (start-up only), the original Chronos-2.
+        usable = [p for p in FINE_TUNE_PERIODS if trained_at(past, p) <= when]
+        wanted = usable[-1] if usable else "original"
+        if wanted != self.loaded:
+            import torch
+            from chronos import Chronos2Pipeline
+
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            path = CHRONOS if wanted == "original" else str(self.models / checkpoint_name(wanted))
+            if wanted != "original" and not Path(path).exists():
+                raise SystemExit(f"Fine-tuned model missing: {path}")
+            self.model = Chronos2Pipeline.from_pretrained(path, device_map=device)
+            self.loaded = wanted
+        return super().forecast(past, when, steps)
+
+
+def write_series(path: Path, series: dict[str, Floats]) -> None:
+    """Save training series: one row per period and week, one column per district."""
+    import csv
+
+    from epinet.vintages import DISTRICTS
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(("period", *DISTRICTS))
+        for period, values in series.items():
+            for row in values:
+                writer.writerow((period, *(f"{v:.6f}" for v in row)))
+
+
+def read_series(path: Path) -> dict[str, Floats]:
+    import csv
+
+    rows: dict[str, list[list[float]]] = {}
+    with path.open(encoding="utf-8") as handle:
+        reader = csv.reader(handle)
+        next(reader)
+        for period, *values in reader:
+            rows.setdefault(period, []).append([float(v) for v in values])
+    return {period: np.array(values) for period, values in rows.items()}

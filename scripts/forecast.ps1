@@ -40,14 +40,14 @@ if ($due -eq 0) {
 }
 
 # Commit any new forecast or missed row, and push whatever has not reached GitHub yet.
-& $Git add forecasts
-& $Git diff --cached --quiet
+& $Git -C $root add forecasts
+& $Git -C $root diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
-    & $Git commit -q -m "Live forecast $(Get-Date -Format yyyy-MM-dd)" 2>&1 | Out-File $log -Append -Encoding utf8
+    & $Git -C $root commit -q -m "Live forecast $(Get-Date -Format yyyy-MM-dd)" 2>&1 | Out-File $log -Append -Encoding utf8
 }
-$ahead = & $Git rev-list --count "origin/live-forecasts..HEAD"
+$ahead = & $Git -C $root rev-list --count "origin/live-forecasts..HEAD"
 if ($LASTEXITCODE -ne 0 -or [int]$ahead -gt 0) {
-    & $Git push -q origin live-forecasts 2>&1 | ForEach-Object { "$_" } | Out-File $log -Append -Encoding utf8
+    & $Git -C $root push -q origin live-forecasts 2>&1 | ForEach-Object { "$_" } | Out-File $log -Append -Encoding utf8
     Write-Log "push finished with $LASTEXITCODE"
 }
 exit 0

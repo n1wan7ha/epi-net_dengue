@@ -21,6 +21,12 @@ models = [
     "scipy>=1.14",
     "statsmodels>=0.14.4",
 ]
+# Pretrained forecasters, run zero-shot. Needs a GPU to be quick.
+foundation = [
+    "chronos-forecasting>=3.0",
+    "timesfm[torch]>=3.0",
+    "torch>=2.7",
+]
 
 [project.scripts]
 epinet = "epinet.cli:main"
@@ -31,6 +37,15 @@ dev = ["mypy>=1.13", "pytest>=8.3", "ruff>=0.8"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# On Windows, take PyTorch built for the laptop's NVIDIA GPU (CUDA 13).
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'win32'" }]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/epinet"]
@@ -46,7 +61,7 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["ee.*", "statsmodels.*", "lightgbm.*", "scipy.*", "quantile_forest.*", "sklearn.*"]
+module = ["ee.*", "statsmodels.*", "lightgbm.*", "scipy.*", "quantile_forest.*", "sklearn.*", "chronos.*", "timesfm.*", "torch.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

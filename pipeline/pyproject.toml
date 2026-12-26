@@ -25,7 +25,7 @@ models = [
 # Pretrained forecasters, run zero-shot. Needs a GPU to be quick.
 foundation = [
     "chronos-forecasting>=3.0",
-    "timesfm[torch]>=3.0",
+    "timesfm[torch]>=3.0.2",
     "torch>=2.7",
 ]
 

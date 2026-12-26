@@ -7,6 +7,18 @@ export interface Forecast {
   /** Cases at the quantiles 2.5, 10, 25, 50, 75, 90 and 97.5%. */
   cases: number[];
   outbreak_chance: number | null;
+  /** The usual level in cases: an unusually high week has more than this. Absent in older files. */
+  usual?: number | null;
+}
+
+/** Today's date in Sri Lanka (UTC+5:30), as YYYY-MM-DD. */
+export function sriLankaToday(now = Date.now()): string {
+  return new Date(now + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+/** A forecast week that is already over: its bulletin is simply not out yet. */
+export function hasEnded(weekEnd: string, now = Date.now()): boolean {
+  return weekEnd < sriLankaToday(now);
 }
 
 export interface District {
@@ -101,8 +113,21 @@ export function kilometres(a: [number, number], b: [number, number]): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** Fetch the first copy that loads. */
-export async function load<T>(urls: string[]): Promise<T> {
+const loading = new Map<string, Promise<unknown>>();
+
+/** Fetch the first copy that loads. Parts of a page asking for the same file share one request. */
+export function load<T>(urls: string[]): Promise<T> {
+  const key = urls.join(" ");
+  let pending = loading.get(key) as Promise<T> | undefined;
+  if (!pending) {
+    pending = fetchFirst<T>(urls);
+    pending.catch(() => loading.delete(key));
+    loading.set(key, pending);
+  }
+  return pending;
+}
+
+async function fetchFirst<T>(urls: string[]): Promise<T> {
   for (const url of urls) {
     try {
       const response = await fetch(url, { cache: "no-cache" });

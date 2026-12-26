@@ -73,6 +73,9 @@ def build(data: Data, rows: list[dict[str, str]]) -> dict[str, Any]:
                     "week_end": row["target_week_end"],
                     "cases": [round(float(r) * scale, 1) for r in rates],
                     "outbreak_chance": None if np.isnan(chance) else round(float(chance), 3),
+                    # The line the chance is measured against: an unusually high week has
+                    # more cases than this (earlier years' 75th percentile, at least 5).
+                    "usual": None if np.isnan(line := lines[at, d]) else round(line * scale, 1),
                 }
             )
         official = [

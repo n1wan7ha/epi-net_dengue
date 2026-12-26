@@ -1,12 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertBanner } from "@/components/AlertBanner";
+import { DataStatus } from "@/components/DataStatus";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { getDictionary, hasLocale, LOCALES } from "@/lib/i18n";
 import "../globals.css";
 
 export const dynamicParams = false;
+
+export const viewport: Viewport = { themeColor: "#0e3d7e" };
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -31,6 +35,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className="h-full antialiased">
       <body className="flex min-h-full flex-col font-sans">
+        <ServiceWorker />
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-surface focus:px-3 focus:py-2"
@@ -54,6 +59,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
             </div>
           </div>
         </header>
+        <DataStatus locale={lang} dict={dict} />
         <AlertBanner locale={lang} dict={dict} />
         {dict.footer.review && (
           <p role="note" className="bg-surface px-4 py-2 text-center text-sm text-ink-2">

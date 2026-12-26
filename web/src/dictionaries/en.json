@@ -27,14 +27,14 @@
     "kpi": {
       "latestCases": "Cases in the newest official week",
       "change": "Change from the week before",
-      "highDistricts": "Districts with a high chance of an outbreak",
-      "highHelp": "75% or more, in the week shown on the map",
+      "highDistricts": "Districts likely to have an unusually high week",
+      "highHelp": "Chance of 75% or more, in the week shown on the map",
       "weekShown": "Week shown on the map"
     },
     "week": "Week",
     "weekOf": "week ending",
-    "mapTitle": "Chance of an outbreak",
-    "mapHelp": "An outbreak week has more cases than three in four past years at the same time of year, and at least 5 cases.",
+    "mapTitle": "Chance of an unusually high week",
+    "mapHelp": "A district has an unusually high week when it has more cases than in three of every four past years at the same time of year, and at least 5 cases.",
     "bands": [
       "Low (under 25%)",
       "Moderate (25–50%)",
@@ -51,16 +51,40 @@
     "range80": "80% range",
     "range95": "95% range",
     "officialLine": "Official count",
-    "chanceTitle": "Chance of an outbreak, week by week",
+    "chanceTitle": "Chance of an unusually high week, week by week",
     "nationalTitle": "Weekly cases in Sri Lanka, 2026",
-    "rankTitle": "Districts by chance of an outbreak",
+    "rankTitle": "Districts by chance of an unusually high week",
     "table": "Show as a table",
     "cases": "Cases",
     "chance": "Chance",
     "weekEnding": "Week ending",
     "low": "Low",
     "high": "High",
-    "notFor": "These forecasts are for awareness and planning. They are not medical advice. If you feel unwell, see a doctor."
+    "notFor": "These forecasts are for awareness and planning. They are not medical advice. If you feel unwell, see a doctor.",
+    "notPersonal": "This compares each district's weekly case count with its own past years. It is not your personal risk of getting dengue.",
+    "chanceOver": "over {pct}",
+    "chanceUnder": "under {pct}",
+    "mine": {
+      "title": "Your district",
+      "intro": "See the forecast for the district you are in.",
+      "button": "Use my location",
+      "privacy": "Your location is used only in this browser to find your district. It is never sent or saved.",
+      "locating": "Finding your location…",
+      "denied": "Location permission was refused. You can choose a district on the map or in the list.",
+      "unavailable": "Your location could not be found. You can choose a district on the map or in the list.",
+      "outside": "Your location is not inside Sri Lanka's districts.",
+      "nearby": "Nearest district (your location is just outside its border)",
+      "chance": "Chance of an unusually high week",
+      "likely": "Most likely number of cases",
+      "range": "80% range",
+      "latest": "Newest official week",
+      "hospitals": "Nearest hospitals",
+      "usual": "Usual for this time of year",
+      "upTo": "up to {n} cases"
+    },
+    "usualColumn": "Usual level",
+    "estimate": "Estimate: the official bulletin for this week is not out yet",
+    "estimateShort": "estimate"
   },
   "safety": {
     "title": "Protect yourself and your family",
@@ -106,14 +130,15 @@
     "what": "Each Tuesday, EPI-NET reads the newest weekly dengue bulletins from the National Dengue Control Unit, adds rain, temperature and humidity from satellite and weather data, and forecasts the next weeks for every district.",
     "rangesTitle": "Ranges, not single numbers",
     "ranges": "Nobody can know next month's cases exactly. Each forecast is a range: the darker band should contain the real count half the time, the lighter one 95% of the time. We check this on past years.",
-    "outbreakTitle": "What “outbreak” means here",
-    "outbreak": "A week is an outbreak week when a district has more cases than in three of every four past years at the same time of year (within about two weeks), and at least 5 cases. The map shows the chance of that.",
+    "outbreakTitle": "What “unusually high week” means here",
+    "outbreak": "A week is unusually high for a district when it has more cases than in three of every four past years at the same time of year (within about two weeks), and at least 5 cases. The map shows the chance of that. Each district is compared only with its own past, so a small district can be “very high” with fewer cases than a big city. Example: if a district usually has about 40 cases a week at this time of year and even the lowest likely forecast is 60, the chance is over 97%. That says the district's count will be well above normal; it does not mean most people there will get dengue. The model gives ranges only from 2.5% to 97.5%, so the site never shows 0% or 100%.",
     "testTitle": "How we test it",
     "test": "The model was tested on 2014 to 2025, using only what had been published at each moment. On 2020 to 2025 it was much better than repeating last year's numbers. 2026 is kept sealed and tested once at the end. Every forecast is saved publicly before the real count is known.",
     "limitsTitle": "Limits",
     "limits": [
       "Bulletins arrive about a week late, so the first weeks shown are estimates of weeks that have already passed.",
       "Forecasts are for whole districts, not for towns or streets.",
+      "In tests on 2020–2025, forecasts for November to January and for April were too low more often than they should be: the real count was above the 80% range in up to 1 week in 5, where it should be 1 in 10. From June to August they were a little too high.",
       "A forecast can be wrong, especially at the start of a sudden outbreak."
     ],
     "codeTitle": "Open code and data",
@@ -159,8 +184,16 @@
     "note": "The list comes from OpenStreetMap and may be incomplete or out of date. Call the hospital before travelling if you can. In an emergency call 1990 (Suwa Seriya).",
     "credit": "Hospital data: OpenStreetMap contributors, ODbL."
   },
+  "status": {
+    "label": "Last updated",
+    "forecast": "Forecast made",
+    "official": "Official counts to week ending",
+    "weather": "Weather advisories checked",
+    "next": "Next forecast due",
+    "offline": "You are offline: showing the copy saved on this device."
+  },
   "footer": {
-    "privacy": "This site collects no personal data and uses no cookies.",
+    "privacy": "This site collects no personal data and uses no cookies. It keeps a copy of its pages and latest data on your device, so they open without a connection.",
     "review": ""
   }
 }

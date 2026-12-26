@@ -52,3 +52,17 @@ export function formatDateTime(iso: string, locale: Locale): string {
     timeZone: "Asia/Colombo",
   }).format(new Date(iso));
 }
+
+/**
+ * A forecast chance as text. The model gives ranges only down to 2.5% and up to 97.5%,
+ * so beyond them it cannot honestly say 0% or 100%: it says "under 3%" or "over 97%".
+ * `compact` gives "<3%" and ">97%" for narrow chart labels.
+ */
+export function formatChance(chance: number, locale: Locale, compact = false): string {
+  const t = DICTIONARIES[locale].home;
+  const pct = (v: number) => `${formatNumber(v, locale)}%`;
+  if (chance >= 0.975) return compact ? `>${pct(97)}` : t.chanceOver.replace("{pct}", pct(97));
+  if (chance < 0.03) return compact ? `<${pct(3)}` : t.chanceUnder.replace("{pct}", pct(3));
+  // Rounded down, so 74.8% shows as 74% and sits in the same band as the colours and counts.
+  return pct(Math.floor(chance * 100));
+}

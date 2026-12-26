@@ -4,7 +4,7 @@ import { geoMercator, geoPath } from "d3-geo";
 import type { FeatureCollection, Geometry } from "geojson";
 import { useMemo, useState } from "react";
 import { band, type District } from "@/lib/data";
-import { type Locale, formatNumber } from "@/lib/i18n";
+import { type Locale, formatChance } from "@/lib/i18n";
 
 type Districts = FeatureCollection<Geometry, { code: string; name: string }>;
 
@@ -45,7 +45,7 @@ export function RiskMap({ shapes, districts, step, selected, onSelect, locale, b
       label:
         level === null
           ? noData
-          : `${bands[level]}, ${formatNumber(Math.round((chance ?? 0) * 100), locale)}%`,
+          : `${bands[level]}, ${formatChance(chance ?? 0, locale)}`,
     };
   }
 

@@ -168,3 +168,41 @@ def row_lines(data: Data, forecasts: Forecasts, rule: Rule) -> Floats:
 def in_covid(forecasts: Forecasts) -> Mask:
     keep: Mask = (forecasts.target_end >= COVID[0]) & (forecasts.target_end <= COVID[1])
     return keep
+
+
+@dataclass(frozen=True)
+class Month:
+    """How one target month's forecasts sat against the truth."""
+
+    month: int  # 1 = January
+    rows: int
+    too_low: float  # share with the median below the truth
+    above_90: float  # share with the truth above the 90th percentile
+    below_10: float  # share with the truth below the 10th percentile
+
+
+def month_profile(forecasts: Forecasts, truth: Floats) -> list[Month]:
+    """Bias by the month the target week ends in; rows without a truth are left out.
+
+    A well-calibrated model has the median too low about half the time and each
+    tail about 10% of the time in every month, not only on average.
+    """
+    q = forecasts.quantiles
+    median, low, high = (QUANTILES.index(v) for v in (0.5, 0.1, 0.9))
+    month = forecasts.target_end.astype("datetime64[M]").astype(int) % 12 + 1
+    found = []
+    for m in range(1, 13):
+        use = (month == m) & np.isfinite(truth)
+        if not use.any():
+            continue
+        t = truth[use]
+        found.append(
+            Month(
+                m,
+                int(use.sum()),
+                float(np.mean(q[use, median] < t)),
+                float(np.mean(t > q[use, high])),
+                float(np.mean(t < q[use, low])),
+            )
+        )
+    return found

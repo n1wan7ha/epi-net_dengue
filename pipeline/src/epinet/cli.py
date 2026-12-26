@@ -467,6 +467,38 @@ def _site_data(args: argparse.Namespace) -> int:
     return 0
 
 
+def _explain(args: argparse.Namespace) -> int:
+    """SHAP values for the main model's forecasts in one year."""
+    import numpy as np
+
+    from epinet import explain, vintages
+
+    if not 2014 <= args.year <= 2025:
+        raise SystemExit("Choose a year from 2014 to 2025; 2026 is the sealed hold-out.")
+    data = vintages.load(args.data_dir / "processed", vintages.Delay.TWO_MISSING)
+    weeks = [w for w in range(len(data.calendar)) if data.calendar.days(w)[1].year == args.year]
+    issues = [data.calendar.issue_time(w) for w in weeks]
+    result = explain.explain(data, issues[0], issues, args.step)
+    gap = np.abs(result.values.sum(axis=1) + result.expected - result.predicted).max()
+    print(
+        f"Main model, step {args.step}, forecasts issued in {args.year},"
+        f" fitted {issues[0]:%Y-%m-%d}"
+    )
+    print(
+        f"{len(result.predicted)} forecasts; SHAP parts add up to each prediction within {gap:.1e}"
+    )
+    print(f"Average predicted growth {result.expected:+.3f} (log scale)")
+    print("\nMean absolute push on the predicted growth, by group")
+    groups = explain.by_group(result)
+    total = sum(v for _, v in groups)
+    for group, value in groups:
+        print(f"  {group:20} {value:.3f}  {value / total:5.1%}")
+    print(f"\nTop {args.top} single inputs")
+    for name, value in explain.by_input(result)[: args.top]:
+        print(f"  {name:26} {value:.3f}")
+    return 0
+
+
 def _print_scores(
     data: vintages.Data, chosen: backtest.Forecasts, truth: Floats, period: str
 ) -> None:
@@ -905,6 +937,12 @@ def build_parser() -> argparse.ArgumentParser:
     web.add_argument("--forecast", type=Path, required=True, help="a live forecast CSV")
     web.add_argument("--out", type=Path, default=Path("../site/latest.json"))
     web.set_defaults(run=_site_data)
+
+    why = commands.add_parser("explain", help="SHAP values: which inputs move the forecasts")
+    why.add_argument("--year", type=int, default=2025)
+    why.add_argument("--step", type=int, default=6)
+    why.add_argument("--top", type=int, default=15)
+    why.set_defaults(run=_explain)
 
     combined = commands.add_parser("ensemble", help="build and score the ensemble")
     combined.add_argument("--period", choices=("tuning", "development"), required=True)

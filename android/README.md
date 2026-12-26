@@ -56,6 +56,21 @@ Plain HTTP is allowed only to `127.0.0.1` and `10.0.2.2` (the emulator's name fo
 
 To check by hand: turn on airplane mode, save an inspection ("Waiting to send: 1"), close the app, turn airplane mode off. The record arrives without opening the app.
 
+### Tested on a real phone (26 December 2026)
+
+Samsung Galaxy Note 10+ (SM-N975U, Android 12, arm64), debug build over USB with `adb reverse`:
+
+| Check | Result |
+|---|---|
+| Sign in, load tasks | Works |
+| Download the map | 70 MB in under a second over USB; SHA-256 on the phone matches the server's |
+| Map in airplane mode | Streets, buildings and village names drawn from the file |
+| Tap a task, save offline | The point turns green |
+| Airplane mode off, app in the background | The inspection reached the server 8 s after it was saved |
+| Dark mode | Was broken: light text on a white page. Fixed by a themed background, fixed colours (no wallpaper colours) and a dark start-up window. Checked in both modes. |
+
+A broken download could not be made by hand: over USB the file arrives too fast to cut. `MapTest` covers resuming.
+
 ## Not built yet
 
 Sinhala and Tamil text, photos, the PHI's own location on the map.

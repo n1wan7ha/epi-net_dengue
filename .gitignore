@@ -55,3 +55,7 @@ local.properties
 Thumbs.db
 .idea/
 .vscode/
+
+# Track B offline map (OpenStreetMap extract, ~70 MB) and the tool that makes it
+api/basemap/
+api/.tools/

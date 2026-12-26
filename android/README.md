@@ -20,7 +20,9 @@ Kotlin, Jetpack Compose, Room with SQLCipher, WorkManager, OkHttp. Minimum Andro
 | `net/Api.kt` | Sign-in, task list, sync |
 | `sync/Syncer.kt` | The sending rules (plain Kotlin, tested on the laptop) |
 | `sync/SyncWorker.kt` | Runs `Syncer` in the background when a network is there |
-| `ui/` | Sign-in, task list with outbox counts, inspection form, watermark |
+| `map/MapDownload.kt` | Downloads the offline map once, resumes, checks SHA-256 and free space |
+| `map/MapStyle.kt` | The map's look (MapLibre style) and the task points |
+| `ui/` | Sign-in, task list with outbox counts, inspection form, map, watermark |
 
 ## Run it
 
@@ -34,6 +36,13 @@ Kotlin, Jetpack Compose, Room with SQLCipher, WorkManager, OkHttp. Minimum Andro
    This lets the phone reach the laptop's API at `http://127.0.0.1:8000` over the cable. The API is never opened to the Wi-Fi.
 3. Open `android/` in Android Studio and press Run, or use `./gradlew :app:installDebug`.
 4. Sign in with the demo gate user and password, and a mock PHI account (`phi.<district>.<n>a` or `b`, with the demo user password from `api/.env`).
+5. For the map, first run `uv run --env-file .env epinet-api basemap` in `api/`. Then press **Map** and **Download map** in the app.
+
+## The offline map
+
+The whole island, zoom 0-14 (streets, buildings, place names), in one 70 MB `.pmtiles` file. MapLibre reads it straight from the phone (`pmtiles://file://...`), and the font for names is inside the app (`assets/glyphs`), so the map needs no network at all. Closer than zoom 14, MapLibre enlarges the zoom-14 tiles. The PHI's tasks are points: red urgent, blue routine, green recorded on this phone, grey done. Tapping one opens its form. The + and − buttons zoom with one finger.
+
+Licences: map data © OpenStreetMap contributors (ODbL), via Protomaps; Noto Sans font, SIL Open Font License (`assets/glyphs/OFL.txt`).
 
 Plain HTTP is allowed only to `127.0.0.1` and `10.0.2.2` (the emulator's name for the laptop); see `res/xml/network_security_config.xml`.
 
@@ -43,10 +52,10 @@ Plain HTTP is allowed only to `127.0.0.1` and `10.0.2.2` (the emulator's name fo
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
-`SyncerTest` sends 100 runs of 40 records to a fake server that drops the connection before and after storing, and answers 503. It checks that every record reaches the server exactly once. CI runs it on every pull request.
+`MapTest` checks the map download: resuming, a server without Range, a damaged file, too little space, an ended sign-in, and the style. `SyncerTest` sends 100 runs of 40 records to a fake server that drops the connection before and after storing, and answers 503. It checks that every record reaches the server exactly once. CI runs it on every pull request.
 
 To check by hand: turn on airplane mode, save an inspection ("Waiting to send: 1"), close the app, turn airplane mode off. The record arrives without opening the app.
 
 ## Not built yet
 
-Offline map tiles (MapLibre, 150 MB limit), Sinhala and Tamil text, photos.
+Sinhala and Tamil text, photos, the PHI's own location on the map.

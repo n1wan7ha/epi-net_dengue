@@ -5,7 +5,8 @@ OpenStreetMap (ODbL: the file must credit "OpenStreetMap contributors" and stay
 under the ODbL). Entries tagged amenity=hospital are kept if they have a name and
 the name does not mark a place a dengue patient should not be sent to first
 (Ayurvedic, mental health, dental, eye, MOH offices, clinics and dispensaries,
-a ward or unit inside a larger hospital, or forces, police and prison hospitals).
+a ward or unit inside a larger hospital, forces, police and prison hospitals, or health
+programmes, offices and centres).
 The same hospital mapped twice within 300 m is kept once, with its best-tagged copy.
 
 The list is fetched once with one Overpass query and saved in the web app, so
@@ -35,7 +36,8 @@ _SKIP = re.compile(
     r"a[iy]?urved|siddha|unani|homeo|mental|psychiat|dental|\bdent\b|veterinar|animal|\beye\b|"
     r"optical|clinic|dispens|\bunit\b|\bward\b|channel|\blab|pharm|nursing home|elders|"
     r"rehab|blood|\bpmcu\b|medical cent(re|er)|\bmoh\b|aesthetic|\barmy\b|\bnavy\b|naval|"
-    r"air force|military|police|prison",
+    r"air force|military|police|prison|programme|program\b|\bstd\b|\baids\b|specialist cent|"
+    r"\bcentre\b|\bcenter\b|campus|faculty|office",
     re.IGNORECASE,
 )
 

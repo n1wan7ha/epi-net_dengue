@@ -37,6 +37,7 @@ def test_clean_filters_and_merges_duplicates() -> None:
         node(2, 7.2, 81.8, name="Divisional Hospital Beta"),
         node(3, 7.3, 80.3, name="Ayurvedic Hospital"),
         node(8, 7.3, 80.3, name="Aurvedic Center"),
+        node(9, 7.3, 80.3, name="National STD / AIDS Control Programme"),
         node(4, 7.3, 80.3, name="Army Hospital"),
         node(5, 7.3, 80.3),
         node(6, 9.9, 80.3, name="Hospital at sea"),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { type District, MEDIAN } from "@/lib/data";
+import { type District, hasEnded, MEDIAN } from "@/lib/data";
 import { type Locale, formatDate, formatNumber, formatShortDate } from "@/lib/i18n";
 
 const W = 640;
@@ -22,12 +22,15 @@ export interface ForecastText {
   weekEnding: string;
   cases: string;
   table: string;
+  usual: string;
+  estimate: string;
 }
 
 interface Point {
   end: string;
   official?: number | null;
   q?: number[];
+  usual?: number | null;
 }
 
 function niceMax(value: number): number {
@@ -40,7 +43,7 @@ export function ForecastChart({ district, locale, text }: { district: District; 
   const [hover, setHover] = useState<number | null>(null);
   const points: Point[] = [
     ...district.official.slice(-OFFICIAL_WEEKS).map((o) => ({ end: o.week_end, official: o.cases })),
-    ...district.forecast.map((f) => ({ end: f.week_end, q: f.cases })),
+    ...district.forecast.map((f) => ({ end: f.week_end, q: f.cases, usual: f.usual })),
   ];
   const firstForecast = points.findIndex((p) => p.q);
   const top = niceMax(
@@ -167,17 +170,22 @@ export function ForecastChart({ district, locale, text }: { district: District; 
               <th className="py-1 pr-2">{text.officialLine}</th>
               <th className="py-1 pr-2">{text.median}</th>
               <th className="py-1 pr-2">{text.range80}</th>
-              <th className="py-1">{text.range95}</th>
+              <th className="py-1 pr-2">{text.range95}</th>
+              <th className="py-1">{text.usual}</th>
             </tr>
           </thead>
           <tbody>
             {points.map((p) => (
               <tr key={p.end} className="border-b border-line">
-                <td className="py-1 pr-2">{formatDate(p.end, locale)}</td>
+                <td className="py-1 pr-2">
+                  {formatDate(p.end, locale)}
+                  {p.q && hasEnded(p.end) && <span className="block text-xs text-ink-2">{text.estimate}</span>}
+                </td>
                 <td className="py-1 pr-2">{p.official != null ? fmt(p.official) : ""}</td>
                 <td className="py-1 pr-2">{p.q ? fmt(p.q[MEDIAN]) : ""}</td>
                 <td className="py-1 pr-2">{p.q ? `${fmt(p.q[1])}–${fmt(p.q[5])}` : ""}</td>
-                <td className="py-1">{p.q ? `${fmt(p.q[0])}–${fmt(p.q[6])}` : ""}</td>
+                <td className="py-1 pr-2">{p.q ? `${fmt(p.q[0])}–${fmt(p.q[6])}` : ""}</td>
+                <td className="py-1">{p.usual != null ? fmt(p.usual) : ""}</td>
               </tr>
             ))}
           </tbody>

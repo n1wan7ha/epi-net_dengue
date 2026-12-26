@@ -2,7 +2,7 @@
 
 import type { FeatureCollection, Geometry } from "geojson";
 import { useEffect, useMemo, useState } from "react";
-import { DATA_URL, load, type SiteData } from "@/lib/data";
+import { DATA_URL, hasEnded, load, type SiteData } from "@/lib/data";
 import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i18n";
 import { Badge } from "./Badge";
 import { ForecastChart } from "./ForecastChart";
@@ -84,6 +84,8 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
     weekEnding: t.weekEnding,
     cases: t.cases,
     table: t.table,
+    usual: t.usualColumn,
+    estimate: t.estimate,
   };
 
   return (
@@ -120,6 +122,7 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
             className={`rounded border px-2 py-1 text-sm ${f.step === shown ? "border-[var(--ink)] font-semibold" : "border-line"}`}
           >
             {formatDate(f.week_end, locale)}
+            {hasEnded(f.week_end) && <span className="ml-1 text-xs text-ink-2">({t.estimateShort})</span>}
           </button>
         ))}
       </fieldset>

@@ -62,6 +62,7 @@ export function formatChance(chance: number, locale: Locale, compact = false): s
   const t = DICTIONARIES[locale].home;
   const pct = (v: number) => `${formatNumber(v, locale)}%`;
   if (chance >= 0.975) return compact ? `>${pct(97)}` : t.chanceOver.replace("{pct}", pct(97));
-  if (chance <= 0.025) return compact ? `<${pct(3)}` : t.chanceUnder.replace("{pct}", pct(3));
-  return pct(Math.round(chance * 100));
+  if (chance < 0.03) return compact ? `<${pct(3)}` : t.chanceUnder.replace("{pct}", pct(3));
+  // Rounded down, so 74.8% shows as 74% and sits in the same band as the colours and counts.
+  return pct(Math.floor(chance * 100));
 }

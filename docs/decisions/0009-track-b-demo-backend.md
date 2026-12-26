@@ -48,3 +48,8 @@ It must run at the viva with no internet, and it must never be mistaken for a re
 - `cd api && uv run --env-file .env pytest` runs the 42 access checks and the row tests against a fresh database. CI runs them on every pull request.
 - The web screens (watermarked), Android app and admin bulletin console build on these endpoints.
 - If the demo is put online, it must keep the Basic-Auth gate, and its database must be separate from anything real.
+
+## Addendum, 26 December 2026: the screens
+
+The eight screens are a second, small Next.js app (`demo-web/`), exported as plain files and served by the API at `/demo/`. Pages and API are then one address behind one password, and the Docker image holds both. The public site stays on Vercel and never links to the demo. Not yet on the screens: the SHAP driver panel, the IFRC comparison panel, reading uploaded bulletins with the side-by-side check, and model promotion. They are later Track B work.
+

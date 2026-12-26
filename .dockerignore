@@ -1,0 +1,10 @@
+# Docker builds start from the repository root; send only what api/Dockerfile uses.
+*
+!api/pyproject.toml
+!api/uv.lock
+!api/src
+!web/public/data/districts.geojson
+!demo-web
+demo-web/node_modules
+demo-web/.next
+demo-web/out

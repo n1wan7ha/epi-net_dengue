@@ -14,16 +14,18 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 
 import jwt
-from fastapi import Depends, FastAPI, File, Form, Path, Query, Request, Response, UploadFile
+from fastapi import FastAPI, File, Form, Path, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg import errors as pg_errors
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from epinet_api import auth, errors, photos
+from epinet_api import auth, errors, photos, reads
 from epinet_api.auth import ANON, Caller
 from epinet_api.config import Settings
 from epinet_api.db import Database
+from epinet_api.deps import Db, Who, allow, ip
 from epinet_api.errors import Problem
 from epinet_api.limits import Limiter
 
@@ -85,27 +87,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             request.url.path,
             {"WWW-Authenticate": 'Basic realm="EPI-NET demo", charset="UTF-8"'},
         )
-
-    def caller(request: Request) -> Caller:
-        found: Caller = getattr(request.state, "caller", ANON)
-        return found
-
-    def db(request: Request) -> Database:
-        found: Database = request.app.state.db
-        return found
-
-    def ip(request: Request) -> str:
-        return request.client.host if request.client else "unknown"
-
-    Who = Annotated[Caller, Depends(caller)]
-    Db = Annotated[Database, Depends(db)]
-
-    def allow(who: Caller, *roles: str) -> None:
-        if who.role in roles:
-            return
-        if who.role == "anon":
-            raise Problem(401, "Sign in first.", {"WWW-Authenticate": "Bearer"})
-        raise Problem(403, f"The {who.role} role cannot do this.")
 
     @app.get("/healthz", include_in_schema=False)
     def healthz() -> dict[str, bool]:
@@ -202,7 +183,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             else:
                 row = conn.execute(
                     """with env as (select st_tileenvelope(%(z)s, %(x)s, %(y)s) as e),
-                       f as (select district_code, outbreak_chance from demo.forecasts
+                       f as (select district_code, outbreak_chance::float8 as outbreak_chance
+                             from demo.forecasts
                              where issued = (select max(issued) from demo.forecasts)
                                and step = %(step)s),
                        mvt as (
@@ -454,6 +436,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "status": row["status"],
             "duplicate": duplicate,
         }
+
+    app.include_router(reads.router)
+
+    # The demo screens, behind the same gate as the API. html=True serves index.html
+    # for a folder, so /demo/report/ shows report/index.html.
+    if settings.web_dir:
+        app.mount("/demo", StaticFiles(directory=settings.web_dir, html=True), name="demo")
 
     return app
 

@@ -1,4 +1,14 @@
 # Built from the repository root: docker build -f api/Dockerfile .
+
+# Stage 1: build the demo screens into plain files.
+FROM node:22-slim AS screens
+WORKDIR /demo-web
+COPY demo-web/package.json demo-web/package-lock.json ./
+RUN npm ci
+COPY demo-web ./
+RUN npm run build
+
+# Stage 2: the API, which also serves those files at /demo/.
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
 WORKDIR /app
@@ -7,7 +17,8 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY api/src ./src
 COPY web/public/data/districts.geojson ./data/districts.geojson
 RUN uv sync --locked --no-dev
-ENV PATH="/app/.venv/bin:$PATH"
+COPY --from=screens /demo-web/out ./demo-web
+ENV PATH="/app/.venv/bin:$PATH" DEMO_WEB_DIR=/app/demo-web
 RUN useradd --system app
 USER app
 EXPOSE 8000

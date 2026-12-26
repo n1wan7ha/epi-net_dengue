@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AlertBanner } from "@/components/AlertBanner";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getDictionary, hasLocale, LOCALES } from "@/lib/i18n";
 import "../globals.css";
@@ -53,6 +54,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
             </div>
           </div>
         </header>
+        <AlertBanner locale={lang} dict={dict} />
         {dict.footer.review && (
           <p role="note" className="bg-surface px-4 py-2 text-center text-sm text-ink-2">
             {dict.footer.review}

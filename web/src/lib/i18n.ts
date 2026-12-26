@@ -39,3 +39,16 @@ export function formatShortDate(iso: string, locale: Locale): string {
     new Date(`${iso}T12:00:00+05:30`),
   );
 }
+
+/** Day, month and time in Sri Lanka, for advisories. */
+export function formatDateTime(iso: string, locale: Locale): string {
+  const tag = { en: "en-GB", si: "si-LK", ta: "ta-LK" }[locale];
+  return new Intl.DateTimeFormat(tag, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Colombo",
+  }).format(new Date(iso));
+}

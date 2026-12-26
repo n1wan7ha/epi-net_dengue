@@ -3,7 +3,9 @@
 Districts are the real 25 (public boundaries). MOH areas are not: each district is cut
 into three made-up areas, because real MOH boundaries are not public. Reports, people,
 tasks and inspections are random, from a fixed seed, and dated relative to today so the
-demo always shows fresh work and some overdue reports.
+demo always shows fresh work and some overdue reports. Reports are placed on land: the
+district shapes include lagoons and reservoirs, so water (api/mock/water.geojson, made by
+`epinet-api water`) is taken out first.
 """
 
 from __future__ import annotations
@@ -24,6 +26,8 @@ import psycopg
 CATEGORIES = ("container", "tyre", "drain", "construction", "other")
 AREAS_PER_DISTRICT = 3
 SEED = 20261226
+WATER = Path(__file__).resolve().parents[2] / "mock" / "water.geojson"
+SHORE_DEG = 0.0003  # about 30 m: a report moved up to 25 m from its spot stays on land
 OPERATIONAL = (
     "demo.inspections, demo.tasks, demo.reports, demo.clusters, demo.uploads, demo.users, "
     "demo.moh_areas, demo.audit_log"
@@ -52,6 +56,19 @@ def load_districts(conn: psycopg.Connection[Any], geojson: Path) -> int:
                on conflict (code) do update set name_en = excluded.name_en, geom = excluded.geom""",
             [f["properties"]["code"], f["properties"]["name"], json.dumps(f["geometry"])],
         )
+    return len(features)
+
+
+def load_water(conn: psycopg.Connection[Any], water: Path) -> int:
+    """Water bodies into a table that lasts until the seed's transaction ends."""
+    conn.execute("create temp table mock_water (geom geometry) on commit drop")
+    features = json.loads(water.read_text(encoding="utf-8"))["features"]
+    with conn.cursor() as cur:
+        cur.executemany(
+            "insert into mock_water values (st_setsrid(st_geomfromgeojson(%s), 4326))",
+            [[json.dumps(f["geometry"])] for f in features],
+        )
+    conn.execute("create index on mock_water using gist (geom)")
     return len(features)
 
 
@@ -137,10 +154,16 @@ def make_reports(
         )
     ]
     spots = conn.execute(
-        """select id, st_x(p), st_y(p) from (
-               select id, (st_dump(st_generatepoints(geom, 2, %s))).geom as p
-               from demo.moh_areas) s order by id""",
-        [SEED],
+        """with land as (
+               select m.id, st_difference(m.geom, coalesce(
+                   (select st_union(st_buffer(w.geom, %s)) from mock_water w
+                    where st_intersects(w.geom, m.geom)),
+                   st_setsrid('GEOMETRYCOLLECTION EMPTY'::geometry, 4326))) as geom
+               from demo.moh_areas m)
+           select id, st_x(p), st_y(p) from (
+               select id, (st_dump(st_generatepoints(geom, 2, %s))).geom as p from land) s
+           order by id""",
+        [SHORE_DEG, SEED],
     ).fetchall()
     count = 0
     samples: list[tuple[str, str]] = []
@@ -232,7 +255,9 @@ def make_work(
     return len(clusters)
 
 
-def seed(conn: psycopg.Connection[Any], districts: Path, seed: int = SEED) -> Seeded:
+def seed(
+    conn: psycopg.Connection[Any], districts: Path, seed: int = SEED, water: Path = WATER
+) -> Seeded:
     """Replace all mock data. Forecasts are kept; districts are refreshed."""
     rng = random.Random(seed)
     now = datetime.now(UTC)
@@ -240,6 +265,7 @@ def seed(conn: psycopg.Connection[Any], districts: Path, seed: int = SEED) -> Se
         conn.execute(f"truncate {OPERATIONAL} restart identity cascade")
         conn.execute("alter sequence demo.report_number restart")
         load_districts(conn, districts)
+        load_water(conn, water)
         areas = make_areas(conn, seed)
         staff = make_users(conn)
         reports, samples = make_reports(conn, staff, rng, now)

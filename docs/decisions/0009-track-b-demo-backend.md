@@ -77,5 +77,13 @@ The report asks for offline MapLibre tiles of at most 150 MB. The map is one PMT
 - We chose this over MapLibre's own offline regions because those download tiles from a tile server one by one. The OpenStreetMap tile servers do not allow that kind of bulk download, and one file is simpler to check and to delete.
 - Licences: OpenStreetMap data is ODbL (attribution on the map); the Noto Sans font is under the SIL Open Font License. The file is not in git or in the Docker image.
 
-Checked on the emulator in airplane mode: streets with names, buildings and villages around the Kurunegala mock tasks, and tapping a task point opens its form. Found on the way: mock reports are scattered inside official district shapes, which include lagoons, so some Kilinochchi tasks sit in the Jaffna lagoon. The map is right; the mock data needs land-only points.
+Checked on the emulator in airplane mode: streets with names, buildings and villages around the Kurunegala mock tasks, and tapping a task point opens its form. Found on the way: mock reports are scattered inside official district shapes, which include water, so some could sit in a lagoon or reservoir. (This first named Kilinochchi; a later check showed those points are on land, 3.8 km from mapped water. See the next addendum.)
 
+## Addendum, 26 December 2026: mock reports on land
+
+A check against OpenStreetMap water found 17 of 393 mock reports, and 6 PHI tasks, in water: in Jaffna, Matale, Nuwara Eliya and Trincomalee. The district shapes include lagoons, reservoirs and a little sea, and the seed drew random points anywhere inside them.
+
+- `epinet-api water` reads the water layer of the offline map at zoom 10 with GDAL 3.13.4 (a Docker image pinned by digest). PostGIS merges the pieces (the tiles cut every lake at tile edges), keeps the part inside the districts, drops water under 10 hectares and simplifies edges to about 30 m. The result is `api/mock/water.geojson`: 2,721 water bodies, 1.4 MB, ODbL with attribution in the file. It is committed so the seed and CI never need the 70 MB map.
+- The seed takes that water, widened by about 30 m, out of each mock MOH area before drawing report spots. Reports are moved up to 25 m from their spot, so they stay on land.
+- After the change: 0 of 384 reports in water (`tests/test_mock.py` checks this on every run). The seed still takes about 3 seconds.
+- Limit: tanks smaller than 10 hectares, and water OpenStreetMap does not have, are not taken out.

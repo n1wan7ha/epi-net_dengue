@@ -66,4 +66,16 @@ The eight screens are a second, small Next.js app (`demo-web/`), exported as pla
 
 Test: `SyncerTest` runs 100 seeded runs of 40 records against a fake server that drops the connection before and after storing and answers 503. On 26 December: 493 faults, 127 of them after the server stored the records; 0 lost, 0 stored twice. On the emulator (Android 17): saved in airplane mode, app closed, network back, the record reached the server within 10 seconds and closed the task; the database file and its log hold no readable text.
 
-Not yet: offline map tiles (MapLibre, 150 MB limit), the same airplane-mode test on the owner's Note 10+ phone, and the Sinhala and Tamil text.
+Not yet: the same airplane-mode test on the owner's Note 10+ phone, and the Sinhala and Tamil text.
+
+## Addendum, 26 December 2026: the offline map
+
+The report asks for offline MapLibre tiles of at most 150 MB. The map is one PMTiles file: Sri Lanka at zoom 0-14, cut from a Protomaps daily build of OpenStreetMap by `epinet-api basemap`. It was 70 MB on 26 December 2026; zoom 15 would be 176 MB, over the limit. MapLibre enlarges zoom-14 tiles beyond that, which is enough to find a house.
+
+- The API serves the file and its SHA-256 behind the demo gate. The phone downloads it once (Wi-Fi advised), resumes with HTTP Range after a break, checks free space first, and keeps the file only if the SHA-256 matches.
+- MapLibre Android reads it straight from the phone's storage. The style is built in the app, and the font for place names is bundled, so nothing on the map needs a network.
+- We chose this over MapLibre's own offline regions because those download tiles from a tile server one by one. The OpenStreetMap tile servers do not allow that kind of bulk download, and one file is simpler to check and to delete.
+- Licences: OpenStreetMap data is ODbL (attribution on the map); the Noto Sans font is under the SIL Open Font License. The file is not in git or in the Docker image.
+
+Checked on the emulator in airplane mode: streets with names, buildings and villages around the Kurunegala mock tasks, and tapping a task point opens its form. Found on the way: mock reports are scattered inside official district shapes, which include lagoons, so some Kilinochchi tasks sit in the Jaffna lagoon. The map is right; the mock data needs land-only points.
+

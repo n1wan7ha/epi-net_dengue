@@ -6,12 +6,16 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import java.io.File
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import lk.epinet.phi.data.Account
 import lk.epinet.phi.data.OutboxRow
@@ -19,10 +23,13 @@ import lk.epinet.phi.data.PhiDatabase
 import lk.epinet.phi.data.Session
 import lk.epinet.phi.data.TaskRow
 import lk.epinet.phi.data.Vault
+import lk.epinet.phi.map.MapDownload
+import lk.epinet.phi.map.MapState
 import lk.epinet.phi.net.Api
 import lk.epinet.phi.net.ApiError
 import lk.epinet.phi.sync.SyncWorker
 import lk.epinet.phi.sync.Syncer
+import org.maplibre.android.MapLibre
 
 /** The values a PHI types for one inspection. */
 data class InspectionInput(
@@ -37,12 +44,17 @@ class PhiApp : Application() {
     val vault by lazy { Vault(this) }
     val database by lazy { PhiDatabase.open(this, vault) }
     val session by lazy { Session(this, vault) }
+    val offlineMap by lazy { MapDownload(File(filesDir, "basemap")) }
+
+    /** Work that should outlive one screen, such as the map download. */
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val onlineNow = MutableStateFlow(false)
     val online: StateFlow<Boolean> = onlineNow
 
     override fun onCreate() {
         super.onCreate()
+        MapLibre.getInstance(this)
         watchNetwork()
         if (session.account.value != null) SyncWorker.request(this)
     }
@@ -113,6 +125,13 @@ class PhiApp : Application() {
             ),
         )
         SyncWorker.request(this)
+    }
+
+    /** Start (or continue) the offline map download. An ended sign-in shows as a message. */
+    fun downloadMap() {
+        val account = session.account.value ?: return
+        if (offlineMap.state.value is MapState.Downloading) return
+        background.launch { offlineMap.download(account.serverUrl, session.token().orEmpty()) }
     }
 
     fun signOut() = session.signOut()

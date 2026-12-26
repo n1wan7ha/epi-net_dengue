@@ -76,6 +76,30 @@ def _load_forecasts(args: argparse.Namespace) -> int:
     return 0
 
 
+def _basemap(args: argparse.Namespace) -> int:
+    import json
+    import urllib.request
+
+    from epinet_api import basemap
+
+    when = args.build
+    if when is None:  # the newest daily build; the date is written into the description
+        request = urllib.request.Request(
+            "https://build-metadata.protomaps.dev/builds.json",
+            headers={"User-Agent": "epinet-api-basemap"},
+        )
+        with urllib.request.urlopen(request) as r:
+            builds = json.load(r)
+        when = max(str(b["key"]).removesuffix(".pmtiles") for b in builds)
+    info = basemap.build(args.out, when, args.tools, args.max_zoom)
+    print(
+        f"Offline map: build {info['build']}, zoom 0-{info['max_zoom']},"
+        f" {info['bytes'] / 1e6:.1f} MB, sha256 {info['sha256'][:12]}..."
+    )
+    print(f"Written to {args.out}. Licence: {info['attribution']}")
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -100,6 +124,13 @@ def main(argv: list[str] | None = None) -> int:
     c = commands.add_parser("load-forecasts", help="copy a public forecast file into the demo")
     c.add_argument("path", type=Path, help="site/latest.json")
     c.set_defaults(run=_load_forecasts)
+
+    c = commands.add_parser("basemap", help="make the offline map of Sri Lanka for the phone")
+    c.add_argument("--build", help="Protomaps build date YYYYMMDD (default: the newest)")
+    c.add_argument("--max-zoom", type=int, default=14)
+    c.add_argument("--out", type=Path, default=REPO / "api" / "basemap")
+    c.add_argument("--tools", type=Path, default=REPO / "api" / ".tools")
+    c.set_defaults(run=_basemap)
 
     c = commands.add_parser("serve", help="run the API")
     c.add_argument("--host", default="127.0.0.1")

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tamil (Sri Lankan usage, as on the public site). Machine-assisted draft: to be checked by a Tamil speaker. -->
+<resources>
+    <string name="demo_notice">செயல்விளக்கம் · மாதிரித் தரவு மட்டும் · உண்மையான பயன்பாட்டுக்கு அல்ல</string>
+    <string name="demo_notice_description">செயல்விளக்க அறிவிப்பு: மாதிரித் தரவு மட்டும்</string>
+    <string name="review_notice">இந்த மொழிபெயர்ப்பு தமிழ் அறிந்த ஒருவரால் மீளாய்வு செய்யப்பட வேண்டியுள்ளது.</string>
+
+    <string name="language">மொழி</string>
+
+    <string name="sign_in_intro">மாதிரி PHI கணக்கு ஒன்றின் மூலம் உள்நுழையவும், எடுத்துக்காட்டாக phi.colombo.1a.</string>
+    <string name="server">சேவையகம்</string>
+    <string name="gate_user">செயல்விளக்க வாயில் பயனர்</string>
+    <string name="gate_password">செயல்விளக்க வாயில் கடவுச்சொல்</string>
+    <string name="user_name">PHI பயனர் பெயர்</string>
+    <string name="password">கடவுச்சொல்</string>
+    <string name="sign_in">உள்நுழைக</string>
+    <string name="signing_in">உள்நுழைகிறது…</string>
+
+    <string name="error_unreachable">சேவையகத்தை அணுக முடியவில்லை. இணையத்தையும் செயல்விளக்க API இயங்குகிறதா என்பதையும் சரிபார்க்கவும்.</string>
+    <string name="error_wrong_login">பயனர் பெயர் அல்லது ஒரு கடவுச்சொல் தவறு.</string>
+    <string name="error_not_phi">இந்தச் செயலி PHI கணக்குகளுக்கு மட்டுமே.</string>
+    <string name="error_too_many">அதிகமான முயற்சிகள். சில நிமிடங்கள் காத்திருந்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="error_sign_in_again">உங்கள் உள்நுழைவு முடிந்துவிட்டது. வெளியேறி மீண்டும் உள்நுழையவும்.</string>
+    <string name="error_http">சேவையகம் மறுத்தது (HTTP %1$d).</string>
+    <string name="showing_saved">%1$s இந்தத் தொலைபேசியில் சேமித்த பிரதி காட்டப்படுகிறது.</string>
+
+    <string name="my_tasks">எனது பணிகள்</string>
+    <string name="online">இணைப்பில்</string>
+    <string name="offline">இணைப்பில்லை</string>
+    <string name="waiting_to_send">அனுப்பக் காத்திருப்பவை: %1$d</string>
+    <string name="sent_and_refused">அனுப்பியவை: %1$d · ஏற்கப்படாதவை: %2$d</string>
+    <string name="sign_in_ended_outbox">உங்கள் உள்நுழைவு முடிந்துவிட்டது. அவற்றை அனுப்ப வெளியேறி மீண்டும் உள்நுழையவும்; அவை பாதுகாப்பாக வைக்கப்பட்டுள்ளன.</string>
+    <string name="send_now">இப்போது அனுப்பு</string>
+    <string name="refresh">புதுப்பி</string>
+    <string name="map">வரைபடம்</string>
+    <string name="not_accepted">ஏற்கப்படவில்லை (%1$s): %2$s</string>
+    <string name="no_tasks">இன்னும் பணிகள் இல்லை. MOH அலுவலர் ஒருவர் கட்டுப்பாட்டுப் பலகையிலிருந்து பணிகளை வழங்குவார்.</string>
+    <string name="sign_out">வெளியேறு</string>
+    <string name="sign_out_unsent">வெளியேறு (அனுப்பாத பதிவுகள் இந்தத் தொலைபேசியில் இருக்கும்)</string>
+    <string name="priority_due">முன்னுரிமை: %1$s · உரிய நேரம் %2$s</string>
+    <plurals name="reports">
+        <item quantity="one">%d அறிக்கை</item>
+        <item quantity="other">%d அறிக்கைகள்</item>
+    </plurals>
+    <string name="recorded_here">ஆய்வு இந்தத் தொலைபேசியில் பதிவுசெய்யப்பட்டது</string>
+    <string name="inspected_at">ஆய்வு செய்தது %1$s</string>
+
+    <string name="category_container">கொள்கலன்</string>
+    <string name="category_tyre">டயர்</string>
+    <string name="category_drain">வடிகால்</string>
+    <string name="category_construction">கட்டுமானத் தளம்</string>
+    <string name="category_other">ஏனையவை</string>
+    <string name="priority_routine">வழமையானது</string>
+    <string name="priority_high">உயர்</string>
+    <string name="priority_high_near_school">உயர், பாடசாலைக்கு அருகில்</string>
+    <string name="status_assigned">ஒப்படைக்கப்பட்டது</string>
+    <string name="status_done">முடிந்தது</string>
+
+    <string name="record_inspection">ஆய்வைப் பதிவுசெய்க</string>
+    <string name="works_offline">இணையம் இல்லாமலும் இயங்கும்: இது தொலைபேசியில் சேமிக்கப்பட்டு, இணையம் மீண்டும் கிடைத்ததும் அனுப்பப்படும்.</string>
+    <string name="wet_containers">நீர் உள்ள கொள்கலன்கள்</string>
+    <string name="larvae_containers">குடம்பிகள் உள்ள கொள்கலன்கள்</string>
+    <string name="larvicide">பயன்படுத்திய குடம்பிநாசினி (Bti, கிராம்)</string>
+    <string name="action_notes">மேற்கொண்ட நடவடிக்கைகள் (விரும்பினால்)</string>
+    <string name="error_numbers">கொள்கலன்களுக்கு முழு எண்களையும் குடம்பிநாசினிக்கு ஒரு எண்ணையும் பயன்படுத்தவும்.</string>
+    <string name="error_positive">குடம்பிகள் உள்ள கொள்கலன்கள் நீர் உள்ள கொள்கலன்களை விட அதிகமாக இருக்க முடியாது.</string>
+    <string name="error_too_large">அந்த எண் மிகப் பெரியது.</string>
+    <string name="cancel">ரத்துசெய்</string>
+    <string name="save">சேமி</string>
+
+    <string name="back_to_tasks">‹ பணிகள்</string>
+    <string name="offline_map">இணைப்பில்லா வரைபடம்</string>
+    <string name="map_download_title">வரைபடத்தை ஒருமுறை பதிவிறக்கி, இணையம் இல்லாமல் பயன்படுத்துங்கள்</string>
+    <string name="map_download_body">இலங்கை முழுவதற்குமான வீதிகள், கட்டடங்கள், நகரப் பெயர்கள் (சுமார் 70 MB, OpenStreetMap இலிருந்து). முடிந்தால் Wi-Fi பயன்படுத்தவும். தடைப்பட்ட பதிவிறக்கம் நின்ற இடத்திலிருந்து தொடரும்.</string>
+    <string name="map_names_in_english">வரைபடத்திலுள்ள இடப் பெயர்கள் ஆங்கிலத்தில் உள்ளன.</string>
+    <string name="map_progress">%2$d MB இல் %1$d</string>
+    <string name="download_map">வரைபடத்தைப் பதிவிறக்கு</string>
+    <string name="try_again">மீண்டும் முயற்சிக்கவும்</string>
+    <string name="legend_urgent">அவசரம்</string>
+    <string name="legend_routine">வழமையானது</string>
+    <string name="legend_recorded">இந்தத் தொலைபேசியில் பதிவுசெய்தது</string>
+    <string name="legend_done">முடிந்தது</string>
+    <string name="tap_point">பதிவுசெய்ய ஒரு புள்ளியைத் தட்டவும்</string>
+    <string name="zoom_in">பெரிதாக்கு</string>
+    <string name="zoom_out">சிறிதாக்கு</string>
+    <string name="my_tasks_on_map">எனது பணிகள்</string>
+    <string name="remove_map">வரைபடத்தை நீக்கு</string>
+    <string name="map_no_space">போதிய இடம் இல்லை: வரைபடத்துக்கு %1$d MB இடம் தேவை.</string>
+    <string name="map_damaged">வரைபடக் கோப்பு வழியில் சேதமடைந்தது. மீண்டும் பதிவிறக்கவும்.</string>
+    <string name="map_not_saved">வரைபடக் கோப்பைச் சேமிக்க முடியவில்லை.</string>
+    <string name="map_stopped_early">பதிவிறக்கம் முன்கூட்டியே நின்றுவிட்டது. தொடர மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="map_sign_in_ended">உங்கள் உள்நுழைவு முடிந்துவிட்டது. வெளியேறி மீண்டும் உள்நுழைந்து, பின்னர் பதிவிறக்கவும்.</string>
+    <string name="map_none_on_server">சேவையகத்தில் இன்னும் இணைப்பில்லா வரைபடம் இல்லை.</string>
+</resources>

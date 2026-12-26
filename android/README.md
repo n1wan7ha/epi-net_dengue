@@ -71,6 +71,17 @@ Samsung Galaxy Note 10+ (SM-N975U, Android 12, arm64), debug build over USB with
 
 A broken download could not be made by hand: over USB the file arrives too fast to cut. `MapTest` covers resuming.
 
+## Languages
+
+English, Sinhala and Tamil. The app follows the phone's language until the PHI picks one with the buttons on the sign-in and task screens (Android 12 and older have no per-app language setting). All text is in `res/values*/strings.xml`; lint fails the build if Sinhala or Tamil misses a string. Words follow the public site, using Sri Lankan Tamil (நுளம்பு, வைத்தியசாலை).
+
+- The Sinhala and Tamil text is a draft. Each screen says so until a speaker has checked it.
+- The diagonal "DEMO / MOCK DATA" mark stays in English, so anyone can see it is a demo.
+- Place names on the map stay in English: they come from OpenStreetMap, and MapLibre cannot draw joined Sinhala or Tamil letters on a map.
+- Text from the server (mock MOH area names, refusal reasons) is in English.
+
+Checked on the Note 10+: sign-in, tasks (with Tamil month names and singular/plural forms), the map and the inspection form's error messages in both languages. Long words made two layouts overlap; the buttons now wrap to a second line.
+
 ## Not built yet
 
-Sinhala and Tamil text, photos, the PHI's own location on the map.
+Photos, the PHI's own location on the map.

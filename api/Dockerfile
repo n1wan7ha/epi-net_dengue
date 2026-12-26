@@ -16,6 +16,7 @@ COPY api/pyproject.toml api/uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY api/src ./src
 COPY web/public/data/districts.geojson ./data/districts.geojson
+COPY api/mock ./mock
 RUN uv sync --locked --no-dev
 COPY --from=screens /demo-web/out ./demo-web
 ENV PATH="/app/.venv/bin:$PATH" DEMO_WEB_DIR=/app/demo-web

@@ -4,6 +4,7 @@
 !api/uv.lock
 !api/src
 !web/public/data/districts.geojson
+!api/mock
 !demo-web
 demo-web/node_modules
 demo-web/.next

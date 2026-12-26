@@ -16,6 +16,7 @@ uv run --env-file .env epinet-api seed            # replace all mock data
 # in Docker: MSYS_NO_PATHCONV=1 docker compose --env-file .env exec api epinet-api seed --districts /app/data/districts.geojson
 uv run --env-file .env epinet-api load-forecasts ../site/latest.json   # from the live-forecasts branch
 uv run --env-file .env epinet-api basemap         # offline map for the phone app (about 70 MB)
+uv run --env-file .env epinet-api water           # only after a new map: remakes mock/water.geojson (needs Docker)
 uv run --env-file .env epinet-api serve           # http://127.0.0.1:8000/docs
 uv run --env-file .env pytest
 ```
@@ -40,6 +41,8 @@ All mock accounts share `DEMO_USER_PASSWORD`. Sign in with `POST /api/v1/demo/to
 | `admin` | `admin` | everything, and the audit log |
 
 Districts are named as on the public site (`moh.nuwara-eliya.2`). Each has three mock MOH areas, `-M1` to `-M3`.
+
+Mock reports are placed on land. `mock/water.geojson` holds lakes, lagoons, reservoirs over 10 hectares and the sea inside the district shapes, taken from OpenStreetMap (© OpenStreetMap contributors, ODbL). The seed leaves out that water plus about 30 m of shore.
 
 ## The seven endpoints
 

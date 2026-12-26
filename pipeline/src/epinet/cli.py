@@ -456,6 +456,17 @@ def _sensitivity(args: argparse.Namespace) -> int:
     return 0
 
 
+def _site_data(args: argparse.Namespace) -> int:
+    """Write the public app's data file from one live forecast file."""
+    from epinet import site, vintages
+
+    data = vintages.load(args.data_dir / "processed", vintages.Delay.REAL)
+    content = site.build(data, site.read_forecast(args.forecast))
+    site.write(args.out, content)
+    print(f"Forecast issued {content['issued']}; saved in {args.out}")
+    return 0
+
+
 def _explain(args: argparse.Namespace) -> int:
     """SHAP values for the main model's forecasts in one year."""
     import numpy as np
@@ -921,6 +932,11 @@ def build_parser() -> argparse.ArgumentParser:
     checks = commands.add_parser("sensitivity", help="the plan's sensitivity checks at h = 4")
     checks.add_argument("--period", choices=("tuning", "development"), required=True)
     checks.set_defaults(run=_sensitivity)
+
+    web = commands.add_parser("site-data", help="write the public app's data file")
+    web.add_argument("--forecast", type=Path, required=True, help="a live forecast CSV")
+    web.add_argument("--out", type=Path, default=Path("../site/latest.json"))
+    web.set_defaults(run=_site_data)
 
     why = commands.add_parser("explain", help="SHAP values: which inputs move the forecasts")
     why.add_argument("--year", type=int, default=2025)

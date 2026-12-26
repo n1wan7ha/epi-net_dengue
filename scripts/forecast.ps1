@@ -41,8 +41,16 @@ if ($due -eq 0) {
     exit 1
 }
 
-# Commit any new forecast or missed row, and push whatever has not reached GitHub yet.
-& $Git -C $root add forecasts
+# The public app reads site/latest.json; rebuild it after a new forecast, or if it is missing.
+$newest = Get-ChildItem "$root\forecasts" -Filter "????-??-??.csv" | Sort-Object Name | Select-Object -Last 1
+$site = "$root\site\latest.json"
+if ($newest -and ($due -eq 0 -or -not (Test-Path $site))) {
+    $code = Invoke-Epinet @("site-data", "--forecast", $newest.FullName, "--out", $site)
+    Write-Log "site data finished with $code"
+}
+
+# Commit any new forecast, missed row or site data, and push what has not reached GitHub yet.
+& $Git -C $root add forecasts site
 & $Git -C $root diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     & $Git -C $root commit -q -m "Live forecast $(Get-Date -Format yyyy-MM-dd)" 2>&1 | Out-File $log -Append -Encoding utf8

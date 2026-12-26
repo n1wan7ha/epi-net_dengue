@@ -1,0 +1,110 @@
+"""The data file behind the public web app (Track A): one JSON file per week.
+
+It holds the newest live forecast in cases, each district's chance of an
+outbreak in each forecast week, and the official bulletin counts of 2026.
+Official counts stop at the forecast's newest week: the app never shows a
+forecast next to the real count of the same week before the hold-out is
+scored (docs/analysis-plan.md, section 6). History weeks before 2026 come
+from another source with its own licence, so they are not published.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from epinet import reporting
+from epinet.features import POPULATION
+from epinet.reference import districts
+from epinet.scoring import QUANTILES
+from epinet.vintages import DISTRICTS, FIRST_BULLETIN_WEEK, Data
+
+SCHEMA = 1
+
+
+def week_index(data: Data, end: date) -> int:
+    """The calendar number of a week, also for weeks after the data."""
+    last = len(data.calendar) - 1
+    newest = data.calendar.days(last)[1]
+    if end <= newest:
+        return data.calendar.index(end)
+    return last + (end - newest).days // 7
+
+
+def read_forecast(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def build(data: Data, rows: list[dict[str, str]]) -> dict[str, Any]:
+    """Everything the app shows, from one forecast file."""
+    issued = datetime.fromisoformat(rows[0]["issued"])
+    known = data.known_at(issued)
+    newest = known.newest_week
+    by_district: dict[str, list[dict[str, str]]] = {name: [] for name in DISTRICTS}
+    for row in rows:
+        by_district[row["district"]].append(row)
+
+    ends = sorted({date.fromisoformat(r["target_week_end"]) for r in rows})
+    weeks = np.array([week_index(data, end) for end in ends])
+    lines = reporting.thresholds(data, weeks, "75th percentile")
+
+    official_weeks = [
+        w for w in range(newest + 1) if data.calendar.days(w)[0] >= FIRST_BULLETIN_WEEK
+    ]
+    out = []
+    for d, name in enumerate(DISTRICTS):
+        info = districts()[name]
+        scale = POPULATION[d] / 100_000
+        forecast = []
+        for row in sorted(by_district[name], key=lambda r: int(r["step"])):
+            rates = np.array([float(row[f"q{q}"]) for q in QUANTILES])
+            at = ends.index(date.fromisoformat(row["target_week_end"]))
+            chance = reporting.chance_above(rates[None, :], lines[at : at + 1, d])[0]
+            forecast.append(
+                {
+                    "step": int(row["step"]),
+                    "week_start": row["target_week_start"],
+                    "week_end": row["target_week_end"],
+                    "cases": [round(float(r) * scale, 1) for r in rates],
+                    "outbreak_chance": None if np.isnan(chance) else round(float(chance), 3),
+                }
+            )
+        official = [
+            {
+                "week_end": data.calendar.days(w)[1].isoformat(),
+                "cases": None if np.isnan(c := known.cases[w, d]) else int(c),
+            }
+            for w in official_weeks
+        ]
+        out.append(
+            {
+                "code": info.code,
+                "name": {"en": info.name, "si": info.name_si, "ta": info.name_ta},
+                "province": info.province,
+                "population": info.population_2024,
+                "official": official,
+                "forecast": forecast,
+            }
+        )
+    return {
+        "schema": SCHEMA,
+        "issued": rows[0]["issued"],
+        "made": rows[0]["made"],
+        "model": rows[0]["model"],
+        "version": int(rows[0]["version"]),
+        "quantiles": list(QUANTILES),
+        "newest_official_week_end": data.calendar.days(newest)[1].isoformat(),
+        "districts": out,
+    }
+
+
+def write(path: Path, content: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")

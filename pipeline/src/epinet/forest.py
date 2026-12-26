@@ -133,14 +133,21 @@ class Forest:
         share: str = "third",
         calibration: Calibration = "district",
         without: str | None = None,
+        target: Literal["growth", "rate"] = "growth",
     ) -> None:
-        """`without` is "climate" or "neighbours", for the ablations."""
+        """`without` is "climate" or "neighbours", for the ablations.
+
+        `target="rate"` is the original target of the plan (change 4), a
+        sensitivity check: the forest predicts the rate itself.
+        """
         self.min_leaf = min_leaf
         self.share = share
         self.calibration = calibration
         self.columns = _kept_columns(without)
         suffix = "" if calibration == "district" else f"-{calibration}"
         suffix += f"-no-{without}" if without else ""
+        suffix += "-rate" if target == "rate" else ""
+        self.target = target
         self.name = f"forest-{min_leaf}-{share}{suffix}"
         self.training = TrainingRows()
         self.fits: dict[int, tuple[RandomForestQuantileRegressor, Floats]] = {}
@@ -157,8 +164,11 @@ class Forest:
             current = _current(past, when, step)
             chosen = current.inputs[:, self.columns]
             inputs = np.where(np.isfinite(chosen), chosen, fill)
-            growth = np.asarray(forest.predict(inputs, quantiles=list(QUANTILES)))
-            raw = np.sort(current.base[:, None] + growth, axis=1)
+            predicted = np.asarray(forest.predict(inputs, quantiles=list(QUANTILES)))
+            if self.target == "rate":
+                raw = np.sort(np.log1p(np.maximum(predicted, 0)), axis=1)
+            else:
+                raw = np.sort(current.base[:, None] + predicted, axis=1)
             mine = self.past.setdefault(step, Past())
             # Keep enough for 26 finished values even when some are missing.
             old, truth = mine.finished(past, 2 * CALIBRATION_WEEKS + step + 4)
@@ -185,7 +195,7 @@ class Forest:
             random_state=0,
             n_jobs=-1,
         )
-        forest.fit(inputs, rows.target)
+        forest.fit(inputs, rows.true_rate if self.target == "rate" else rows.target)
         return forest, fill
 
 

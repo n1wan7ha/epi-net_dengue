@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -21,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 const val DEMO_NOTICE = "DEMO · MOCK DATA ONLY · NOT FOR REAL USE"
+
+// The same strong red in light and dark mode, behind white status-bar icons (contrast 6.5:1).
+private val NoticeRed = Color(0xFFB3261E)
 
 /**
  * Track B rule: every screen says it is a demo, and the notice cannot be closed.
@@ -33,13 +37,13 @@ fun Watermarked(content: @Composable () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             Text(
                 text = DEMO_NOTICE,
-                color = MaterialTheme.colorScheme.onError,
+                color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.error)
+                    .background(NoticeRed)
                     .statusBarsPadding()
                     .padding(vertical = 4.dp)
                     .semantics { contentDescription = "Demo notice: mock data only" },

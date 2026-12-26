@@ -4,7 +4,11 @@
     "name": "EPI-NET Dengue",
     "tagline": "Weekly dengue forecasts for Sri Lanka's 25 districts",
     "skip": "Skip to content",
-    "nav": { "home": "Forecast", "safety": "Stay safe", "method": "How it works" },
+    "nav": {
+      "home": "Forecast",
+      "safety": "Stay safe",
+      "method": "How it works"
+    },
     "languages": "Language"
   },
   "badges": {
@@ -31,7 +35,12 @@
     "weekOf": "week ending",
     "mapTitle": "Chance of an outbreak",
     "mapHelp": "An outbreak week has more cases than three in four past years at the same time of year, and at least 5 cases.",
-    "bands": ["Low (under 25%)", "Moderate (25–50%)", "High (50–75%)", "Very high (75% or more)"],
+    "bands": [
+      "Low (under 25%)",
+      "Moderate (25–50%)",
+      "High (50–75%)",
+      "Very high (75% or more)"
+    ],
     "noData": "No forecast",
     "district": "District",
     "chooseDistrict": "Choose a district",
@@ -111,7 +120,44 @@
     "code": "All code is open source (Apache-2.0). The model card lists what the model is for, how well it did and where it fails.",
     "repo": "Source code on GitHub",
     "card": "Model card",
-    "credits": "District borders: OCHA, Common Operational Datasets (CC BY-IGO). Climate: ERA5-Land (Copernicus) and CHIRPS (UCSB Climate Hazards Center)."
+    "credits": "District borders: OCHA, Common Operational Datasets (CC BY-IGO). Climate: ERA5-Land (Copernicus) and CHIRPS (UCSB Climate Hazards Center). Hospitals: © OpenStreetMap contributors (ODbL). Weather advisories: Disaster Management Centre, Sri Lanka, linked unchanged."
+  },
+  "alerts": {
+    "title": "Weather advisories from the Disaster Management Centre",
+    "officialHelp": "Published by the Disaster Management Centre (DMC), Sri Lanka",
+    "kinds": {
+      "cyclone": "Cyclone or low-pressure system",
+      "flood": "Flood",
+      "heavy_rain": "Heavy rain",
+      "thunderstorm": "Thunderstorms and lightning",
+      "wind": "Strong winds and rough seas",
+      "special": "Special weather bulletin"
+    },
+    "pdfEnglish": "PDF, English",
+    "pdfTamil": "PDF, Tamil",
+    "stale": "We could not check DMC for new advisories recently. Last check:",
+    "all": "All DMC weather reports",
+    "landslides": "Landslide warnings (NBRO)"
+  },
+  "hospitals": {
+    "title": "Nearest hospitals",
+    "intro": "Find hospitals near you, or in a district.",
+    "useLocation": "Use my location",
+    "orDistrict": "Or choose a district",
+    "choose": "Choose a district",
+    "privacy": "Your location is used only in this browser to sort the list. It is never sent or saved.",
+    "locating": "Finding your location…",
+    "denied": "Location permission was refused. You can choose a district instead.",
+    "unavailable": "Your location could not be found. You can choose a district instead.",
+    "failed": "The hospital list could not be loaded.",
+    "nearest": "The 5 nearest hospitals (straight-line distance)",
+    "inDistrict": "Hospitals in this district",
+    "none": "No hospitals are listed here.",
+    "away": "{km} km away",
+    "directions": "Directions (Google Maps)",
+    "map": "Details (OpenStreetMap)",
+    "note": "The list comes from OpenStreetMap and may be incomplete or out of date. Call the hospital before travelling if you can. In an emergency call 1990 (Suwa Seriya).",
+    "credit": "Hospital data: OpenStreetMap contributors, ODbL."
   },
   "footer": {
     "privacy": "This site collects no personal data and uses no cookies.",

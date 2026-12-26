@@ -43,3 +43,73 @@ export function band(chance: number | null | undefined): number | null {
 }
 
 export const MEDIAN = 3;
+
+/** Severe-weather advisories saved by `epinet dmc-alerts` every 30 minutes (schema 1). */
+export interface Advisory {
+  kind: "cyclone" | "flood" | "heavy_rain" | "thunderstorm" | "wind" | "special";
+  title: string;
+  tamil: boolean;
+  issued: string;
+  url: string;
+}
+
+export interface Alerts {
+  schema: number;
+  checked: string;
+  source: string;
+  landslides: string;
+  items: Advisory[];
+}
+
+export const ALERTS_URL =
+  process.env.NEXT_PUBLIC_ALERTS_URL ??
+  "https://raw.githubusercontent.com/n1wan7ha/epi-net_dengue/live-forecasts/site/alerts.json";
+
+/** Advisories this recent are shown; DMC issues new ones when a warning continues. */
+export const ALERT_HOURS = 24;
+/** If the file is older than this, the banner says the check is late. */
+export const ALERT_STALE_HOURS = 12;
+
+/** Hospitals from OpenStreetMap, saved by `epinet hospitals-build` (schema 1, ODbL). */
+export interface Hospital {
+  name: string;
+  name_si: string;
+  name_ta: string;
+  lat: number;
+  lon: number;
+  district: string;
+  osm: string;
+}
+
+export interface Hospitals {
+  schema: number;
+  osm_base: string;
+  licence: string;
+  districts: Record<string, { en: string; si: string; ta: string }>;
+  hospitals: Hospital[];
+}
+
+export const HOSPITALS_URL = "/data/hospitals.json";
+
+/** Great-circle distance in kilometres. */
+export function kilometres(a: [number, number], b: [number, number]): number {
+  const rad = Math.PI / 180;
+  const [lat1, lon1, lat2, lon2] = [a[0] * rad, a[1] * rad, b[0] * rad, b[1] * rad];
+  const h =
+    Math.sin((lat2 - lat1) / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/** Fetch the first copy that loads. */
+export async function load<T>(urls: string[]): Promise<T> {
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { cache: "no-cache" });
+      if (response.ok) return (await response.json()) as T;
+    } catch {
+      // try the next copy
+    }
+  }
+  throw new Error("not found");
+}

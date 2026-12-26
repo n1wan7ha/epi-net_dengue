@@ -20,6 +20,8 @@
   --no-data: #efefef;
   --focus: #191919;
   --critical: #b3261e;
+  --warning: #a15c00;
+  --warning-bg: #fff4e0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +42,8 @@
     --no-data: #383838;
     --focus: #efefef;
     --critical: #f2b8b5;
+    --warning: #f5b94d;
+    --warning-bg: #2e2412;
   }
 }
 

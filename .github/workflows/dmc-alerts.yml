@@ -1,0 +1,49 @@
+# Every 30 minutes, save DMC's recent severe-weather advisories to the
+# live-forecasts branch, where the public app reads them (site/alerts.json).
+# The file is rewritten only when the advisories change, or every 6 hours to
+# renew its check time, so the branch gets a few commits a day at most.
+name: dmc-alerts
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dmc-alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: code
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: live-forecasts
+          path: live
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: code/pipeline
+      - working-directory: code/pipeline
+        run: |
+          uv sync --locked --no-dev
+          uv run --no-dev epinet dmc-alerts --out "$GITHUB_WORKSPACE/live/site/alerts.json"
+      - working-directory: live
+        run: |
+          git add site/alerts.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="Niwantha Sithumal" \
+              -c user.email="152694187+n1wan7ha@users.noreply.github.com" \
+              commit -q -m "DMC advisories $(date -u +%Y-%m-%dT%H:%MZ)"
+          for attempt in 1 2 3; do
+            git pull -q --rebase origin live-forecasts && git push -q origin HEAD:live-forecasts && exit 0
+            sleep 15
+          done
+          exit 1

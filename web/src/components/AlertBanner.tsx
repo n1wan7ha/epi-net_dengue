@@ -1,0 +1,86 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ALERT_HOURS, ALERT_STALE_HOURS, ALERTS_URL, type Advisory, type Alerts, load } from "@/lib/data";
+import { type Dictionary, type Locale, formatDateTime } from "@/lib/i18n";
+import { Badge } from "./Badge";
+
+const HOUR = 3_600_000;
+
+/** The newest advisory of each kind, in the reader's language when DMC wrote one. */
+export function choose(items: Advisory[], locale: Locale, now: number): Advisory[] {
+  const active = items.filter((a) => now - new Date(a.issued).getTime() <= ALERT_HOURS * HOUR);
+  const wantTamil = locale === "ta";
+  const byKind = new Map<string, Advisory>();
+  for (const item of [...active].sort((a, b) => b.issued.localeCompare(a.issued))) {
+    const held = byKind.get(item.kind);
+    if (!held || (held.tamil !== wantTamil && item.tamil === wantTamil)) byKind.set(item.kind, item);
+  }
+  return [...byKind.values()].sort((a, b) => b.issued.localeCompare(a.issued));
+}
+
+export function AlertBanner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const t = dict.alerts;
+  const [alerts, setAlerts] = useState<Alerts | null>(null);
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    load<Alerts>([ALERTS_URL]).then(
+      (data) => {
+        setAlerts(data);
+        setNow(Date.now());
+      },
+      () => setAlerts(null),
+    );
+  }, []);
+
+  if (!alerts) return null;
+  const shown = choose(alerts.items, locale, now);
+  const stale = now - new Date(alerts.checked).getTime() > ALERT_STALE_HOURS * HOUR;
+  if (shown.length === 0 && !stale) return null;
+
+  return (
+    <section
+      aria-labelledby="dmc-alerts"
+      className="border-b-2 px-4 py-3"
+      style={{ borderColor: "var(--warning)", background: "var(--warning-bg)" }}
+    >
+      <div className="mx-auto max-w-6xl space-y-2 text-sm">
+        <h2 id="dmc-alerts" className="text-base font-semibold">
+          <span aria-hidden="true">⚠ </span>
+          {t.title} <Badge text={dict.badges.official} help={t.officialHelp} />
+        </h2>
+        {shown.length > 0 && (
+          <ul className="space-y-1">
+            {shown.map((a) => (
+              <li key={a.url}>
+                <span className="font-semibold">{t.kinds[a.kind]}</span>
+                {" · "}
+                <time dateTime={a.issued}>{formatDateTime(a.issued, locale)}</time>
+                {" · "}
+                <a href={a.url} className="underline underline-offset-2" rel="noopener" lang={a.tamil ? "ta" : "en"}>
+                  {a.title}
+                </a>{" "}
+                <span className="text-ink-2">({a.tamil ? t.pdfTamil : t.pdfEnglish})</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {stale && (
+          <p role="note">
+            {t.stale} <time dateTime={alerts.checked}>{formatDateTime(alerts.checked, locale)}</time>.
+          </p>
+        )}
+        <p className="text-ink-2">
+          <a href={`${alerts.source}/`} className="underline underline-offset-2" rel="noopener">
+            {t.all}
+          </a>
+          {" · "}
+          <a href={alerts.landslides} className="underline underline-offset-2" rel="noopener">
+            {t.landslides}
+          </a>
+        </p>
+      </div>
+    </section>
+  );
+}

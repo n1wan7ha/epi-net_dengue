@@ -2,7 +2,7 @@
 
 import type { FeatureCollection, Geometry } from "geojson";
 import { useEffect, useMemo, useState } from "react";
-import { DATA_URL, type SiteData } from "@/lib/data";
+import { DATA_URL, load, type SiteData } from "@/lib/data";
 import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i18n";
 import { Badge } from "./Badge";
 import { ForecastChart } from "./ForecastChart";
@@ -10,18 +10,6 @@ import { RiskMap } from "./RiskMap";
 import { ChanceChart, NationalChart, Ranking } from "./SmallCharts";
 
 type Shapes = FeatureCollection<Geometry, { code: string; name: string }>;
-
-async function load<T>(urls: string[]): Promise<T> {
-  for (const url of urls) {
-    try {
-      const response = await fetch(url, { cache: "no-cache" });
-      if (response.ok) return (await response.json()) as T;
-    } catch {
-      // try the next copy
-    }
-  }
-  throw new Error("not found");
-}
 
 function Card({ title, badge, children }: { title: string; badge?: React.ReactNode; children: React.ReactNode }) {
   return (

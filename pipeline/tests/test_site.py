@@ -38,6 +38,8 @@ def test_the_site_file_holds_forecasts_in_cases_and_no_later_counts(
     )
     chances = [f["outbreak_chance"] for d in content["districts"] for f in d["forecast"]]
     assert all(c is None or 0 <= c <= 1 for c in chances)
+    usual = [f["usual"] for d in content["districts"] for f in d["forecast"]]
+    assert all(u is None or u >= 5 for u in usual)  # never below the 5-case minimum
 
     out = tmp_path / "site" / "latest.json"
     site.write(out, content)

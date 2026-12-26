@@ -4,7 +4,7 @@ import { geoCentroid, geoContains, geoDistance } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import Link from "next/link";
 import { useState } from "react";
-import { band, type District, MEDIAN } from "@/lib/data";
+import { band, type District, hasEnded, MEDIAN } from "@/lib/data";
 import { type Dictionary, type Locale, formatChance, formatDate, formatNumber } from "@/lib/i18n";
 
 type Shapes = FeatureCollection<Geometry, { code: string; name: string }>;
@@ -114,7 +114,8 @@ export function MyDistrict({
             {district.name[locale]}
             {!found?.inside && <span className="ml-2 text-sm font-normal text-ink-2">({t.nearby})</span>}
           </p>
-          <dl className="mt-2 grid gap-3 sm:grid-cols-3">
+          {hasEnded(forecast.week_end) && <p className="mt-1 text-sm text-ink-2">{dict.home.estimate}</p>}
+          <dl className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <dt className="text-sm text-ink-2">
                 {t.chance} ({formatDate(forecast.week_end, locale)})
@@ -136,6 +137,14 @@ export function MyDistrict({
                 </span>
               </dd>
             </div>
+            {forecast.usual != null && (
+              <div>
+                <dt className="text-sm text-ink-2">{t.usual}</dt>
+                <dd className="text-xl font-semibold">
+                  {t.upTo.replace("{n}", formatNumber(Math.round(forecast.usual), locale))}
+                </dd>
+              </div>
+            )}
             {latest && latest.cases !== null && (
               <div>
                 <dt className="text-sm text-ink-2">

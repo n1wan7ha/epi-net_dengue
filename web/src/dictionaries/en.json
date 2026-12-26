@@ -78,8 +78,13 @@
       "likely": "Most likely number of cases",
       "range": "80% range",
       "latest": "Newest official week",
-      "hospitals": "Nearest hospitals"
-    }
+      "hospitals": "Nearest hospitals",
+      "usual": "Usual for this time of year",
+      "upTo": "up to {n} cases"
+    },
+    "usualColumn": "Usual level",
+    "estimate": "Estimate: the official bulletin for this week is not out yet",
+    "estimateShort": "estimate"
   },
   "safety": {
     "title": "Protect yourself and your family",
@@ -133,6 +138,7 @@
     "limits": [
       "Bulletins arrive about a week late, so the first weeks shown are estimates of weeks that have already passed.",
       "Forecasts are for whole districts, not for towns or streets.",
+      "In tests on 2020–2025, forecasts for November to January and for April were too low more often than they should be: the real count was above the 80% range in up to 1 week in 5, where it should be 1 in 10. From June to August they were a little too high.",
       "A forecast can be wrong, especially at the start of a sudden outbreak."
     ],
     "codeTitle": "Open code and data",

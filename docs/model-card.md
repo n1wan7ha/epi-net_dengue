@@ -52,6 +52,21 @@ At step 6 (`epinet report --period development`, `epinet significance --period d
 - **By district:** better than seasonal-naive in all 25 (WIS ratio 0.28 Galle to 0.80 Ratnapura). Jaffna is the hardest (WIS 3.92).
 - **2020-2021 (COVID-19):** WIS 0.98, against 1.34 in 2022-2025.
 
+### By time of year
+
+Overall the ranges are well calibrated, but not in every month. `epinet report --period development --step 6` (and `--step 7`, the farthest week) splits the forecasts by the month the target week ends in. A well-calibrated model has the median below the real count half the time, and the real count above the 80% range (above the 90th percentile) and below it 10% of the time each.
+
+| Target month | Median too low (step 6 / 7) | Above the 80% range (6 / 7) | Below it (6 / 7) |
+|---|---|---|---|
+| November | 57% / 59% | 12% / 14% | 9% / 8% |
+| December | 56% / 55% | 17% / 17% | 9% / 9% |
+| January | 61% / 62% | 16% / 19% | 5% / 6% |
+| April | 61% / 60% | 16% / 16% | 9% / 8% |
+| July | 37% / 36% | 4% / 3% | 12% / 11% |
+| All months | 50% / 51% | 10% / 10% | 9% / 8% |
+
+The other months lie between these. So forecasts for December, January and April (the weeks after the two monsoon rises) are too low too often, and forecasts for June to August are a little too high. The public site says this on its "How it works" page.
+
 ## What drives it
 
 SHAP values (`epinet explain --year 2025`, and `--year 2019` to check stability) split each step-6 prediction of growth into one part per input. The parts add up to the prediction within 1e-13. Share of the mean absolute push, by group, for the 1,300 forecasts issued in each year:
@@ -83,6 +98,7 @@ SHAP values (`epinet explain --year 2025`, and `--year 2019` to check stability)
 - **Assumed delays.** Before June 2026 there are no real publication times, so a 2-week delay is assumed throughout.
 - **Rare outbreaks are hard to spot.** Where outbreaks are rare (Vavuniya 8%, Mullaitivu 7% of weeks), PR-AUC is low (0.40, 0.44).
 - **SHAP is not cause.** It shows what the model uses, not what causes dengue; inputs that move together (season, humidity, rain) share credit.
+- **Too low around the year's turn.** Forecasts for November to January and for April were too low more often than the ranges allow (see "By time of year"). A falling forecast for January should be read with that in mind.
 - **District totals only.** Nothing finer than a district, and nothing about individuals.
 
 ## Ethics

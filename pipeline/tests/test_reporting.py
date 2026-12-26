@@ -66,3 +66,24 @@ def test_detection_scores_a_backtest(data: Data) -> None:
         assert 0 <= result.brier <= 1
         assert 0 <= result.share <= 1
     assert len(forecasts.step) == 6 * len(DISTRICTS)
+
+
+def test_month_profile_counts_misses_by_target_month() -> None:
+    q = np.array([[1.0, 2, 3, 4, 5, 6, 7]] * 4)
+    ends = np.array(["2024-01-05", "2024-01-12", "2024-01-19", "2024-02-02"], "datetime64[D]")
+    found = backtest.Forecasts(
+        np.zeros(4, np.int64),
+        np.ones(4, np.int64),
+        np.zeros(4, np.int64),
+        np.arange(4),
+        ends,
+        q,
+    )
+    truth = np.array([10.0, 4.5, 1.0, np.nan])
+    months = reporting.month_profile(found, truth)
+    assert [m.month for m in months] == [1]  # February has no truth
+    january = months[0]
+    assert january.rows == 3
+    assert january.too_low == pytest.approx(2 / 3)
+    assert january.above_90 == pytest.approx(1 / 3)
+    assert january.below_10 == pytest.approx(1 / 3)

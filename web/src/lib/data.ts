@@ -7,6 +7,18 @@ export interface Forecast {
   /** Cases at the quantiles 2.5, 10, 25, 50, 75, 90 and 97.5%. */
   cases: number[];
   outbreak_chance: number | null;
+  /** The usual level in cases: an unusually high week has more than this. Absent in older files. */
+  usual?: number | null;
+}
+
+/** Today's date in Sri Lanka (UTC+5:30), as YYYY-MM-DD. */
+export function sriLankaToday(now = Date.now()): string {
+  return new Date(now + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+/** A forecast week that is already over: its bulletin is simply not out yet. */
+export function hasEnded(weekEnd: string, now = Date.now()): boolean {
+  return weekEnd < sriLankaToday(now);
 }
 
 export interface District {

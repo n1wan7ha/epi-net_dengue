@@ -326,6 +326,8 @@ def _forecast(args: argparse.Namespace) -> int:
 
 def _extra_report(args: argparse.Namespace) -> int:
     """The extra results of the plan, section 7, from saved backtest forecasts."""
+    import calendar
+
     import numpy as np
 
     from epinet import backtest, reporting, significance, vintages
@@ -383,6 +385,13 @@ def _extra_report(args: argparse.Namespace) -> int:
         label = reporting.outbreak(runs[name][1], lines[rule][name], rule)
         busy, quiet = scores(name, label == 1), scores(name, label == 0)
         print(f"{name:{width}} {busy.wis:8.2f} {quiet.wis:6.2f}")
+
+    if MAIN_MODEL in runs:
+        print(f"\nBy target month: {MAIN_MODEL} (well calibrated: about 50%, 10%, 10%)")
+        print("month  weeks  median too low  above 90%  below 10%")
+        for m in reporting.month_profile(*runs[MAIN_MODEL]):
+            name = calendar.month_abbr[m.month]
+            print(f"{name:5} {m.rows:6} {m.too_low:15.0%} {m.above_90:10.0%} {m.below_10:10.0%}")
 
     if args.period == "development":
         print("\nWIS by years (2020-2021 had COVID-19 restrictions)")

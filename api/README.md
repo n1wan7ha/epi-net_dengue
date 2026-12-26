@@ -13,12 +13,15 @@ docker compose --env-file .env up -d db
 uv sync
 uv run --env-file .env epinet-api migrate
 uv run --env-file .env epinet-api seed            # replace all mock data
+# in Docker: MSYS_NO_PATHCONV=1 docker compose --env-file .env exec api epinet-api seed --districts /app/data/districts.geojson
 uv run --env-file .env epinet-api load-forecasts ../site/latest.json   # from the live-forecasts branch
 uv run --env-file .env epinet-api serve           # http://127.0.0.1:8000/docs
 uv run --env-file .env pytest
 ```
 
 Or run the API in Docker too: `docker compose --env-file .env up -d --build`, then run `seed` and `load-forecasts` as above.
+
+With Docker, the eight demo screens ([demo-web](../demo-web/README.md)) are at http://127.0.0.1:8000/demo/.
 
 Every request needs the demo password (HTTP Basic-Auth, `DEMO_GATE_USER` and `DEMO_GATE_PASSWORD`) or a mock user's token. Every response carries `X-Robots-Tag: noindex, nofollow`.
 

@@ -159,8 +159,16 @@
     "note": "The list comes from OpenStreetMap and may be incomplete or out of date. Call the hospital before travelling if you can. In an emergency call 1990 (Suwa Seriya).",
     "credit": "Hospital data: OpenStreetMap contributors, ODbL."
   },
+  "status": {
+    "label": "Last updated",
+    "forecast": "Forecast made",
+    "official": "Official counts to week ending",
+    "weather": "Weather advisories checked",
+    "next": "Next forecast due",
+    "offline": "You are offline: showing the copy saved on this device."
+  },
   "footer": {
-    "privacy": "This site collects no personal data and uses no cookies.",
+    "privacy": "This site collects no personal data and uses no cookies. It keeps a copy of its pages and latest data on your device, so they open without a connection.",
     "review": ""
   }
 }

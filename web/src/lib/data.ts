@@ -101,8 +101,21 @@ export function kilometres(a: [number, number], b: [number, number]): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** Fetch the first copy that loads. */
-export async function load<T>(urls: string[]): Promise<T> {
+const loading = new Map<string, Promise<unknown>>();
+
+/** Fetch the first copy that loads. Parts of a page asking for the same file share one request. */
+export function load<T>(urls: string[]): Promise<T> {
+  const key = urls.join(" ");
+  let pending = loading.get(key) as Promise<T> | undefined;
+  if (!pending) {
+    pending = fetchFirst<T>(urls);
+    pending.catch(() => loading.delete(key));
+    loading.set(key, pending);
+  }
+  return pending;
+}
+
+async function fetchFirst<T>(urls: string[]): Promise<T> {
   for (const url of urls) {
     try {
       const response = await fetch(url, { cache: "no-cache" });

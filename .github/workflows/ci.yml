@@ -59,7 +59,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy
       - run: uv run pytest
-      - run: docker build -f api/Dockerfile -t epinet-demo-api ..
+      - run: docker build -f Dockerfile -t epinet-demo-api ..
 
   web:
     runs-on: ubuntu-latest

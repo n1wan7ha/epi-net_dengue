@@ -19,6 +19,7 @@ models = [
     "lightgbm>=4.5",
     "quantile-forest>=1.4",
     "scipy>=1.14",
+    "shap>=0.46",
     "statsmodels>=0.14.4",
 ]
 # Pretrained forecasters, run zero-shot. Needs a GPU to be quick.
@@ -61,7 +62,7 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["ee.*", "statsmodels.*", "lightgbm.*", "scipy.*", "quantile_forest.*", "sklearn.*", "chronos.*", "timesfm.*", "torch.*"]
+module = ["ee.*", "statsmodels.*", "lightgbm.*", "scipy.*", "quantile_forest.*", "sklearn.*", "chronos.*", "timesfm.*", "torch.*", "shap.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

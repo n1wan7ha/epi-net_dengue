@@ -451,7 +451,7 @@ requires-dist = [
     { name = "scipy", marker = "extra == 'models'", specifier = ">=1.14" },
     { name = "shap", marker = "extra == 'models'", specifier = ">=0.46" },
     { name = "statsmodels", marker = "extra == 'models'", specifier = ">=0.14.4" },
-    { name = "timesfm", extras = ["torch"], marker = "extra == 'foundation'", specifier = ">=3.0" },
+    { name = "timesfm", extras = ["torch"], marker = "extra == 'foundation'", specifier = ">=3.0.2" },
     { name = "torch", marker = "sys_platform == 'win32' and extra == 'foundation'", specifier = ">=2.7", index = "https://download.pytorch.org/whl/cu130" },
     { name = "torch", marker = "sys_platform != 'win32' and extra == 'foundation'", specifier = ">=2.7" },
 ]

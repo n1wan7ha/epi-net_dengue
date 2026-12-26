@@ -1,0 +1,120 @@
+{
+  "language": "English",
+  "site": {
+    "name": "EPI-NET Dengue",
+    "tagline": "Weekly dengue forecasts for Sri Lanka's 25 districts",
+    "skip": "Skip to content",
+    "nav": { "home": "Forecast", "safety": "Stay safe", "method": "How it works" },
+    "languages": "Language"
+  },
+  "badges": {
+    "official": "OFFICIAL",
+    "forecast": "FORECAST",
+    "curated": "CURATED",
+    "officialHelp": "Counts published by the National Dengue Control Unit",
+    "forecastHelp": "Made by the EPI-NET model; it can be wrong",
+    "curatedHelp": "Advice gathered from health authorities"
+  },
+  "home": {
+    "loading": "Loading the latest forecast…",
+    "error": "The forecast could not be loaded. Please try again later.",
+    "issued": "Forecast issued",
+    "newest": "Newest official week ended",
+    "kpi": {
+      "latestCases": "Cases in the newest official week",
+      "change": "Change from the week before",
+      "highDistricts": "Districts with a high chance of an outbreak",
+      "highHelp": "75% or more, in the week shown on the map",
+      "weekShown": "Week shown on the map"
+    },
+    "week": "Week",
+    "weekOf": "week ending",
+    "mapTitle": "Chance of an outbreak",
+    "mapHelp": "An outbreak week has more cases than three in four past years at the same time of year, and at least 5 cases.",
+    "bands": ["Low (under 25%)", "Moderate (25–50%)", "High (50–75%)", "Very high (75% or more)"],
+    "noData": "No forecast",
+    "district": "District",
+    "chooseDistrict": "Choose a district",
+    "forecastTitle": "Weekly cases: official counts and forecast",
+    "forecastHelp": "The shaded ranges should contain the real count 50%, 80% and 95% of the time.",
+    "median": "Most likely",
+    "range50": "50% range",
+    "range80": "80% range",
+    "range95": "95% range",
+    "officialLine": "Official count",
+    "chanceTitle": "Chance of an outbreak, week by week",
+    "nationalTitle": "Weekly cases in Sri Lanka, 2026",
+    "rankTitle": "Districts by chance of an outbreak",
+    "table": "Show as a table",
+    "cases": "Cases",
+    "chance": "Chance",
+    "weekEnding": "Week ending",
+    "low": "Low",
+    "high": "High",
+    "notFor": "These forecasts are for awareness and planning. They are not medical advice. If you feel unwell, see a doctor."
+  },
+  "safety": {
+    "title": "Protect yourself and your family",
+    "intro": "Dengue spreads through the bite of Aedes mosquitoes, which breed in clean standing water and bite mostly in the day.",
+    "preventTitle": "Stop mosquitoes breeding",
+    "prevent": [
+      "Once a week, empty, clean or cover anything that holds water: flower pots, tyres, buckets, coconut shells, roof gutters.",
+      "Keep water tanks and barrels tightly covered.",
+      "Throw away rubbish that can collect rainwater."
+    ],
+    "biteTitle": "Avoid bites",
+    "bite": [
+      "Use mosquito repellent, especially in the early morning and late afternoon.",
+      "Wear long sleeves and long trousers.",
+      "Use bed nets and window screens, also for children sleeping in the day."
+    ],
+    "signsTitle": "Signs of dengue",
+    "signs": [
+      "Sudden high fever",
+      "Severe headache and pain behind the eyes",
+      "Muscle and joint pain",
+      "Nausea, vomiting or a rash"
+    ],
+    "warningTitle": "Go to hospital immediately if you see",
+    "warning": [
+      "Severe stomach pain or vomiting that does not stop",
+      "Bleeding from the gums or nose, or blood in vomit or stools",
+      "Fast breathing, extreme tiredness or restlessness",
+      "Little or no urine for 6 hours"
+    ],
+    "warningNote": "Danger often starts when the fever goes down. Keep watching for 2 to 3 days after it falls.",
+    "careTitle": "Care at home",
+    "care": [
+      "Rest and drink plenty of fluids: water, king coconut, oral rehydration salts.",
+      "For fever, use paracetamol only. Do not take aspirin, ibuprofen or other painkillers of that kind: they raise the risk of bleeding.",
+      "Have a blood test if a fever lasts more than 2 days."
+    ],
+    "emergency": "Emergency ambulance: call 1990 (Suwa Seriya).",
+    "sources": "Sources: World Health Organization, dengue fact sheet; Epidemiology Unit and National Dengue Control Unit, Ministry of Health, Sri Lanka."
+  },
+  "method": {
+    "title": "How the forecast works",
+    "what": "Each Tuesday, EPI-NET reads the newest weekly dengue bulletins from the National Dengue Control Unit, adds rain, temperature and humidity from satellite and weather data, and forecasts the next weeks for every district.",
+    "rangesTitle": "Ranges, not single numbers",
+    "ranges": "Nobody can know next month's cases exactly. Each forecast is a range: the darker band should contain the real count half the time, the lighter one 95% of the time. We check this on past years.",
+    "outbreakTitle": "What “outbreak” means here",
+    "outbreak": "A week is an outbreak week when a district has more cases than in three of every four past years at the same time of year (within about two weeks), and at least 5 cases. The map shows the chance of that.",
+    "testTitle": "How we test it",
+    "test": "The model was tested on 2014 to 2025, using only what had been published at each moment. On 2020 to 2025 it was much better than repeating last year's numbers. 2026 is kept sealed and tested once at the end. Every forecast is saved publicly before the real count is known.",
+    "limitsTitle": "Limits",
+    "limits": [
+      "Bulletins arrive about a week late, so the first weeks shown are estimates of weeks that have already passed.",
+      "Forecasts are for whole districts, not for towns or streets.",
+      "A forecast can be wrong, especially at the start of a sudden outbreak."
+    ],
+    "codeTitle": "Open code and data",
+    "code": "All code is open source (Apache-2.0). The model card lists what the model is for, how well it did and where it fails.",
+    "repo": "Source code on GitHub",
+    "card": "Model card",
+    "credits": "District borders: OCHA, Common Operational Datasets (CC BY-IGO). Climate: ERA5-Land (Copernicus) and CHIRPS (UCSB Climate Hazards Center)."
+  },
+  "footer": {
+    "privacy": "This site collects no personal data and uses no cookies.",
+    "review": ""
+  }
+}

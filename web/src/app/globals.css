@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Colours follow the validated reference palette (dataviz skill). The map's
+   four outbreak bands are one blue ramp, light to dark on a light page and
+   dark to light on a dark one; both pass the ordinal checks. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #595959;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.1);
+  --series: #257de0;
+  --band-1: #84b9f3;
+  --band-2: #338ced;
+  --band-3: #1b64be;
+  --band-4: #0e3d7e;
+  --no-data: #efefef;
+  --focus: #191919;
+  --critical: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #a8a8a8;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.1);
+    --series: #338ced;
+    --band-1: #1757ac;
+    --band-2: #257de0;
+    --band-3: #6aabf1;
+    --band-4: #b6d5f8;
+    --no-data: #383838;
+    --focus: #efefef;
+    --critical: #f2b8b5;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--border);
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans Sinhala", "Iskoola Pota",
+    "Noto Sans Tamil", "Nirmala UI", "Latha", sans-serif;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

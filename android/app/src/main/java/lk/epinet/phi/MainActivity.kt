@@ -1,5 +1,6 @@
 package lk.epinet.phi
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.view.WindowManager
@@ -11,10 +12,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import lk.epinet.phi.ui.Language
 import lk.epinet.phi.ui.PhiRoot
 import lk.epinet.phi.ui.theme.EPINETPHITheme
 
 class MainActivity : ComponentActivity() {
+    // English, Sinhala or Tamil, as the PHI chose (see Language).
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Release builds: no screenshots and no preview in the recent-apps list, because the

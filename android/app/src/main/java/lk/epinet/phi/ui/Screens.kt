@@ -1,9 +1,11 @@
 package lk.epinet.phi.ui
 
+import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,8 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -47,9 +52,11 @@ import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.launch
 import lk.epinet.phi.InspectionInput
 import lk.epinet.phi.PhiApp
+import lk.epinet.phi.R
 import lk.epinet.phi.data.OutboxRow
 import lk.epinet.phi.data.TaskRow
 import lk.epinet.phi.net.ApiError
@@ -82,18 +89,21 @@ private fun SignInScreen(app: PhiApp) {
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val resources = LocalResources.current
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("EPI-NET PHI", style = MaterialTheme.typography.headlineMedium)
-        Text("Sign in with a mock PHI account, for example phi.colombo.1a.")
-        OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth(), label = { Text("Server") }, singleLine = true)
-        OutlinedTextField(gateUser, { gateUser = it }, Modifier.fillMaxWidth(), label = { Text("Demo gate user") }, singleLine = true)
-        PasswordField(gatePassword, { gatePassword = it }, "Demo gate password")
-        OutlinedTextField(username, { username = it.trim() }, Modifier.fillMaxWidth(), label = { Text("PHI user name") }, singleLine = true)
-        PasswordField(password, { password = it }, "Password")
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+        LanguagePicker()
+        ReviewNotice()
+        Text(stringResource(R.string.sign_in_intro))
+        OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server)) }, singleLine = true)
+        OutlinedTextField(gateUser, { gateUser = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.gate_user)) }, singleLine = true)
+        PasswordField(gatePassword, { gatePassword = it }, stringResource(R.string.gate_password))
+        OutlinedTextField(username, { username = it.trim() }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.user_name)) }, singleLine = true)
+        PasswordField(password, { password = it }, stringResource(R.string.password))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
             enabled = !busy && username.isNotEmpty() && password.isNotEmpty(),
@@ -106,12 +116,12 @@ private fun SignInScreen(app: PhiApp) {
                         app.signIn(server.trim(), gateUser.trim(), gatePassword, username, password)
                         null
                     } catch (e: IOException) {
-                        explain(e)
+                        explain(resources, e, signingIn = true)
                     }
                     busy = false
                 }
             },
-        ) { Text(if (busy) "Signing in…" else "Sign in") }
+        ) { Text(stringResource(if (busy) R.string.signing_in else R.string.sign_in)) }
     }
 }
 
@@ -135,6 +145,7 @@ private fun TasksScreen(app: PhiApp, username: String, showMap: () -> Unit, open
         .collectAsStateWithLifecycle(emptyList())
     val online by app.online.collectAsStateWithLifecycle()
     var message by remember { mutableStateOf<String?>(null) }
+    val resources = LocalResources.current
 
     val refresh: () -> Unit = {
         scope.launch {
@@ -142,7 +153,7 @@ private fun TasksScreen(app: PhiApp, username: String, showMap: () -> Unit, open
                 app.refreshTasks()
                 null
             } catch (e: IOException) {
-                explain(e) + " Showing the copy saved on this phone."
+                resources.getString(R.string.showing_saved, explain(resources, e, signingIn = false))
             }
         }
     }
@@ -160,27 +171,32 @@ private fun TasksScreen(app: PhiApp, username: String, showMap: () -> Unit, open
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("My tasks", style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.my_tasks), style = MaterialTheme.typography.headlineSmall)
                     Text(username, style = MaterialTheme.typography.bodySmall)
                 }
-                AssistChip(onClick = {}, label = { Text(if (online) "Online" else "Offline") })
+                AssistChip(onClick = {}, label = { Text(stringResource(if (online) R.string.online else R.string.offline)) })
             }
+            ReviewNotice()
         }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Waiting to send: $waiting", fontWeight = FontWeight.Bold)
-                    Text("Sent: ${outbox.count { it.state == OutboxRow.SENT }}   Not accepted: ${refused.size}")
+                    Text(stringResource(R.string.waiting_to_send, waiting), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.sent_and_refused, outbox.count { it.state == OutboxRow.SENT }, refused.size))
                     if (waiting > 0 && app.session.token() == null) {
                         Text(
-                            "Your sign-in has ended. Sign out and in again to send them; they are kept safely.",
+                            stringResource(R.string.sign_in_ended_outbox),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { SyncWorker.request(app) }) { Text("Send now") }
-                        OutlinedButton(onClick = refresh) { Text("Refresh") }
-                        Button(onClick = showMap) { Text("Map") }
+                    // Wraps to a second line when the words are long (Sinhala, Tamil).
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        OutlinedButton(onClick = { SyncWorker.request(app) }) { Text(stringResource(R.string.send_now)) }
+                        OutlinedButton(onClick = refresh) { Text(stringResource(R.string.refresh)) }
+                        Button(onClick = showMap) { Text(stringResource(R.string.map)) }
                     }
                 }
             }
@@ -189,14 +205,14 @@ private fun TasksScreen(app: PhiApp, username: String, showMap: () -> Unit, open
         refused.forEach { row ->
             item(key = "refused-${row.uuid}") {
                 Text(
-                    "Not accepted (${shortDate(row.inspectedAt)}): ${row.reason}",
+                    stringResource(R.string.not_accepted, shortDate(row.inspectedAt, currentLocale()), row.reason.orEmpty()),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
         if (tasks.isEmpty()) {
-            item { Text("No tasks yet. An MOH officer gives tasks from the dashboard.") }
+            item { Text(stringResource(R.string.no_tasks)) }
         }
         items(tasks, key = { it.id }) { task ->
             TaskCard(task, recordedHere = task.id in recorded) { open(task.id) }
@@ -205,7 +221,8 @@ private fun TasksScreen(app: PhiApp, username: String, showMap: () -> Unit, open
             HorizontalDivider()
             TextButton(onClick = {
                 app.signOut()
-            }) { Text(if (waiting > 0) "Sign out (unsent records stay on this phone)" else "Sign out") }
+            }) { Text(stringResource(if (waiting > 0) R.string.sign_out_unsent else R.string.sign_out)) }
+            LanguagePicker()
         }
     }
 }
@@ -222,15 +239,22 @@ private fun TaskCard(task: TaskRow, recordedHere: Boolean, onClick: () -> Unit) 
         },
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val locale = currentLocale()
             Text(
-                "${task.category.lowercase().replaceFirstChar { it.uppercase() }} · ${task.mohName}",
+                stringResource(R.string.task_title, categoryName(task.category), task.mohName),
                 fontWeight = FontWeight.Bold,
             )
-            Text("Priority: ${task.priority.replace('_', ' ').lowercase()} · due ${shortDate(task.dueAt)}")
-            Text("${task.reports} report(s) · ${task.status.lowercase()}")
+            Text(stringResource(R.string.priority_due, priorityName(task.priority), shortDate(task.dueAt, locale)))
+            Text(
+                stringResource(
+                    R.string.reports_and_status,
+                    pluralStringResource(R.plurals.reports, task.reports, task.reports),
+                    statusName(task.status),
+                ),
+            )
             when {
-                recordedHere -> Text("Inspection recorded on this phone", color = MaterialTheme.colorScheme.primary)
-                task.inspectedAt != null -> Text("Inspected ${shortDate(task.inspectedAt)}")
+                recordedHere -> Text(stringResource(R.string.recorded_here), color = MaterialTheme.colorScheme.primary)
+                task.inspectedAt != null -> Text(stringResource(R.string.inspected_at, shortDate(task.inspectedAt, locale)))
             }
         }
     }
@@ -252,9 +276,9 @@ private fun InspectionScreen(app: PhiApp, username: String, taskId: String, clos
     val input = readInput(wet, positive, larvicide, notes)
     val problem = when {
         wet.isEmpty() || positive.isEmpty() -> null
-        input == null -> "Use whole numbers for containers and a number for larvicide."
-        input.positiveContainers > input.wetContainers -> "Positive containers cannot be more than wet containers."
-        input.wetContainers > 10_000 || input.larvicideG > 10_000 -> "That number is too large."
+        input == null -> R.string.error_numbers
+        input.positiveContainers > input.wetContainers -> R.string.error_positive
+        input.wetContainers > 10_000 || input.larvicideG > 10_000 -> R.string.error_too_large
         else -> null
     }
 
@@ -262,20 +286,24 @@ private fun InspectionScreen(app: PhiApp, username: String, taskId: String, clos
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Record inspection", style = MaterialTheme.typography.headlineSmall)
-        task?.let { Text("${it.category.lowercase()} · ${it.mohName} · ${it.reports} report(s)") }
-        Text("Works without a network: it is saved on the phone and sent when a network is back.")
-        NumberField(wet, { wet = it }, "Wet containers")
-        NumberField(positive, { positive = it }, "Containers with larvae")
-        NumberField(larvicide, { larvicide = it }, "Larvicide used (Bti, grams)", decimal = true)
+        Text(stringResource(R.string.record_inspection), style = MaterialTheme.typography.headlineSmall)
+        task?.let {
+            Text(
+                stringResource(R.string.task_title, categoryName(it.category), it.mohName) + " · " +
+                    pluralStringResource(R.plurals.reports, it.reports, it.reports),
+            )
+        }
+        Text(stringResource(R.string.works_offline))
+        NumberField(wet, { wet = it }, stringResource(R.string.wet_containers))
+        NumberField(positive, { positive = it }, stringResource(R.string.larvae_containers))
+        NumberField(larvicide, { larvicide = it }, stringResource(R.string.larvicide), decimal = true)
         OutlinedTextField(
             notes, { if (it.length <= 500) notes = it }, Modifier.fillMaxWidth(),
-            label = { Text("Action notes (optional)") }, minLines = 3,
+            label = { Text(stringResource(R.string.action_notes)) }, minLines = 3,
         )
-        problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = close) { Text("Cancel") }
-            Spacer(Modifier.width(4.dp))
+        problem?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = close) { Text(stringResource(R.string.cancel)) }
             Button(
                 enabled = !saving && input != null && problem == null,
                 onClick = {
@@ -285,7 +313,7 @@ private fun InspectionScreen(app: PhiApp, username: String, taskId: String, clos
                         close()
                     }
                 },
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.save)) }
         }
     }
 }
@@ -310,16 +338,47 @@ fun readInput(wet: String, positive: String, larvicide: String, notes: String): 
     return InspectionInput(w, p, g, notes)
 }
 
-private val SHORT = DateTimeFormatter.ofPattern("d MMM HH:mm")
-
-/** "27 Dec 15:30" in the phone's time zone; the raw text if it cannot be read. */
-fun shortDate(iso: String): String = runCatching {
-    OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault()).format(SHORT)
-}.getOrElse {
-    runCatching { Instant.parse(iso).atZone(ZoneId.systemDefault()).format(SHORT) }.getOrDefault(iso)
+/** "27 Dec 15:30" in the phone's time zone and the shown language; the raw text if unreadable. */
+fun shortDate(iso: String, locale: Locale = Locale.getDefault()): String {
+    val format = DateTimeFormatter.ofPattern("d MMM HH:mm", locale)
+    return runCatching {
+        OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault()).format(format)
+    }.getOrElse {
+        runCatching { Instant.parse(iso).atZone(ZoneId.systemDefault()).format(format) }.getOrDefault(iso)
+    }
 }
 
-private fun explain(e: IOException): String = when (e) {
-    is ApiError -> e.message ?: "The server said no (HTTP ${e.status})."
-    else -> "Cannot reach the server. Check the network and that the demo API is running."
+/** The message for a failed request, in the shown language. The server's English detail is not shown. */
+private fun explain(resources: Resources, e: IOException, signingIn: Boolean): String = when {
+    e !is ApiError -> resources.getString(R.string.error_unreachable)
+    e.status == 429 -> resources.getString(R.string.error_too_many)
+    signingIn && e.status == 401 -> resources.getString(R.string.error_wrong_login)
+    signingIn && e.status == 403 -> resources.getString(R.string.error_not_phi)
+    e.status == 401 || e.status == 403 -> resources.getString(R.string.error_sign_in_again)
+    else -> resources.getString(R.string.error_http, e.status)
+}
+
+@Composable
+private fun categoryName(code: String): String = when (code.lowercase()) {
+    "container" -> stringResource(R.string.category_container)
+    "tyre" -> stringResource(R.string.category_tyre)
+    "drain" -> stringResource(R.string.category_drain)
+    "construction" -> stringResource(R.string.category_construction)
+    "other" -> stringResource(R.string.category_other)
+    else -> code
+}
+
+@Composable
+private fun priorityName(code: String): String = when (code) {
+    "ROUTINE" -> stringResource(R.string.priority_routine)
+    "HIGH" -> stringResource(R.string.priority_high)
+    "HIGH_NEAR_SCHOOL" -> stringResource(R.string.priority_high_near_school)
+    else -> code.lowercase()
+}
+
+@Composable
+private fun statusName(code: String): String = when (code) {
+    "ASSIGNED" -> stringResource(R.string.status_assigned)
+    "DONE" -> stringResource(R.string.status_done)
+    else -> code.lowercase()
 }

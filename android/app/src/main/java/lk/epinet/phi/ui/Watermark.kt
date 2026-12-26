@@ -14,29 +14,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import lk.epinet.phi.R
 
-const val DEMO_NOTICE = "DEMO · MOCK DATA ONLY · NOT FOR REAL USE"
 
 // The same strong red in light and dark mode, behind white status-bar icons (contrast 6.5:1).
 private val NoticeRed = Color(0xFFB3261E)
 
 /**
  * Track B rule: every screen says it is a demo, and the notice cannot be closed.
- * A banner at the top, and a faint diagonal mark over the whole screen. The mark is drawn
+ * A banner at the top in the chosen language, and a faint diagonal mark in English (so
+ * anyone can see it is a demo) over the whole screen. The mark is drawn
  * on top of the content but takes no touches, so the app still works under it.
  */
 @Composable
 fun Watermarked(content: @Composable () -> Unit) {
+    val description = stringResource(R.string.demo_notice_description)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Text(
-                text = DEMO_NOTICE,
+                text = stringResource(R.string.demo_notice),
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
@@ -46,7 +49,7 @@ fun Watermarked(content: @Composable () -> Unit) {
                     .background(NoticeRed)
                     .statusBarsPadding()
                     .padding(vertical = 4.dp)
-                    .semantics { contentDescription = "Demo notice: mock data only" },
+                    .semantics { contentDescription = description },
             )
             Box(Modifier.weight(1f)) { content() }
         }

@@ -4,7 +4,7 @@
 
 Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI-NET aims to turn them into data automatically, combine them with weather data, and forecast cases for all 25 districts up to five weeks ahead, with an honest range of uncertainty.
 
-> **Status: early development.** There are no forecasts yet. EPI-NET is an independent research project. It is not medical advice and not a Ministry of Health product.
+> **Status: in development.** Weekly forecasts are published at https://epi-net-dengue.vercel.app. EPI-NET is an independent research project. It is not medical advice and not a Ministry of Health product.
 
 ## Progress
 
@@ -15,9 +15,9 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 | Automatic collection | Working |
 | District table and 2006-2026 case history | Working |
 | Climate data for each district from 2006 | Working |
-| Forecasting models and evaluation | Planned |
-| Public web app in Sinhala, Tamil and English | Planned |
-| Demo tools for health officers, with an offline Android app | Planned |
+| Forecasting models and evaluation | Working (development results in the [model card](docs/model-card.md)) |
+| Public web app in Sinhala, Tamil and English | Live |
+| Demo tools for health officers, with an offline Android app | Backend working ([api/](api/README.md), mock data only); screens and app next |
 
 ## How it will work
 

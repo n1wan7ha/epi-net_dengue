@@ -5,7 +5,12 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
 import lk.epinet.phi.ui.PhiRoot
 import lk.epinet.phi.ui.theme.EPINETPHITheme
 
@@ -17,10 +22,16 @@ class MainActivity : ComponentActivity() {
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
             window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         }
-        enableEdgeToEdge()
+        // White status-bar icons always: they sit on the red demo notice in both modes.
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             EPINETPHITheme {
-                PhiRoot(application as PhiApp)
+                // The Surface paints the page in the theme's background colour and sets the
+                // text colour to match. Without it a phone in dark mode got light text on the
+                // window's white background (found on the Note 10+).
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    PhiRoot(application as PhiApp)
+                }
             }
         }
     }

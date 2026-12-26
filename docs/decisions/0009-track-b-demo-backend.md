@@ -53,3 +53,17 @@ It must run at the viva with no internet, and it must never be mistaken for a re
 
 The eight screens are a second, small Next.js app (`demo-web/`), exported as plain files and served by the API at `/demo/`. Pages and API are then one address behind one password, and the Docker image holds both. The public site stays on Vercel and never links to the demo. Not yet on the screens: the SHAP driver panel, the IFRC comparison panel, reading uploaded bulletins with the side-by-side check, and model promotion. They are later Track B work.
 
+
+## Addendum, 26 December 2026: the PHI Android app
+
+`android/` is a Kotlin and Jetpack Compose app (minimum Android 8.0, API 26) for the PHI role only. An inspection is saved on the phone first, in an outbox table, with a uuid made at that moment. WorkManager sends the outbox to `POST /api/v1/inspections/sync` whenever a network is there, also after the app was closed. A record leaves the outbox only when the server names its uuid as received or refused, so a dropped connection means it is sent again with the same uuid, and the server keeps one row per uuid.
+
+- The Room database is encrypted with SQLCipher. Its 32-byte key is random, sealed with an AES-256-GCM key that stays in the Android Keystore. The sign-in token is sealed the same way. Passwords are never stored.
+- Backup and phone-to-phone transfer are off (`allowBackup`, and `dataExtractionRules` for Android 12+).
+- Plain HTTP is allowed only to 127.0.0.1 (a phone over USB with `adb reverse tcp:8000 tcp:8000`) and 10.0.2.2 (the emulator). The API stays bound to the laptop; it is never opened to the Wi-Fi.
+- The token lasts 60 minutes. When it has ended, records wait on the phone until the PHI signs in again.
+- Release builds block screenshots (`FLAG_SECURE`); debug builds allow them for testing and figures.
+
+Test: `SyncerTest` runs 100 seeded runs of 40 records against a fake server that drops the connection before and after storing and answers 503. On 26 December: 493 faults, 127 of them after the server stored the records; 0 lost, 0 stored twice. On the emulator (Android 17): saved in airplane mode, app closed, network back, the record reached the server within 10 seconds and closed the task; the database file and its log hold no readable text.
+
+Not yet: offline map tiles (MapLibre, 150 MB limit), the same airplane-mode test on the owner's Note 10+ phone, and the Sinhala and Tamil text.

@@ -95,3 +95,19 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run check:watermark
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6.5.0
+      # Unit tests include the 100-run fault-injection test of the outbox sync.
+      - run: ./gradlew --no-configuration-cache :app:testDebugUnitTest :app:assembleDebug :app:lintDebug

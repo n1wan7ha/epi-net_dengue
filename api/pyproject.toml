@@ -1,0 +1,45 @@
+[project]
+name = "epinet-api"
+version = "0.1.0"
+description = "Track B demo API for EPI-NET: mock data only, not for operational use"
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+dependencies = [
+    "fastapi>=0.115",
+    "pillow>=11.0",
+    "psycopg[binary]>=3.2",
+    "psycopg-pool>=3.2",
+    "pyjwt>=2.10",
+    "python-multipart>=0.0.20",
+    "uvicorn>=0.34",
+]
+
+[project.scripts]
+epinet-api = "epinet_api.cli:main"
+
+[dependency-groups]
+dev = ["httpx>=0.28", "mypy>=1.13", "pytest>=8.3", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/epinet_api"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "PTH", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["psycopg_pool.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

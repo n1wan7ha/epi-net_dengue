@@ -1,0 +1,40 @@
+# Track B demo on one machine: the database, and the API in front of it.
+#   docker compose --env-file .env up -d db      (database only, for development and tests)
+#   docker compose --env-file .env up -d --build (both)
+name: epinet-demo
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in api/.env}
+      POSTGRES_DB: epinet_demo
+    ports:
+      - "127.0.0.1:54329:5432"  # this computer only
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d epinet_demo"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/epinet_demo
+      API_DATABASE_URL: postgresql://epinet_api:${API_DB_PASSWORD}@db:5432/epinet_demo
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?set API_DB_PASSWORD in api/.env}
+      DEMO_JWT_SECRET: ${DEMO_JWT_SECRET:?set DEMO_JWT_SECRET in api/.env}
+      DEMO_GATE_USER: ${DEMO_GATE_USER:?set DEMO_GATE_USER in api/.env}
+      DEMO_GATE_PASSWORD: ${DEMO_GATE_PASSWORD:?set DEMO_GATE_PASSWORD in api/.env}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?set DEMO_USER_PASSWORD in api/.env}
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  db:

@@ -21,6 +21,12 @@ android {
         versionName = "0.1.0-demo"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Phones: 64- and 32-bit ARM (many low-cost phones are still 32-bit).
+        // x86_64 is for the emulator; 32-bit x86 is left out (old emulators only).
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
     }
 
     buildTypes {
@@ -64,6 +70,9 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.sqlcipher)
     implementation(libs.work.runtime.ktx)
+
+    // Offline map (reads a .pmtiles file on the phone)
+    implementation(libs.maplibre)
 
     // Talking to the demo API
     implementation(libs.okhttp)

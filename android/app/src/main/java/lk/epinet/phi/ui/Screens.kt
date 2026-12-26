@@ -60,12 +60,14 @@ import lk.epinet.phi.sync.SyncWorker
 fun PhiRoot(app: PhiApp) {
     val account by app.session.account.collectAsStateWithLifecycle()
     var openTask by rememberSaveable { mutableStateOf<String?>(null) }
+    var showMap by rememberSaveable { mutableStateOf(false) }
     Watermarked {
         val signedIn = account
         when {
             signedIn == null -> SignInScreen(app)
             openTask != null -> InspectionScreen(app, signedIn.username, openTask!!) { openTask = null }
-            else -> TasksScreen(app, signedIn.username) { openTask = it }
+            showMap -> MapScreen(app, signedIn.username, openTask = { openTask = it }) { showMap = false }
+            else -> TasksScreen(app, signedIn.username, showMap = { showMap = true }) { openTask = it }
         }
     }
 }
@@ -125,7 +127,7 @@ private fun PasswordField(value: String, onChange: (String) -> Unit, label: Stri
 }
 
 @Composable
-private fun TasksScreen(app: PhiApp, username: String, open: (String) -> Unit) {
+private fun TasksScreen(app: PhiApp, username: String, showMap: () -> Unit, open: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val tasks by remember(username) { app.database.tasks().watch(username) }
         .collectAsStateWithLifecycle(emptyList())
@@ -177,7 +179,8 @@ private fun TasksScreen(app: PhiApp, username: String, open: (String) -> Unit) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { SyncWorker.request(app) }) { Text("Send now") }
-                        OutlinedButton(onClick = refresh) { Text("Refresh tasks") }
+                        OutlinedButton(onClick = refresh) { Text("Refresh") }
+                        Button(onClick = showMap) { Text("Map") }
                     }
                 }
             }

@@ -24,6 +24,7 @@ class Settings:
     reports_per_hour: int = 5  # per IP address
     lookups_per_hour: int = 20
     web_dir: str | None = None  # the built screens (demo-web/out); none means API only
+    basemap_dir: str | None = None  # holds sri-lanka.pmtiles and .json (epinet-api basemap)
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -39,4 +40,5 @@ class Settings:
             reports_per_hour=int(os.environ.get("DEMO_REPORTS_PER_HOUR", "5")),
             lookups_per_hour=int(os.environ.get("DEMO_LOOKUPS_PER_HOUR", "20")),
             web_dir=os.environ.get("DEMO_WEB_DIR") or None,
+            basemap_dir=os.environ.get("DEMO_BASEMAP_DIR") or None,
         )

@@ -21,7 +21,7 @@ from psycopg import errors as pg_errors
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from epinet_api import auth, errors, photos, reads
+from epinet_api import auth, basemap, errors, photos, reads
 from epinet_api.auth import ANON, Caller
 from epinet_api.config import Settings
 from epinet_api.db import Database
@@ -438,6 +438,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
 
     app.include_router(reads.router)
+    app.include_router(basemap.routes(settings))
 
     # The demo screens, behind the same gate as the API. html=True serves index.html
     # for a folder, so /demo/report/ shows report/index.html.

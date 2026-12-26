@@ -15,6 +15,7 @@ uv run --env-file .env epinet-api migrate
 uv run --env-file .env epinet-api seed            # replace all mock data
 # in Docker: MSYS_NO_PATHCONV=1 docker compose --env-file .env exec api epinet-api seed --districts /app/data/districts.geojson
 uv run --env-file .env epinet-api load-forecasts ../site/latest.json   # from the live-forecasts branch
+uv run --env-file .env epinet-api basemap         # offline map for the phone app (about 70 MB)
 uv run --env-file .env epinet-api serve           # http://127.0.0.1:8000/docs
 uv run --env-file .env pytest
 ```
@@ -51,5 +52,7 @@ Districts are named as on the public site (`moh.nuwara-eliya.2`). Each has three
 | 5 | `POST /api/v1/reports/{cluster_id}/convert-to-task` | moh_officer, admin |
 | 6 | `POST /api/v1/inspections/sync` | phi |
 | 7 | `POST /api/v1/admin/ingest/upload` (form: pdf_file, reporting_week) | moh_officer, admin |
+
+Also, for the phone app's offline map: `GET /api/v1/basemap` (size, SHA-256, build date) and `GET /api/v1/basemap/sri-lanka.pmtiles` (the file; Range requests resume a broken download). Both are behind the gate.
 
 `tests/test_access.py` calls every endpoint as every role: 42 checks. `tests/test_rows.py` checks the row rules, including with the API skipped.

@@ -17,7 +17,7 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 | Climate data for each district from 2006 | Working |
 | Forecasting models and evaluation | Working (development results in the [model card](docs/model-card.md)) |
 | Public web app in Sinhala, Tamil and English | Live |
-| Demo tools for health officers, with an offline Android app | Backend and 8 watermarked screens working ([api/](api/README.md), [demo-web/](demo-web/README.md), mock data only); Android app next |
+| Demo tools for health officers, with an offline Android app | Backend, 8 watermarked screens and the offline PHI Android app working ([api/](api/README.md), [demo-web/](demo-web/README.md), [android/](android/README.md), mock data only) |
 
 ## How it will work
 

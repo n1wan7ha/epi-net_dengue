@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { band, type District } from "@/lib/data";
-import { type Locale, formatDate, formatNumber, formatShortDate } from "@/lib/i18n";
+import { type Locale, formatDate, formatNumber, formatShortDate, formatChance } from "@/lib/i18n";
 import { BAND_COLOURS } from "./RiskMap";
 
 interface TableText {
@@ -12,7 +12,7 @@ interface TableText {
   chance: string;
 }
 
-const pct = (v: number, locale: Locale) => `${formatNumber(Math.round(v * 100), locale)}%`;
+const pct = (v: number, locale: Locale, compact = false) => formatChance(v, locale, compact);
 
 /** National weekly totals from the bulletins: one series, so no legend. */
 export function NationalChart({
@@ -116,7 +116,7 @@ export function ChanceChart({ district, locale, title, bands }: { district: Dist
           <g key={t}>
             <line x1={P.left} x2={W - P.right} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />
             <text x={P.left - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--ink-2)" className="tabular">
-              {pct(t, locale)}
+              {`${formatNumber(Math.round(t * 100), locale)}%`}
             </text>
           </g>
         ))}
@@ -135,7 +135,7 @@ export function ChanceChart({ district, locale, title, bands }: { district: Dist
                     fill={BAND_COLOURS[level ?? 0]}
                   />
                   <text x={x + width / 2} y={y(chance) - 4} textAnchor="middle" fontSize="11" fill="var(--ink)" className="tabular">
-                    {pct(chance, locale)}
+                    {pct(chance, locale, true)}
                   </text>
                 </>
               )}

@@ -6,6 +6,7 @@ import { DATA_URL, load, type SiteData } from "@/lib/data";
 import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i18n";
 import { Badge } from "./Badge";
 import { ForecastChart } from "./ForecastChart";
+import { MyDistrict } from "./MyDistrict";
 import { RiskMap } from "./RiskMap";
 import { ChanceChart, NationalChart, Ranking } from "./SmallCharts";
 
@@ -94,6 +95,8 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
         </p>
       </div>
 
+      <MyDistrict shapes={shapes} districts={data.districts} step={shown} locale={locale} dict={dict} onFound={setSelected} />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={`${t.kpi.latestCases} [${b.official}]`} value={latest ? formatNumber(latest.cases, locale) : "–"} help={latest ? `${t.weekEnding} ${formatDate(latest.end, locale)}` : undefined} />
         <Kpi
@@ -123,7 +126,8 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
         <Card title={t.mapTitle} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>
-          <p className="mb-2 text-sm text-ink-2">{t.mapHelp}</p>
+          <p className="mb-1 text-sm text-ink-2">{t.mapHelp}</p>
+          <p className="mb-2 text-sm font-medium">{t.notPersonal}</p>
           <RiskMap
             shapes={shapes}
             districts={data.districts}
@@ -164,6 +168,7 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={`${t.rankTitle} (${formatDate(shownWeek.week_end, locale)})`} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>
+          <p className="mb-2 text-sm text-ink-2">{t.notPersonal}</p>
           <Ranking districts={data.districts} step={shown} locale={locale} selected={selected} onSelect={setSelected} bands={t.bands} noData={t.noData} />
         </Card>
         <Card title={t.nationalTitle} badge={<Badge text={b.official} help={b.officialHelp} />}>

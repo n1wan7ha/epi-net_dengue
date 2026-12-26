@@ -7,6 +7,10 @@ plugins {
 
 android {
     namespace = "lk.epinet.phi"
+    // The PHI can switch language inside the app, so every phone needs all three.
+    bundle {
+        language { enableSplit = false }
+    }
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

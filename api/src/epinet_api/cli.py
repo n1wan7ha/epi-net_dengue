@@ -1,0 +1,115 @@
+"""Commands: set up the database, fill it with mock data, and run the API.
+
+Owner commands (migrate, seed, load-forecasts) use DATABASE_URL. The API itself uses
+API_DATABASE_URL, the epinet_api role, which can do only what row-level security allows.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+from importlib import resources
+from pathlib import Path
+
+import psycopg
+from psycopg import sql
+
+from epinet_api import mock
+
+REPO = Path(__file__).resolve().parents[3]
+
+
+def _owner() -> psycopg.Connection[tuple[object, ...]]:
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise SystemExit("DATABASE_URL is not set (see api/.env.example)")
+    return psycopg.connect(url)
+
+
+def migrate(conn: psycopg.Connection[tuple[object, ...]], api_password: str | None) -> list[str]:
+    """Apply the SQL files in order, each once. Returns the names applied now."""
+    conn.execute(
+        "create table if not exists public.epinet_migrations"
+        " (name text primary key, applied_at timestamptz not null default now())"
+    )
+    conn.commit()
+    done = {str(r[0]) for r in conn.execute("select name from public.epinet_migrations")}
+    applied = []
+    folder = resources.files("epinet_api") / "migrations"
+    for item in sorted(folder.iterdir(), key=lambda f: f.name):
+        if not item.name.endswith(".sql") or item.name in done:
+            continue
+        with conn.transaction():
+            conn.execute(item.read_text(encoding="utf-8").encode())
+            conn.execute("insert into public.epinet_migrations (name) values (%s)", [item.name])
+        applied.append(item.name)
+    if api_password:
+        conn.execute(sql.SQL("alter role epinet_api password {}").format(sql.Literal(api_password)))
+        conn.commit()
+    return applied
+
+
+def _migrate(args: argparse.Namespace) -> int:
+    with _owner() as conn:
+        applied = migrate(conn, os.environ.get("API_DB_PASSWORD"))
+    print("Applied: " + (", ".join(applied) if applied else "nothing new"))
+    return 0
+
+
+def _seed(args: argparse.Namespace) -> int:
+    with _owner() as conn:
+        result = mock.seed(conn, args.districts, args.seed)
+    print(
+        f"Mock data: {result.areas} MOH areas, {result.users} users, {result.reports} reports"
+        f" in {result.clusters} clusters."
+    )
+    print("Try report tracking with:")
+    for ref, token in result.samples:
+        print(f"  {ref}  {token}")
+    return 0
+
+
+def _load_forecasts(args: argparse.Namespace) -> int:
+    with _owner() as conn:
+        rows = mock.load_forecasts(conn, args.path)
+    print(f"Loaded {rows} forecast rows from {args.path}")
+    return 0
+
+
+def _serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    uvicorn.run("epinet_api.main:create_app", factory=True, host=args.host, port=args.port)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="epinet-api", description=__doc__)
+    commands = parser.add_subparsers(required=True)
+
+    c = commands.add_parser("migrate", help="create or update the demo tables and rules")
+    c.set_defaults(run=_migrate)
+
+    c = commands.add_parser("seed", help="replace all mock data")
+    c.add_argument(
+        "--districts", type=Path, default=REPO / "web" / "public" / "data" / "districts.geojson"
+    )
+    c.add_argument("--seed", type=int, default=mock.SEED)
+    c.set_defaults(run=_seed)
+
+    c = commands.add_parser("load-forecasts", help="copy a public forecast file into the demo")
+    c.add_argument("path", type=Path, help="site/latest.json")
+    c.set_defaults(run=_load_forecasts)
+
+    c = commands.add_parser("serve", help="run the API")
+    c.add_argument("--host", default="127.0.0.1")
+    c.add_argument("--port", type=int, default=8000)
+    c.set_defaults(run=_serve)
+
+    args = parser.parse_args(argv)
+    result: int = args.run(args)
+    return result
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

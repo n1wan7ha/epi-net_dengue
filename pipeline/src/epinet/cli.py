@@ -467,6 +467,51 @@ def _site_data(args: argparse.Namespace) -> int:
     return 0
 
 
+def _public_client() -> httpx.Client:
+    return httpx.Client(
+        headers={"User-Agent": "epinet (+https://github.com/n1wan7ha/epi-net_dengue)"},
+        timeout=60,
+        follow_redirects=True,
+        transport=httpx.HTTPTransport(retries=3),
+    )
+
+
+def _dmc_alerts(args: argparse.Namespace) -> int:
+    """Save DMC's recent severe-weather advisories for the public app's banner."""
+    import json
+
+    from epinet import site
+    from epinet.ingest import dmc
+
+    now = datetime.now(UTC)
+    with _public_client() as client:
+        items = dmc.fetch(client, now)
+    new = dmc.content(items, now)
+    old = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else None
+    if not dmc.needs_writing(old, new, timedelta(hours=args.refresh_hours)):
+        print(f"{len(items)} advisories, unchanged; {args.out} kept")
+        return 0
+    site.write(args.out, new)
+    print(f"{len(items)} advisories in the last 3 days; saved in {args.out}")
+    return 0
+
+
+def _hospitals_build(args: argparse.Namespace) -> int:
+    """Fetch hospitals from OpenStreetMap once and save them for the web app."""
+    from epinet import site
+    from epinet.ingest import hospitals
+
+    with _public_client() as client:
+        raw = hospitals.fetch(client)
+    content = hospitals.content(raw)
+    site.write(args.out, content)
+    print(
+        f"{len(content['hospitals'])} of {len(raw['elements'])} OpenStreetMap hospitals kept "
+        f"(data as of {content['osm_base']}); saved in {args.out}"
+    )
+    return 0
+
+
 def _explain(args: argparse.Namespace) -> int:
     """SHAP values for the main model's forecasts in one year."""
     import numpy as np
@@ -937,6 +982,17 @@ def build_parser() -> argparse.ArgumentParser:
     web.add_argument("--forecast", type=Path, required=True, help="a live forecast CSV")
     web.add_argument("--out", type=Path, default=Path("../site/latest.json"))
     web.set_defaults(run=_site_data)
+
+    alerts = commands.add_parser("dmc-alerts", help="save DMC severe-weather advisories")
+    alerts.add_argument("--out", type=Path, default=Path("../site/alerts.json"))
+    alerts.add_argument(
+        "--refresh-hours", type=float, default=6, help="rewrite unchanged files after this long"
+    )
+    alerts.set_defaults(run=_dmc_alerts)
+
+    places = commands.add_parser("hospitals-build", help="save hospitals from OpenStreetMap")
+    places.add_argument("--out", type=Path, default=Path("../web/public/data/hospitals.json"))
+    places.set_defaults(run=_hospitals_build)
 
     why = commands.add_parser("explain", help="SHAP values: which inputs move the forecasts")
     why.add_argument("--year", type=int, default=2025)

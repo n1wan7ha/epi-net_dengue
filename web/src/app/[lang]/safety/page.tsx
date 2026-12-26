@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { HospitalFinder } from "@/components/HospitalFinder";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -43,6 +44,7 @@ export default async function SafetyPage({ params }: PageProps<"/[lang]/safety">
         <p className="mt-2 font-medium">{s.warningNote}</p>
         <p className="mt-2 font-semibold">{s.emergency}</p>
       </section>
+      <HospitalFinder locale={lang} dict={dict} />
       <div className="grid gap-4 md:grid-cols-2">
         <List title={s.preventTitle} items={s.prevent} />
         <List title={s.biteTitle} items={s.bite} />

@@ -57,6 +57,9 @@ if ($LASTEXITCODE -ne 0) {
 }
 $ahead = & $Git -C $root rev-list --count "origin/live-forecasts..HEAD"
 if ($LASTEXITCODE -ne 0 -or [int]$ahead -gt 0) {
+    # A GitHub job also pushes here (site/alerts.json), so take its commits first.
+    & $Git -C $root pull -q --rebase origin live-forecasts 2>&1 | ForEach-Object { "$_" } | Out-File $log -Append -Encoding utf8
+    Write-Log "pull finished with $LASTEXITCODE"
     & $Git -C $root push -q origin live-forecasts 2>&1 | ForEach-Object { "$_" } | Out-File $log -Append -Encoding utf8
     Write-Log "push finished with $LASTEXITCODE"
 }

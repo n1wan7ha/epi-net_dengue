@@ -104,3 +104,17 @@ The officer's forecast panel now shows what pushed the real forecast up or down:
 To explain the forecast that was really published, `epinet drivers` refits the forest exactly as the live run had it: same data as known then, same refit date (the live replay refits every 4 weeks, so usually 3 weeks before the issue) and the same seed. It refuses to write the file unless the refitted forest's median is one of the published quantiles. Calibration moves only the ranges, but when it narrows the 50% range past the median, the quantiles are re-sorted, so the median can sit in a neighbouring place.
 
 Inputs not yet published at the issue time (the newest ERA5-Land week, about 9 days late) were filled with the training median, as in the live run. Their groups are marked, because their part then says little about this week. SHAP explains the model, not the causes of dengue; the panel says so. Nothing here compares a forecast with what happened, so it does not touch the sealed hold-out.
+
+## Addendum, 27 December 2026: the IFRC comparison panel
+
+The officer dashboard sets the Red Cross early-action protocol for dengue beside EPI-NET: IFRC (2025) *Sri Lanka: Simplified Early Action Protocol - Dengue*, sEAP2024LK01, Operation MDRLK022, approved 3 June 2025 for 2 years, CHF 219,999, five districts (Colombo, Gampaha, Kalutara, Kandy, Jaffna). Its triggers (page 8):
+
+| Trigger | Panel |
+|---|---|
+| Readiness: Department of Meteorology forecasts average rain over 100 mm in the Western Province | Listed, not checked: EPI-NET does not collect rainfall forecasts |
+| Early action: national weekly caseload over 1,500 in May, June, July, December or January | Reported: the newest bulletin week, all 25 districts. Forecast: sum of the district central forecasts, a rough guide only, because ranges cannot be added |
+| Early action: a target district's caseload over 1.5 times its average | Reported: newest bulletin week against the line. Forecast: chance of passing the line in each of the 7 forecast weeks, and the first week where it is 50% or more |
+
+The protocol does not define "average". We read it as the analysis plan's second outbreak rule (1.5 times the mean of the same weeks in earlier years, at least 5 cases), so the panel and the reported outbreak results use one definition. `epinet site-data` adds `ifrc_line` and `ifrc_chance` to each forecast week and `ifrc_newest_line` to each district; the old app ignores them. A week belongs to the month its last day is in.
+
+The protocol's triggers use reported counts, which come about 6 days after a week ends; EPI-NET's chances cover the next 7 weeks. In the 2026 bulletins up to the week ending 13 December, 18 of the 19 weeks in eligible months had over 1,500 cases (the other: 1,479 in the week ending 3 May; sums of the 25 district counts in `site/latest.json`). So the national line says little this year; the district line separates districts better. The panel compares rules; it does not score whether either was right, so it does not touch the sealed hold-out.

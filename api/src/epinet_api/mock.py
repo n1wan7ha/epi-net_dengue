@@ -366,16 +366,37 @@ def load_forecasts(conn: psycopg.Connection[Any], site_json: Path) -> int:
             f["cases"],
             f["outbreak_chance"],
             f.get("usual"),
+            f.get("ifrc_line"),
+            f.get("ifrc_chance"),
         )
         for d in site["districts"]
         for f in d["forecast"]
     ]
+    official = [
+        (
+            d["code"],
+            issued,
+            o["week_end"],
+            o["cases"],
+            d.get("ifrc_newest_line") if i == len(d.get("official", [])) - 1 else None,
+        )
+        for d in site["districts"]
+        for i, o in enumerate(d.get("official", []))
+    ]
     with conn.transaction():
         conn.execute("delete from demo.forecasts where issued = %s", [issued])
+        conn.execute("delete from demo.official_weeks where issued = %s", [issued])
         with conn.cursor() as cur:
             cur.executemany(
                 """insert into demo.forecasts (district_code, issued, step, week_start, week_end,
-                       cases, outbreak_chance, usual) values (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                       cases, outbreak_chance, usual, ifrc_line, ifrc_chance)
+                   values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                 rows,
+            )
+            cur.executemany(
+                """insert into demo.official_weeks
+                       (district_code, issued, week_end, cases, ifrc_line)
+                   values (%s, %s, %s, %s, %s)""",
+                official,
             )
     return len(rows)

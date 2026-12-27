@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, errorText, formatDateTime, post } from "@/lib/api";
 import type { Me } from "@/lib/session";
 import { ForecastPanel } from "./ForecastPanel";
+import { IfrcPanel } from "./IfrcPanel";
 import { RoleGate } from "./RoleGate";
 import { Alert, button, Card, input, secondary } from "./ui";
 
@@ -75,6 +76,7 @@ function Board({ me }: { me: Me }) {
         {me.display_name}: {me.moh_name ?? me.district ?? "all MOH areas"}.
       </p>
       {me.district_code && <ForecastPanel district={me.district_code} name={me.district ?? ""} />}
+      <IfrcPanel />
       <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {counts.map(([k, n]) => (
           <div key={k} className={`rounded p-2 ${SLA[k].style}`}>

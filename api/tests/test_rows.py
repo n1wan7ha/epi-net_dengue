@@ -331,7 +331,8 @@ def test_nearby_reports_join_one_cluster(owner: psycopg.Connection[Any]) -> None
 
 def new_point_report(owner: psycopg.Connection[Any], lng: float, lat: float, kind: str) -> str:
     row = owner.execute(
-        "select cluster_id from demo.record_report(%s, %s, %s, %s, %s, null, null, null, now())",
+        "select cluster_id from demo.record_report(%s, %s, %s, %s, %s, null, null, null, null,"
+        " now())",
         [kind, lng, lat, b"x" * 32, uuid.uuid4()],
     ).fetchone()
     assert row is not None

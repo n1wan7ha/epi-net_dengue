@@ -34,6 +34,8 @@ services:
       DEMO_GATE_PASSWORD: ${DEMO_GATE_PASSWORD:?set DEMO_GATE_PASSWORD in api/.env}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?set DEMO_USER_PASSWORD in api/.env}
       DEMO_BASEMAP_DIR: /app/basemap
+      DEMO_TURNSTILE_SITE_KEY: ${DEMO_TURNSTILE_SITE_KEY:-}  # empty: no person check
+      DEMO_TURNSTILE_SECRET: ${DEMO_TURNSTILE_SECRET:-}
     volumes:
       - ./basemap:/app/basemap:ro  # made by `epinet-api basemap`; not inside the image
     ports:

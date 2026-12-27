@@ -16,6 +16,9 @@ interface Cluster {
   first_reported_at: string;
   age_hours: number;
   reports: number;
+  repeated_photos: number;
+  photos: number;
+  near_school: string | null;
   lng: number | null;
   lat: number | null;
   task_id: string | null;
@@ -122,9 +125,20 @@ function Board({ me }: { me: Me }) {
                     </td>
                     {me.role !== "moh_officer" && <td className="pr-2">{c.moh_name}</td>}
                     <td className="pr-2">{c.category}</td>
-                    <td className="pr-2">{c.reports}</td>
+                    <td className="pr-2">
+                      {c.reports}
+                      {c.repeated_photos > 0 && (
+                        <span className="block text-xs">+{c.repeated_photos} same photo sent again</span>
+                      )}
+                      {c.photos > 0 && <Photos cluster={c.id} count={c.photos} />}
+                    </td>
                     <td className="pr-2 font-mono text-xs">
                       {c.lat != null && c.lng != null ? `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}` : "–"}
+                      {c.near_school != null && (
+                        <span className="mt-1 block rounded bg-amber-100 px-1 font-sans text-amber-950">
+                          School within 200 m{c.near_school ? `: ${c.near_school}` : ""}
+                        </span>
+                      )}
                     </td>
                     <td className="pr-2">
                       {c.status}
@@ -146,6 +160,50 @@ function Board({ me }: { me: Me }) {
   );
 }
 
+interface Photo {
+  public_ref: string;
+  created_at: string;
+  copy_of: string | null;
+  src: string;
+}
+
+function Photos({ cluster, count }: { cluster: string; count: number }) {
+  const [photos, setPhotos] = useState<Photo[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  function toggle() {
+    setOpen(!open);
+    if (!photos)
+      api<{ photos: Photo[] }>(`/clusters/${cluster}/photos`)
+        .then((r) => setPhotos(r.photos))
+        .catch((e) => setError(errorText(e)));
+  }
+  return (
+    <div className="mt-1">
+      <button type="button" className="text-xs underline" onClick={toggle} aria-expanded={open}>
+        {open ? "Hide" : "Show"} {count} photo(s)
+      </button>
+      {open && (
+        <div className="mt-1 w-64">
+          {error && <Alert kind="error">{error}</Alert>}
+          {!photos && !error && <p className="text-xs">Loading…</p>}
+          {photos?.map((p) => (
+            <figure key={p.public_ref} className="mb-2">
+              {/* eslint-disable-next-line @next/next/no-img-element -- data URL from the API */}
+              <img src={p.src} alt={`Photo sent with ${p.public_ref}`} className="w-full rounded border" />
+              <figcaption className="text-xs">
+                {p.public_ref}, {formatDateTime(p.created_at)}
+                {p.copy_of && ` · same photo as ${p.copy_of}`}
+              </figcaption>
+            </figure>
+          ))}
+          <p className="text-xs text-slate-600">Faces and number plates were blurred automatically; it can miss some.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Actions({
   cluster,
   phis,
@@ -156,7 +214,7 @@ function Actions({
   act: (text: string, call: Promise<unknown>) => void;
 }) {
   const [phi, setPhi] = useState(phis[0]?.id ?? "");
-  const [priority, setPriority] = useState("ROUTINE");
+  const [priority, setPriority] = useState(cluster.near_school != null ? "HIGH_NEAR_SCHOOL" : "ROUTINE");
   if (cluster.status !== "NEW" && cluster.status !== "VERIFIED") return null;
   const review = (decision: string) =>
     act(`Site marked ${decision.toLowerCase()}.`, post(`/clusters/${cluster.id}/review`, { decision }));

@@ -21,7 +21,7 @@ from psycopg import errors as pg_errors
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from epinet_api import auth, basemap, errors, photos, reads
+from epinet_api import auth, basemap, captcha, errors, photos, reads
 from epinet_api.auth import ANON, Caller
 from epinet_api.config import Settings
 from epinet_api.db import Database
@@ -101,6 +101,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     class SignIn(BaseModel):
         username: str = Field(max_length=64)
         password: str = Field(max_length=128)
+
+    @app.get("/api/v1/demo/captcha")
+    def captcha_settings() -> dict[str, Any]:
+        """What the report form needs to show the person check (none: the check is off)."""
+        on = settings.captcha_secret is not None and settings.captcha_site_key is not None
+        return {"demo_mode": True, "site_key": settings.captcha_site_key if on else None}
 
     @app.post("/api/v1/demo/token")
     def sign_in(body: SignIn, database: Db) -> dict[str, Any]:
@@ -218,6 +224,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         client_uuid: Annotated[uuid.UUID, Form()],
         description: Annotated[str | None, Form(max_length=500)] = None,
         photo: Annotated[UploadFile | None, File()] = None,
+        captcha_token: Annotated[str | None, Form(max_length=captcha.MAX_TOKEN)] = None,
     ) -> JSONResponse:
         if who.role not in ("anon", "citizen"):
             raise Problem(403, "Only members of the public report breeding sites.")
@@ -225,10 +232,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise Problem(422, "Consent is needed to store the report.")
         if not report_limit.allow(ip(request)):
             raise Problem(429, "Too many reports from this address. Try again later.")
+        if who.role == "anon" and settings.captcha_secret and settings.captcha_site_key:
+            try:
+                person = await run_in_threadpool(
+                    captcha.verify, settings.captcha_secret, captcha_token or ""
+                )
+            except captcha.CaptchaUnavailable as exc:
+                raise Problem(503, "The person check could not be reached. Try again.") from exc
+            if not person:
+                raise Problem(403, "The person check did not pass. Tick it again, then send.")
         cleaned = None
         if photo is not None:
+            data = await photo.read(photos.MAX_BYTES + 1)
             try:
-                cleaned = photos.clean(await photo.read(photos.MAX_BYTES + 1))
+                cleaned = await run_in_threadpool(photos.clean, data)
             except photos.PhotoError as exc:
                 raise Problem(422, str(exc)) from exc
         token = "tkn_" + secrets.token_urlsafe(16)  # 128 bits
@@ -236,8 +253,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         def record() -> dict[str, Any] | None:
             with database.as_caller(who) as conn:
                 return conn.execute(
-                    "select * from demo.submit_report(%s, %s, %s, %s, %s, %s, %s)",
-                    [category, lng, lat, _hash(token), client_uuid, cleaned, description],
+                    "select * from demo.submit_report(%s, %s, %s, %s, %s, %s, %s, %s)",
+                    [
+                        category,
+                        lng,
+                        lat,
+                        _hash(token),
+                        client_uuid,
+                        cleaned and cleaned.jpeg,
+                        cleaned and cleaned.phash,
+                        description,
+                    ],
                 ).fetchone()
 
         row = await run_in_threadpool(record)
@@ -253,6 +279,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "cluster_id": row["cluster_id"] and str(row["cluster_id"]),
                 "routed_moh_id": row["moh_id"],
                 "needs_manual_moh_confirm": row["moh_id"] is None,
+                # Faces and number plates blurred in the photo before it was stored.
+                "photo_blurred": cleaned.blurred if cleaned else None,
             },
             status_code=200 if duplicate else 201,
         )
@@ -282,7 +310,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     class NewTask(BaseModel):
         assigned_phi_id: uuid.UUID
-        priority: Literal["ROUTINE", "HIGH", "HIGH_NEAR_SCHOOL"] = "ROUTINE"
+        # None: HIGH_NEAR_SCHOOL for a site within 200 m of a school, else ROUTINE
+        priority: Literal["ROUTINE", "HIGH", "HIGH_NEAR_SCHOOL"] | None = None
         due_hours: int = Field(default=48, ge=1, le=168)
 
     @app.post("/api/v1/reports/{cluster_id}/convert-to-task", status_code=201)
@@ -292,7 +321,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow(who, "moh_officer", "admin")
         with database.as_caller(who) as conn:
             cluster = conn.execute(
-                "select id, moh_id, status from demo.clusters where id = %s for update",
+                "select id, moh_id, status, near_school from demo.clusters"
+                " where id = %s for update",
                 [cluster_id],
             ).fetchone()
             if cluster is None:
@@ -309,12 +339,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             task = conn.execute(
                 """insert into demo.tasks
                        (cluster_id, moh_id, assigned_phi, priority, due_at, created_by)
-                   values (%s, %s, %s, %s, %s, %s) returning id, status, due_at""",
+                   values (%s, %s, %s, %s, %s, %s) returning id, status, due_at, priority""",
                 [
                     cluster_id,
                     cluster["moh_id"],
                     body.assigned_phi_id,
-                    body.priority,
+                    body.priority
+                    or ("HIGH_NEAR_SCHOOL" if cluster["near_school"] is not None else "ROUTINE"),
                     due,
                     who.user_id,
                 ],
@@ -324,6 +355,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {
             "demo_mode": True,
             "task_id": str(task["id"]),
+            "priority": task["priority"],
             "status": task["status"],
             "sla_deadline": task["due_at"],
         }

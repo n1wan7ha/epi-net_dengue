@@ -37,10 +37,10 @@ It must run at the viva with no internet, and it must never be mistaken for a re
 |---|---|---|
 | Supabase Auth JWKS | Own HS256 tokens, same claims | Offline viva; no real users exist |
 | PgBouncer session mode | Direct connection | One small server; `SET LOCAL` works either way |
-| Face and number-plate blurring | Later, or pre-blurred mock photos | DEV_PLAN section 8 lists it as the second thing to cut |
-| Duplicate detection by photo similarity (pHash) | Distance (50 m), time (7 days) and category only | DEV_PLAN section 8, cut 3 |
-| Turnstile CAPTCHA | With the web screens | Needs the page; rate limits per address are in already |
-| School within 200 m | Later | Needs a school list (OpenStreetMap) |
+| Face and number-plate blurring | Built 27 Dec (addendum below) | |
+| Duplicate detection by photo similarity (pHash) | Built 27 Dec: marks copies, does not split clusters | |
+| Turnstile CAPTCHA | Built 27 Dec, with Cloudflare's test keys | |
+| School within 200 m | Built 27 Dec, OpenStreetMap school points | |
 | PostgreSQL 16, PostGIS 3.4 | 17 and 3.5 in Docker (Supabase has 17 and 3.3) | Current versions; nothing used is newer than 3.3 |
 
 ## Consequences
@@ -87,3 +87,12 @@ A check against OpenStreetMap water found 17 of 393 mock reports, and 6 PHI task
 - The seed takes that water, widened by about 30 m, out of each mock MOH area before drawing report spots. Reports are moved up to 25 m from their spot, so they stay on land.
 - After the change: 0 of 384 reports in water (`tests/test_mock.py` checks this on every run). The seed still takes about 3 seconds.
 - Limit: tanks smaller than 10 hectares, and water OpenStreetMap does not have, are not taken out.
+
+## Addendum, 27 December 2026: the demo tools
+
+Four checks on public reports, all in `api/` (see its README, "Demo tools"):
+
+- **Person check:** Cloudflare Turnstile on reports without an account. The demo ships Cloudflare's public test keys, which always pass, so no account is needed; empty keys turn it off for offline use and the tests. We chose Turnstile over a self-made puzzle because it is what the report names, and over reCAPTCHA because it asks for no personal data. The visitor's IP is not sent.
+- **Blurring:** OpenCV 4 Haar cascades (OpenCV 5 no longer ships them, so the version is held below 5). They run in about 0.3 s per photo with no model download. They are weak on turned faces and on Sri Lankan plates, so the form asks people not to photograph people or vehicles, and staff are told blurring can miss some. A stronger detector (for example a small neural face detector) would need a model file; it was left out to keep the demo simple.
+- **Repeated photo:** the report's fourth signal (pHash similarity of at least 0.85) marks a copy of an earlier photo instead of deciding the cluster. Two different photos of one drain are still one site; the same picture sent twice is not counted as two people.
+- **Schools:** 5,052 OpenStreetMap school points (committed, ODbL). OpenStreetMap has about half of Sri Lanka's roughly 10,000 government schools, and areas are reduced to their centre, so the flag misses some schools and the edges of large grounds. Real deployment would use the Ministry of Education's school list.

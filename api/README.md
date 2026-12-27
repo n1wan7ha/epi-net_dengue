@@ -17,6 +17,7 @@ uv run --env-file .env epinet-api seed            # replace all mock data
 uv run --env-file .env epinet-api load-forecasts ../site/latest.json   # from the live-forecasts branch
 uv run --env-file .env epinet-api basemap         # offline map for the phone app (about 70 MB)
 uv run --env-file .env epinet-api water           # only after a new map: remakes mock/water.geojson (needs Docker)
+uv run --env-file .env epinet-api schools         # only to refresh mock/schools.geojson (one Overpass query)
 uv run --env-file .env epinet-api serve           # http://127.0.0.1:8000/docs
 uv run --env-file .env pytest
 ```
@@ -44,13 +45,24 @@ Districts are named as on the public site (`moh.nuwara-eliya.2`). Each has three
 
 Mock reports are placed on land. `mock/water.geojson` holds lakes, lagoons, reservoirs over 10 hectares and the sea inside the district shapes, taken from OpenStreetMap (© OpenStreetMap contributors, ODbL). The seed leaves out that water plus about 30 m of shore.
 
+## Demo tools
+
+What happens to a report from the public before an officer sees it:
+
+- **Person check.** A report without an account needs a Cloudflare Turnstile token (`captcha_token`); signed-in citizens skip it. `.env.example` holds Cloudflare's public test keys, which always pass. Leave `DEMO_TURNSTILE_SITE_KEY` and `DEMO_TURNSTILE_SECRET` empty to turn the check off (no network, or the tests). `GET /api/v1/demo/captcha` tells the form which site key to use. The visitor's IP address is not sent to Cloudflare.
+- **Photo.** Re-encoded without hidden data (EXIF), at most 1600 px. Faces (front and side) and number plates are blurred with OpenCV's Haar detectors. They miss some faces and many Sri Lankan plates (the plate detector was trained on Russian plates), so the form asks people not to photograph people or vehicles. The answer says how many were blurred.
+- **Same photo sent again.** A 64-bit perceptual hash (pHash) of the stored photo is kept. A report within 50 m, within 7 days, of the same kind and with a photo at least 0.85 similar (at most 9 of 64 bits different) is marked as a copy (`duplicate_of`). It stays in the site's cluster but is not counted as another person. A different photo of the same site is not a copy.
+- **School within 200 m.** `mock/schools.geojson` has 5,052 schools from OpenStreetMap (© OpenStreetMap contributors, ODbL), as points; Sri Lanka has about 10,000 government schools, so many are missing. A site with a school within 200 m keeps its name (`near_school`), and a task made from it is `HIGH_NEAR_SCHOOL` unless the officer picks another priority. A fifth of the mock hotspots are put beside a real school, so the demo shows the flag.
+
+MOH officers see a site's photos with `GET /api/v1/clusters/{cluster_id}/photos` (their area only).
+
 ## The seven endpoints
 
 | # | Endpoint | Roles |
 |---|---|---|
 | 1 | `GET /api/v1/forecasts?district_id=LKA.001.001` | all |
 | 2 | `GET /api/v1/tiles/{z}/{x}/{y}.mvt?layer=district_risk\|public_grid_500m` | all |
-| 3 | `POST /api/v1/reports` (form: lat, lng, category, consent_pdpa, client_uuid, photo) | anon, citizen |
+| 3 | `POST /api/v1/reports` (form: lat, lng, category, consent_pdpa, client_uuid, photo, captcha_token) | anon, citizen |
 | 4 | `POST /api/v1/report-tracking/lookup` (JSON: public_ref, private_token) | anon, citizen |
 | 5 | `POST /api/v1/reports/{cluster_id}/convert-to-task` | moh_officer, admin |
 | 6 | `POST /api/v1/inspections/sync` | phi |

@@ -27,6 +27,8 @@ CATEGORIES = ("container", "tyre", "drain", "construction", "other")
 AREAS_PER_DISTRICT = 3
 SEED = 20261226
 WATER = Path(__file__).resolve().parents[2] / "mock" / "water.geojson"
+SCHOOLS = Path(__file__).resolve().parents[2] / "mock" / "schools.geojson"
+SCHOOL_SHARE = 0.2  # of hotspots placed beside a school
 SHORE_DEG = 0.0003  # about 30 m: a report moved up to 25 m from its spot stays on land
 OPERATIONAL = (
     "demo.inspections, demo.tasks, demo.reports, demo.clusters, demo.uploads, demo.users, "
@@ -140,6 +142,12 @@ def make_users(conn: psycopg.Connection[Any]) -> dict[str, dict[str, list[str]]]
     return staff
 
 
+def _moved(lng: float, lat: float, metres: float, angle: float) -> tuple[float, float]:
+    """A point about this many metres away in this direction (good enough below 1 km)."""
+    east, north = metres * math.cos(angle), metres * math.sin(angle)
+    return lng + east / (111_320 * math.cos(math.radians(lat))), lat + north / 110_540
+
+
 def make_reports(
     conn: psycopg.Connection[Any],
     staff: dict[str, dict[str, list[str]]],
@@ -165,23 +173,38 @@ def make_reports(
            order by id""",
         [SHORE_DEG, SEED],
     ).fetchall()
+    # Random points are rarely within 200 m of a school, so a share of hotspots is put
+    # beside a real one (made-up reports, real school), for the demo to show the flag.
+    near_schools: dict[str, list[tuple[float, float]]] = {}
+    for area, lng, lat in conn.execute(
+        """select m.id, st_x(p), st_y(p) from demo.moh_areas m
+           join lateral (select st_transform(s.geom, 4326) as p from demo.schools s
+                         where st_covers(m.geom, st_transform(s.geom, 4326))) s on true
+           order by m.id, st_x(p), st_y(p)"""
+    ):
+        near_schools.setdefault(area, []).append((lng, lat))
     count = 0
     samples: list[tuple[str, str]] = []
-    for _area, lng, lat in spots:
+    for area, lng, lat in spots:
         if rng.random() < 0.3:
             continue  # not every hotspot is active
+        if near_schools.get(area) and rng.random() < SCHOOL_SHARE:
+            lng, lat = rng.choice(near_schools[area])
+            lng, lat = _moved(lng, lat, rng.uniform(40, 150), rng.uniform(0, 2 * math.pi))
         category = rng.choice(CATEGORIES)
         start = now - timedelta(hours=rng.uniform(2, 13 * 24))
         for _ in range(rng.choice((1, 1, 2, 3, 5, 6, 8))):
             at = min(start + timedelta(hours=rng.uniform(0, 72)), now)
             dx, dy = (rng.uniform(-25, 25) for _ in range(2))  # metres
+            lng_r, lat_r = _moved(lng, lat, math.hypot(dx, dy), math.atan2(dy, dx))
             token = "tkn_" + secrets.token_urlsafe(16)
             row = conn.execute(
-                "select public_ref from demo.record_report(%s, %s, %s, %s, %s, null, %s, %s, %s)",
+                "select public_ref from demo.record_report("
+                "%s, %s, %s, %s, %s, null, null, %s, %s, %s)",
                 [
                     category,
-                    lng + dx / (111_320 * math.cos(math.radians(lat))),
-                    lat + dy / 110_540,
+                    lng_r,
+                    lat_r,
                     hashlib.sha256(token.encode()).digest(),
                     uuid.UUID(int=rng.getrandbits(128)),
                     "Mock report",
@@ -204,9 +227,10 @@ def make_work(
 ) -> int:
     """Older clusters move on: verified, given to a PHI, inspected. Some stay overdue."""
     clusters = conn.execute(
-        "select id, moh_id, first_reported_at from demo.clusters order by first_reported_at"
+        """select id, moh_id, first_reported_at, near_school is not null from demo.clusters
+           order by first_reported_at"""
     ).fetchall()
-    for cluster, area, first in clusters:
+    for cluster, area, first, near_school in clusters:
         age = (now - first).total_seconds() / 3600
         draw = rng.random()
         if age < 36 or draw < 0.15:
@@ -224,7 +248,7 @@ def make_work(
                 cluster,
                 area,
                 phi,
-                rng.choice(("ROUTINE", "HIGH", "HIGH_NEAR_SCHOOL")),
+                "HIGH_NEAR_SCHOOL" if near_school else rng.choice(("ROUTINE", "HIGH")),
                 tasked + timedelta(hours=48),
                 staff[area]["officer"][0],
                 tasked,
@@ -255,8 +279,32 @@ def make_work(
     return len(clusters)
 
 
+def load_schools(conn: psycopg.Connection[Any], geojson: Path = SCHOOLS) -> int:
+    """Real school points (OpenStreetMap, ODbL), kept in metres (EPSG:5234)."""
+    features = json.loads(geojson.read_text(encoding="utf-8"))["features"]
+    conn.execute("delete from demo.schools")
+    with conn.cursor() as cur:
+        cur.executemany(
+            """insert into demo.schools (osm, name, geom) values
+                   (%s, %s, st_transform(st_setsrid(st_makepoint(%s, %s), 4326), 5234))""",
+            [
+                (
+                    f["properties"]["osm"],
+                    f["properties"]["name"],
+                    *f["geometry"]["coordinates"],
+                )
+                for f in features
+            ],
+        )
+    return len(features)
+
+
 def seed(
-    conn: psycopg.Connection[Any], districts: Path, seed: int = SEED, water: Path = WATER
+    conn: psycopg.Connection[Any],
+    districts: Path,
+    seed: int = SEED,
+    water: Path = WATER,
+    schools: Path = SCHOOLS,
 ) -> Seeded:
     """Replace all mock data. Forecasts are kept; districts are refreshed."""
     rng = random.Random(seed)
@@ -266,6 +314,7 @@ def seed(
         conn.execute("alter sequence demo.report_number restart")
         load_districts(conn, districts)
         load_water(conn, water)
+        load_schools(conn, schools)
         areas = make_areas(conn, seed)
         staff = make_users(conn)
         reports, samples = make_reports(conn, staff, rng, now)

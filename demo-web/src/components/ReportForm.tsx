@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, errorText, newUuid } from "@/lib/api";
 import { useMe } from "@/lib/session";
+import { type CheckState, PersonCheck } from "./PersonCheck";
 import { Alert, button, Card, input, secondary } from "./ui";
 
 const CATEGORIES = {
@@ -20,6 +21,7 @@ interface Made {
   duplicate: boolean;
   routed_moh_id: string | null;
   needs_manual_moh_confirm: boolean;
+  photo_blurred: number | null;
 }
 
 export function ReportForm() {
@@ -35,6 +37,10 @@ export function ReportForm() {
   const [made, setMade] = useState<Made | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [check, setCheck] = useState<CheckState>({ needed: false });
+  const [checkRound, setCheckRound] = useState(0); // a new widget after each send
+  const signedIn = me?.role === "citizen";
+  const waitingForCheck = !signedIn && check.needed && !check.token;
 
   function locate() {
     navigator.geolocation.getCurrentPosition(
@@ -58,12 +64,14 @@ export function ReportForm() {
     form.set("client_uuid", clientUuid);
     if (description) form.set("description", description);
     if (photo) form.set("photo", photo);
+    if (!signedIn && check.needed && check.token) form.set("captcha_token", check.token);
     try {
       setMade(await api<Made>("/reports", { method: "POST", body: form }));
     } catch (e) {
       setError(errorText(e));
     } finally {
       setBusy(false);
+      setCheckRound((n) => n + 1); // the token is used up either way
     }
   }
 
@@ -91,6 +99,13 @@ export function ReportForm() {
             ? "The place is outside every MOH area, so an officer will route it by hand."
             : `Sent to MOH area ${made.routed_moh_id}.`}
         </p>
+        {made.photo_blurred != null && (
+          <p className="text-sm">
+            {made.photo_blurred > 0
+              ? `${made.photo_blurred} face(s) or number plate(s) were blurred in your photo before it was stored.`
+              : "No faces or number plates were found in your photo. Blurring is automatic and can miss some."}
+          </p>
+        )}
         <div className="mt-3 flex gap-2">
           <Link href={`/track/?ref=${encodeURIComponent(made.public_ref)}`} className={button}>
             Track it
@@ -153,8 +168,9 @@ export function ReportForm() {
           <br />
           <input type="file" accept="image/jpeg,image/png" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
           <span className="block text-sm text-slate-600">
-            Hidden data in the photo (where and when it was taken, the phone) is removed before it is
-            stored.
+            Hidden data in the photo (where and when it was taken, the phone) is removed, and faces
+            and number plates are blurred, before it is stored. The blurring can miss some: try not
+            to show people or vehicles.
           </span>
         </label>
         <label className="block">
@@ -169,9 +185,11 @@ export function ReportForm() {
             with it (Personal Data Protection Act No. 9 of 2022).
           </span>
         </label>
-        <button className={button} disabled={busy}>
+        {!signedIn && <PersonCheck key={checkRound} onChange={setCheck} />}
+        <button className={button} disabled={busy || waitingForCheck}>
           Send report
         </button>
+        {waitingForCheck && <p className="text-sm text-slate-600">Complete the check above first.</p>}
         {error && <Alert kind="error">{error}</Alert>}
       </form>
     </Card>

@@ -58,7 +58,7 @@ def _migrate(args: argparse.Namespace) -> int:
 
 def _seed(args: argparse.Namespace) -> int:
     with _owner() as conn:
-        result = mock.seed(conn, args.districts, args.seed, args.water)
+        result = mock.seed(conn, args.districts, args.seed, args.water, args.schools)
     print(
         f"Mock data: {result.areas} MOH areas, {result.users} users, {result.reports} reports"
         f" in {result.clusters} clusters."
@@ -110,6 +110,15 @@ def _water(args: argparse.Namespace) -> int:
     return 0
 
 
+def _schools(args: argparse.Namespace) -> int:
+    from epinet_api import schools
+
+    found = schools.build(args.out)
+    print(f"Schools: {found} written to {args.out}.")
+    print(f"Licence: {schools.ATTRIBUTION}. Run seed again to use it.")
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -130,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     c.add_argument("--seed", type=int, default=mock.SEED)
     c.add_argument("--water", type=Path, default=mock.WATER)
+    c.add_argument("--schools", type=Path, default=mock.SCHOOLS)
     c.set_defaults(run=_seed)
 
     c = commands.add_parser("load-forecasts", help="copy a public forecast file into the demo")
@@ -147,6 +157,10 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--map", type=Path, default=REPO / "api" / "basemap" / "sri-lanka.pmtiles")
     c.add_argument("--out", type=Path, default=mock.WATER)
     c.set_defaults(run=_water)
+
+    c = commands.add_parser("schools", help="fetch the school list for the 200 m flag (OSM)")
+    c.add_argument("--out", type=Path, default=mock.SCHOOLS)
+    c.set_defaults(run=_schools)
 
     c = commands.add_parser("serve", help="run the API")
     c.add_argument("--host", default="127.0.0.1")

@@ -49,6 +49,13 @@ if ($newest -and ($due -eq 0 -or -not (Test-Path $site))) {
     Write-Log "site data finished with $code"
 }
 
+# What pushed each forecast up or down (SHAP), for the demo's driver panel: about 4 minutes.
+$drivers = "$root\site\drivers.json"
+if ($newest -and ($due -eq 0 -or -not (Test-Path $drivers))) {
+    $code = Invoke-Epinet @("drivers", "--forecast", $newest.FullName, "--out", $drivers)
+    Write-Log "drivers finished with $code"
+}
+
 # Commit any new forecast, missed row or site data, and push what has not reached GitHub yet.
 & $Git -C $root add forecasts site
 & $Git -C $root diff --cached --quiet

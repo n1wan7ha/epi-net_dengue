@@ -16,6 +16,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 import numpy as np
 
@@ -54,13 +55,20 @@ def group_of(name: str) -> str:
 def explain(data: Data, fitted_at: datetime, issues: Sequence[datetime], step: int) -> Explanation:
     """Fit the main model's forest for one step as at `fitted_at`, then explain
     its forecasts issued at `issues`, each from what was known at the time."""
-    import shap
-
     model = Forest(5, "third")
     forest, fill = model._fit(data.as_of(fitted_at), fitted_at, step)
+    return explain_fitted(forest, fill, model.columns, data, issues, step)
+
+
+def explain_fitted(
+    forest: Any, fill: Floats, columns: list[int], data: Data, issues: Sequence[datetime], step: int
+) -> Explanation:
+    """SHAP values of an already fitted forest for its forecasts issued at `issues`."""
+    import shap
+
     rows = []
     for when in issues:
-        chosen = _current(data.as_of(when), when, step).inputs[:, model.columns]
+        chosen = _current(data.as_of(when), when, step).inputs[:, columns]
         rows.append(np.where(np.isfinite(chosen), chosen, fill))
     # The trees compare inputs as 32-bit numbers; SHAP must see the same values.
     inputs = np.vstack(rows).astype(np.float32).astype(np.float64)
@@ -80,7 +88,7 @@ def explain(data: Data, fitted_at: datetime, issues: Sequence[datetime], step: i
     explainer = shap.TreeExplainer({"trees": trees})
     values = np.asarray(explainer.shap_values(inputs))
     predicted = np.mean([tree.predict(inputs) for tree in forest.estimators_], axis=0)
-    names = tuple(features.NAMES[i] for i in model.columns)
+    names = tuple(features.NAMES[i] for i in columns)
     return Explanation(names, values, float(np.ravel(explainer.expected_value)[0]), predicted)
 
 

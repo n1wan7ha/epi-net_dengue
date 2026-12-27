@@ -55,6 +55,7 @@ def owner_url() -> str:
         cli.migrate(conn, API_PASSWORD)
         mock.seed(conn, REPO / "web" / "public" / "data" / "districts.geojson")
         mock.load_forecasts(conn, Path(__file__).parent / "forecast.json")
+        mock.load_drivers(conn, Path(__file__).parent / "drivers.json")
     return url
 
 

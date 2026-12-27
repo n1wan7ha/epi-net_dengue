@@ -476,6 +476,22 @@ def _site_data(args: argparse.Namespace) -> int:
     return 0
 
 
+def _drivers(args: argparse.Namespace) -> int:
+    """SHAP parts of one live forecast, by input group, from the same forest."""
+    from epinet import drivers, site, vintages
+
+    data = vintages.load(args.data_dir / "processed", vintages.Delay.REAL)
+    start = datetime.now()
+    content = drivers.build(data, site.read_forecast(args.forecast))
+    site.write(args.out, content)
+    minutes = (datetime.now() - start).total_seconds() / 60
+    print(
+        f"Drivers of the forecast issued {content['issued']} (forest fitted"
+        f" {content['fitted']}); saved in {args.out} ({minutes:.0f} min)"
+    )
+    return 0
+
+
 def _public_client() -> httpx.Client:
     return httpx.Client(
         headers={"User-Agent": "epinet (+https://github.com/n1wan7ha/epi-net_dengue)"},
@@ -991,6 +1007,13 @@ def build_parser() -> argparse.ArgumentParser:
     web.add_argument("--forecast", type=Path, required=True, help="a live forecast CSV")
     web.add_argument("--out", type=Path, default=Path("../site/latest.json"))
     web.set_defaults(run=_site_data)
+
+    drivers = commands.add_parser(
+        "drivers", help="what pushed a live forecast up or down (SHAP), for the demo"
+    )
+    drivers.add_argument("--forecast", type=Path, required=True, help="a live forecast CSV")
+    drivers.add_argument("--out", type=Path, default=Path("../site/drivers.json"))
+    drivers.set_defaults(run=_drivers)
 
     alerts = commands.add_parser("dmc-alerts", help="save DMC severe-weather advisories")
     alerts.add_argument("--out", type=Path, default=Path("../site/alerts.json"))

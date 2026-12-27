@@ -323,6 +323,35 @@ def seed(
     return Seeded(int(users[0]) if users else 0, areas, reports, clusters, samples)
 
 
+def load_drivers(conn: psycopg.Connection[Any], drivers_json: Path) -> int:
+    """SHAP parts of the same real forecast (site/drivers.json, made by `epinet drivers`)."""
+    content = json.loads(drivers_json.read_text(encoding="utf-8"))
+    issued = datetime.fromisoformat(content["issued"])
+    rows = [
+        (
+            d["code"],
+            issued,
+            step["step"],
+            step["expected"],
+            d["predicted"],
+            json.dumps(d["groups"]),
+            d["filled"],
+        )
+        for step in content["steps"]
+        for d in step["districts"]
+    ]
+    with conn.transaction():
+        conn.execute("delete from demo.forecast_drivers where issued = %s", [issued])
+        with conn.cursor() as cur:
+            cur.executemany(
+                """insert into demo.forecast_drivers
+                       (district_code, issued, step, expected, predicted, groups, filled)
+                   values (%s, %s, %s, %s, %s, %s, %s)""",
+                rows,
+            )
+    return len(rows)
+
+
 def load_forecasts(conn: psycopg.Connection[Any], site_json: Path) -> int:
     """The real public forecast (site/latest.json): the same numbers as the public site."""
     site = json.loads(site_json.read_text(encoding="utf-8"))

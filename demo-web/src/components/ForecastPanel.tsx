@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { type Drivers, DriverPanel } from "./DriverPanel";
 import { Card } from "./ui";
 
 interface Week {
@@ -10,6 +11,7 @@ interface Week {
   cases: number[];
   outbreak_chance: number | null;
   usual: number | null;
+  drivers: Drivers | null;
 }
 
 // As on the public site: never 0% or 100%, and rounded down so it matches the bands.
@@ -76,6 +78,7 @@ export function ForecastPanel({ district, name }: { district: string; name: stri
           </tbody>
         </table>
       </div>
+      <DriverPanel weeks={weeks} />
     </Card>
   );
 }

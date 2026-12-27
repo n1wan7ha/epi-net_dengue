@@ -118,3 +118,14 @@ The officer dashboard sets the Red Cross early-action protocol for dengue beside
 The protocol does not define "average". We read it as the analysis plan's second outbreak rule (1.5 times the mean of the same weeks in earlier years, at least 5 cases), so the panel and the reported outbreak results use one definition. `epinet site-data` adds `ifrc_line` and `ifrc_chance` to each forecast week and `ifrc_newest_line` to each district; the old app ignores them. A week belongs to the month its last day is in.
 
 The protocol's triggers use reported counts, which come about 6 days after a week ends; EPI-NET's chances cover the next 7 weeks. In the 2026 bulletins up to the week ending 13 December, 18 of the 19 weeks in eligible months had over 1,500 cases (the other: 1,479 in the week ending 3 May; sums of the 25 district counts in `site/latest.json`). So the national line says little this year; the district line separates districts better. The panel compares rules; it does not score whether either was right, so it does not touch the sealed hold-out.
+
+## Addendum, 27 December 2026: the bulletin check
+
+An administrator sees page 1 of an uploaded bulletin beside the numbers read from it (FR7).
+
+- **One reader.** The API uses the pipeline's `read_weekly`, so the demo reads a bulletin exactly as the real data build does. The API therefore depends on `../pipeline` (built into its image), and the image also holds Tesseract for PDFs whose text cannot be used.
+- **What a person is asked to look at.** Each of the six columns is added and compared with its printed total. A column that does not add up, a week that differs from the one entered, or any use of OCR gives `NEEDS_REVIEW`, with the reason in words.
+- **Numbers are never edited** (decision 0002). The administrator approves the reading, with a reason if anything was doubtful, or flags the bulletin and single numbers. The database grants no update or delete on the numbers or the decisions; a new decision is a new row, and the newest counts.
+- **Nothing here feeds the forecasts.** The bulletins are public documents; the rest of the demo is mock data.
+
+Checked on 27 December with the 51 distinct weekly files in the archive: all 7,956 numbers equal the pipeline's table, and the 12 files marked for review are the 12 on its issue list. One bulletin (week 20) was also turned into a picture-only PDF: OCR misread 5 of 156 numbers with Tesseract 5.5 in the image and 3 with 5.4 on the laptop, all in columns that then did not add up. One file is not a measure of OCR quality (`epinet ocr-benchmark` is), and two mistakes in one column could cancel out, so an OCR reading always needs a person.

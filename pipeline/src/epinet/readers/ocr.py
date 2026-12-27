@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import threading
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -23,11 +24,13 @@ import pdfplumber
 from cv2.typing import MatLike
 from numpy.typing import NDArray
 
+from epinet.readers.page import Source
 from epinet.units import DAILY_UNITS, WEEKLY_UNITS
 
 Image = MatLike
 
 DPI = 300
+DRAWING = threading.Lock()  # pdfium crashes when two threads draw
 _LINE = 100  # shortest run of pixels that counts as a table line
 _CELL_HEIGHT = 48  # height of the text area of each cell given to Tesseract
 # Tesseract can misread the same text every time: 227 as 22, or a narrow 754 as 154.
@@ -46,9 +49,9 @@ class Table:
     columns: tuple[int, ...]
 
 
-def render(path: Path) -> Image:
+def render(source: Source) -> Image:
     """Draw page 1 as a picture."""
-    with pdfplumber.open(path) as pdf:
+    with DRAWING, pdfplumber.open(source) as pdf:
         drawn = pdf.pages[0].to_image(resolution=DPI).original.convert("RGB")
     return cv2.cvtColor(np.asarray(drawn, dtype=np.uint8), cv2.COLOR_RGB2BGR)
 

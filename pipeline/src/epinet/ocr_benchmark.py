@@ -16,10 +16,11 @@ from threading import Lock
 import cv2
 import numpy as np
 
-from epinet.build_cases import distinct_documents, page_text
+from epinet.build_cases import distinct_documents
 from epinet.ingest.ndcu import ManifestRow, archive_path, read_manifest
 from epinet.readers import Check, ReadError, ocr
 from epinet.readers.daily import read_daily
+from epinet.readers.page import page_text
 from epinet.readers.weekly import read_weekly
 
 Damage = Callable[[ocr.Image], ocr.Image]

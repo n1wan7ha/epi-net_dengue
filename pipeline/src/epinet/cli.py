@@ -179,6 +179,18 @@ def _hand_check_make(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hand_check_page(args: argparse.Namespace) -> int:
+    from epinet import hand_check_page
+
+    server = hand_check_page.make_server(args.data_dir / "hand-check", args.port)
+    print(f"Open http://127.0.0.1:{args.port}/ (Ctrl+C to stop; entries are saved as you type)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.server_close()
+    return 0
+
+
 def _hand_check_score(args: argparse.Namespace) -> int:
     from epinet import hand_check
 
@@ -934,6 +946,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sample.add_argument("--force", action="store_true", help="replace an existing sheet")
     sample.set_defaults(run=_hand_check_make)
+
+    paper = commands.add_parser(
+        "hand-check-page", help="fill the hand-check sheet in a browser, bulletin beside it"
+    )
+    paper.add_argument("--port", type=int, default=8021)
+    paper.set_defaults(run=_hand_check_page)
 
     scoring = commands.add_parser(
         "hand-check-score", help="compare the filled sheet with the program"

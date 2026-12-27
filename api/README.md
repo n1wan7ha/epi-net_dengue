@@ -58,6 +58,16 @@ MOH officers see a site's photos with `GET /api/v1/clusters/{cluster_id}/photos`
 
 Health staff (officers, RDHS, admin) also get `GET /api/v1/ifrc`: the Red Cross dengue early-action protocol's triggers (IFRC sEAP2024LK01) checked on the newest reported week and on the forecast, for its five target districts and the caller's own. See decision 0009.
 
+## The bulletin check
+
+An uploaded Weekly Dengue Update is read at once, with the pipeline's own reader (`epinet`, a path dependency on `../pipeline`). It uses the PDF's text, or Tesseract OCR if the text cannot be used. The upload's status is `READ` (every column adds up to its printed total and the week matches), `NEEDS_REVIEW` (with the reasons) or `FAILED` (the file is kept, no numbers).
+
+- `GET /api/v1/uploads/{document_id}`: the 156 numbers, the totals and the decisions so far.
+- `GET /api/v1/uploads/{document_id}/page`: page 1 as a picture, and where each row was read.
+- `POST /api/v1/uploads/{document_id}/review` (admin; JSON: decision `APPROVED` or `FLAGGED`, note, flags): every decision is a new row and goes into the audit log. The numbers are never changed.
+
+Officers see their own uploads, the admin sees all. OCR outside Docker needs [Tesseract](https://github.com/tesseract-ocr/tesseract) on the PATH, or its path in `TESSERACT`.
+
 ## The seven endpoints
 
 | # | Endpoint | Roles |

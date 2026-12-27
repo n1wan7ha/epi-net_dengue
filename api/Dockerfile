@@ -11,13 +11,18 @@ RUN npm run build
 # Stage 2: the API, which also serves those files at /demo/.
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
+# Tesseract reads bulletins whose text cannot be used.
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
+COPY pipeline/pyproject.toml /pipeline/pyproject.toml
+COPY pipeline/src /pipeline/src
 COPY api/pyproject.toml api/uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --no-dev --no-editable --no-install-project
 COPY api/src ./src
 COPY web/public/data/districts.geojson ./data/districts.geojson
 COPY api/mock ./mock
-RUN uv sync --locked --no-dev
+RUN uv sync --locked --no-dev --no-editable
 COPY --from=screens /demo-web/out ./demo-web
 ENV PATH="/app/.venv/bin:$PATH" DEMO_WEB_DIR=/app/demo-web
 RUN useradd --system app

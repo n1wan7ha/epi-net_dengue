@@ -21,7 +21,7 @@ from psycopg import errors as pg_errors
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from epinet_api import auth, basemap, captcha, errors, photos, reads
+from epinet_api import auth, basemap, bulletins, captcha, errors, photos, reads
 from epinet_api.auth import ANON, Caller
 from epinet_api.config import Settings
 from epinet_api.db import Database
@@ -451,26 +451,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         digest = hashlib.sha256(content).hexdigest()
         name = (pdf_file.filename or "upload.pdf")[:200]
 
-        def store() -> tuple[dict[str, Any], bool]:
-            with database.as_caller(who) as conn:
-                row = conn.execute(
-                    """insert into demo.uploads
-                           (sha256, reporting_week, file_name, content, uploaded_by)
-                       values (%s, %s, %s, %s, %s)
-                       on conflict (sha256) do nothing
-                       returning document_id, status""",
-                    [digest, reporting_week, name, content, who.user_id],
-                ).fetchone()
-                if row is not None:
-                    return row, False
-                row = conn.execute(
-                    "select document_id, status from demo.uploads where sha256 = %s", [digest]
-                ).fetchone()
-                if row is None:
-                    raise Problem(409, "Someone else has already uploaded this file.")
-                return row, True
-
-        row, duplicate = await run_in_threadpool(store)
+        row, duplicate = await run_in_threadpool(
+            bulletins.store, database, who, content, digest, name, reporting_week
+        )
         return {
             "demo_mode": True,
             "document_id": str(row["document_id"]),
@@ -481,6 +464,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
 
     app.include_router(reads.router)
+    app.include_router(bulletins.router)
     app.include_router(basemap.routes(settings))
 
     # The demo screens, behind the same gate as the API. html=True serves index.html

@@ -3,6 +3,8 @@
 !api/pyproject.toml
 !api/uv.lock
 !api/src
+!pipeline/pyproject.toml
+!pipeline/src
 !web/public/data/districts.geojson
 !api/mock
 !demo-web

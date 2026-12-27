@@ -194,9 +194,11 @@ def uploads(who: Who, database: Db) -> dict[str, Any]:
     allow(who, "moh_officer", "admin")
     with database.as_caller(who) as conn:
         rows = conn.execute(
-            """select document_id, sha256, reporting_week, file_name, status, created_at,
-                      length(content) as size_bytes
-               from demo.uploads order by created_at desc limit 100"""
+            """select u.document_id, u.sha256, u.reporting_week, u.file_name, u.status,
+                      u.created_at, length(u.content) as size_bytes,
+                      (select r.decision from demo.upload_reviews r
+                       where r.document_id = u.document_id order by r.id desc limit 1) as decision
+               from demo.uploads u order by u.created_at desc limit 100"""
         ).fetchall()
     return {"demo_mode": True, "uploads": rows}
 

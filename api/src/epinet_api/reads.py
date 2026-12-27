@@ -11,6 +11,7 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 
+from epinet_api import ifrc
 from epinet_api.deps import Db, Who, allow
 from epinet_api.errors import Problem
 
@@ -210,3 +211,118 @@ def audit(who: Who, database: Db) -> dict[str, Any]:
                order by a.id desc limit 100"""
         ).fetchall()
     return {"demo_mode": True, "events": rows}
+
+
+@router.get("/ifrc")
+def ifrc_panel(who: Who, database: Db) -> dict[str, Any]:
+    """IFRC's early-action triggers, on reported cases and on EPI-NET's forecast."""
+    allow(who, "moh_officer", "rdhs", "admin")
+    with database.as_caller(who) as conn:
+        issued_row = conn.execute("select max(issued) as issued from demo.forecasts").fetchone()
+        issued = issued_row["issued"] if issued_row else None
+        if issued is None:
+            raise Problem(404, "No forecast has been loaded.")
+        newest = conn.execute(
+            """select o.week_end, sum(o.cases) as cases, count(o.cases) as reported
+               from demo.official_weeks o
+               where o.issued = %(issued)s
+                 and o.week_end = (select max(week_end) from demo.official_weeks
+                                   where issued = %(issued)s)
+               group by o.week_end""",
+            {"issued": issued},
+        ).fetchone()
+        national_forecast = conn.execute(
+            """select step, week_end, sum(cases[4])::float8 as cases, count(*) as districts
+               from demo.forecasts where issued = %s group by step, week_end order by step""",
+            [issued],
+        ).fetchall()
+        rows = conn.execute(
+            """select d.code, d.name_en, f.step, f.week_end, f.cases, f.ifrc_line, f.ifrc_chance,
+                      o.week_end as seen_week_end, o.cases as seen_cases, o.ifrc_line as seen_line
+               from demo.districts d
+               join demo.forecasts f on f.district_code = d.code and f.issued = %(issued)s
+               left join lateral (
+                   select week_end, cases, ifrc_line from demo.official_weeks
+                   where district_code = d.code and issued = %(issued)s
+                   order by week_end desc limit 1) o on true
+               where d.name_en = any(%(targets)s) or d.code = %(mine)s
+               order by d.name_en = any(%(targets)s) desc, d.name_en, f.step""",
+            {
+                "issued": issued,
+                "targets": list(ifrc.TARGET_DISTRICTS),
+                "mine": who.district_code,
+            },
+        ).fetchall()
+
+    districts: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        entry = districts.setdefault(
+            r["code"],
+            {
+                "code": r["code"],
+                "name": r["name_en"],
+                "target": r["name_en"] in ifrc.TARGET_DISTRICTS,
+                "mine": r["code"] == who.district_code,
+                "reported": None
+                if r["seen_week_end"] is None
+                else {
+                    "week_end": r["seen_week_end"],
+                    "cases": r["seen_cases"],
+                    "line": _num(r["seen_line"]),
+                    "met": None
+                    if r["seen_cases"] is None or r["seen_line"] is None
+                    else r["seen_cases"] > float(r["seen_line"]),
+                },
+                "forecast": [],
+            },
+        )
+        entry["forecast"].append(
+            {
+                "step": r["step"],
+                "week_end": r["week_end"],
+                "cases": [float(r["cases"][1]), float(r["cases"][3]), float(r["cases"][5])],
+                "line": _num(r["ifrc_line"]),
+                "chance": _num(r["ifrc_chance"]),
+            }
+        )
+    for entry in districts.values():
+        entry["first_likely"] = ifrc.first_likely(entry["forecast"])
+
+    national_reported = None
+    if newest is not None:
+        cases = int(newest["cases"] or 0)
+        national_reported = {
+            "week_end": newest["week_end"],
+            "cases": cases,
+            "complete": newest["reported"] == ifrc.DISTRICTS,
+            "applies": ifrc.eligible(newest["week_end"]),
+            "met": ifrc.eligible(newest["week_end"]) and cases > ifrc.NATIONAL_CASES,
+        }
+    return {
+        "demo_mode": True,
+        "provenance": "[FORECAST] real public forecast; IFRC rules from the protocol",
+        "protocol": ifrc.PROTOCOL,
+        "triggers": ifrc.TRIGGERS,
+        "issued": issued,
+        "national": {
+            "line": ifrc.NATIONAL_CASES,
+            "months": list(ifrc.NATIONAL_MONTHS),
+            "reported": national_reported,
+            "forecast": [
+                {
+                    "step": f["step"],
+                    "week_end": f["week_end"],
+                    "cases": round(f["cases"]),  # sum of central forecasts: a rough guide
+                    "complete": f["districts"] == ifrc.DISTRICTS,
+                    "applies": ifrc.eligible(f["week_end"]),
+                    "likely": ifrc.eligible(f["week_end"]) and f["cases"] > ifrc.NATIONAL_CASES,
+                }
+                for f in national_forecast
+            ],
+        },
+        "districts": list(districts.values()),
+    }
+
+
+def _num(value: Any) -> float | None:
+    return None if value is None else float(value)

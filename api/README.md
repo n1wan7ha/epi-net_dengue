@@ -56,6 +56,8 @@ What happens to a report from the public before an officer sees it:
 
 MOH officers see a site's photos with `GET /api/v1/clusters/{cluster_id}/photos` (their area only).
 
+Health staff (officers, RDHS, admin) also get `GET /api/v1/ifrc`: the Red Cross dengue early-action protocol's triggers (IFRC sEAP2024LK01) checked on the newest reported week and on the forecast, for its five target districts and the caller's own. See decision 0009.
+
 ## The seven endpoints
 
 | # | Endpoint | Roles |

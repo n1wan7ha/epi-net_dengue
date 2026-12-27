@@ -41,6 +41,7 @@ uv run epinet indices-build  # load El Nino and Indian Ocean indices
 uv run epinet features-check # build model inputs and test them for future data
 uv run epinet ocr-benchmark  # test OCR on reports we can already read
 uv run epinet hand-check-make   # choose bulletin cells for a person to read
+uv run epinet hand-check-page   # type the numbers in a browser, bulletin beside them
 uv run epinet hand-check-score  # compare their reading with the program's
 uv run pytest
 ```

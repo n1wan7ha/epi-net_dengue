@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Literal
 
+from pdfplumber.page import Page
+
 from epinet.readers import Check, ReadError
 from epinet.units import WEEKLY_UNITS, canonical
 
@@ -35,6 +37,7 @@ class WeeklyReport:
     week_end: date
     values: tuple[WeeklyValue, ...]
     notes: tuple[str, ...]
+    totals: tuple[int | None, ...]  # as printed, one for each column
 
 
 def _number(token: str) -> int:
@@ -60,6 +63,21 @@ def table_columns(week_end: date) -> list[tuple[Measure, date]]:
     ]
 
 
+def row_boxes(page: Page) -> dict[str, tuple[float, float, float, float]]:
+    """Where each row is printed: left, top, right, bottom in PDF points.
+
+    Found with the same pattern that reads the numbers, so a box always marks
+    the text that was read.
+    """
+    boxes = {}
+    for hit in page.search(_ROW):
+        name = hit["groups"][0]
+        boxes[name if name == "Total" else canonical(name)] = (
+            hit["x0"], hit["top"], hit["x1"], hit["bottom"],
+        )  # fmt: skip
+    return boxes
+
+
 def read_weekly(text: str) -> WeeklyReport:
     """Read the text of page 1."""
     heading = _WEEK.search(text)
@@ -80,6 +98,7 @@ def read_weekly(text: str) -> WeeklyReport:
     columns = table_columns(week_end)
     checks: list[Check] = []
     notes: list[str] = []
+    totals: list[int | None] = []
     for index, (measure, column_end) in enumerate(columns):
         added = sum(_number(tokens[index]) for tokens in rows.values())
         printed = _number(total[index]) if total else None
@@ -88,6 +107,7 @@ def read_weekly(text: str) -> WeeklyReport:
             if printed is not None and printed != stated_total:
                 notes.append(f"table total {printed} but the text says {stated_total}")
             printed = stated_total if printed is None else printed
+        totals.append(printed)
         if printed is None:
             checks.append(Check.UNCHECKED)
             notes.append(f"{measure} to {column_end}: no readable total")
@@ -109,4 +129,4 @@ def read_weekly(text: str) -> WeeklyReport:
         for unit in WEEKLY_UNITS
         for index, (measure, column_end) in enumerate(columns)
     )
-    return WeeklyReport(week_end, values, tuple(notes))
+    return WeeklyReport(week_end, values, tuple(notes), tuple(totals))

@@ -11,6 +11,7 @@ from epinet import build_cases, ocr_benchmark
 from epinet.ingest import ndcu
 from epinet.readers import Check, ocr
 from epinet.readers.daily import read_daily
+from epinet.readers.page import page_text
 from epinet.units import DAILY_UNITS
 
 RED, BLACK, WHITE = (0, 0, 255), (0, 0, 0), (255, 255, 255)
@@ -118,7 +119,7 @@ def pdf(content: str) -> bytes:
 def test_invisible_turn_does_not_break_the_text(tmp_path: Path) -> None:
     path = tmp_path / "turned.pdf"
     path.write_bytes(pdf("BT /F 12 Tf 1 0.00001 -0.00001 1 50 100 Tm (NIHS 1081) Tj ET"))
-    assert build_cases.page_text(path) == "NIHS 1081"
+    assert page_text(path) == "NIHS 1081"
 
 
 def test_unreadable_text_falls_back_to_ocr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

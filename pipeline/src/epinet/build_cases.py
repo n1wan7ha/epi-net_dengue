@@ -10,11 +10,10 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-import pdfplumber
-
 from epinet.ingest.ndcu import ManifestRow, archive_path, file_name, read_manifest
 from epinet.readers import Check, ReadError
 from epinet.readers.daily import read_daily
+from epinet.readers.page import page_text
 from epinet.readers.weekly import read_weekly
 from epinet.units import weekly_unit_of
 
@@ -43,18 +42,6 @@ def distinct_documents(rows: Iterable[ManifestRow], kind: str) -> list[ManifestR
         ):
             first[row.sha256] = row
     return sorted(first.values(), key=lambda row: (row.period_end, row.uploaded_at))
-
-
-def page_text(path: Path) -> str:
-    with pdfplumber.open(path) as pdf:
-        page = pdf.pages[0]
-        for char in page.chars:
-            # Some files turn the text by an invisible amount, and pdfplumber then
-            # reads it as vertical. Text that is really turned is left alone.
-            across, up, sideways, _, _, _ = char["matrix"]
-            if abs(up) + abs(sideways) < 0.01 * abs(across):
-                char["upright"] = True
-        return page.extract_text() or ""
 
 
 def picture_text(path: Path) -> str:

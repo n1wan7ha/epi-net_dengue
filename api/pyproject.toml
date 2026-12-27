@@ -14,6 +14,8 @@ dependencies = [
     "uvicorn>=0.34",
     "opencv-python-headless>=4.10,<5",
     "numpy>=2.1",
+    "epinet[ocr]",
+    "pdfplumber>=0.11.11",
 ]
 
 [project.scripts]
@@ -21,6 +23,10 @@ epinet-api = "epinet_api.cli:main"
 
 [dependency-groups]
 dev = ["httpx>=0.28", "mypy>=1.13", "pytest>=8.3", "ruff>=0.8"]
+
+# The bulletin reader is the pipeline's own, so the demo and the real data are read alike.
+[tool.uv.sources]
+epinet = { path = "../pipeline", editable = true }
 
 [build-system]
 requires = ["hatchling"]

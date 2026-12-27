@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, formatDateTime } from "@/lib/api";
 import type { Me } from "@/lib/session";
+import { BulletinCheck } from "./BulletinCheck";
 import { RoleGate } from "./RoleGate";
-import { Alert, button, Card, input } from "./ui";
+import { Alert, button, Card, input, secondary } from "./ui";
 
 interface Upload {
   document_id: string;
@@ -14,6 +15,7 @@ interface Upload {
   status: string;
   created_at: string;
   size_bytes: number;
+  decision: "APPROVED" | "FLAGGED" | null;
 }
 
 interface Event {
@@ -23,11 +25,20 @@ interface Event {
   actor: string | null;
 }
 
+const STATUS: Record<string, string> = {
+  QUEUED: "Not read",
+  READ: "Read, adds up",
+  NEEDS_REVIEW: "⚠ Needs a look",
+  FAILED: "⚠ Could not be read",
+};
+
 function Console({ me }: { me: Me }) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [week, setWeek] = useState("2026-W51");
+  const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   const load = useCallback(() => {
@@ -42,15 +53,19 @@ function Console({ me }: { me: Me }) {
     const form = new FormData();
     form.set("pdf_file", file);
     form.set("reporting_week", week);
+    setBusy(true);
     try {
-      const r = await api<{ duplicate: boolean; sha256: string }>("/admin/ingest/upload", { method: "POST", body: form });
+      const r = await api<{ duplicate: boolean; document_id: string; status: string }>("/admin/ingest/upload", { method: "POST", body: form });
       setMessage({
         kind: "ok",
-        text: r.duplicate ? "This file was already uploaded; nothing new stored." : `Queued for reading (SHA-256 ${r.sha256.slice(0, 12)}…).`,
+        text: r.duplicate ? "This file was already uploaded; nothing new stored." : `Stored. ${STATUS[r.status] ?? r.status}.`,
       });
+      setOpen(r.document_id);
       load();
     } catch (e) {
       setMessage({ kind: "error", text: errorText(e) });
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -68,13 +83,17 @@ function Console({ me }: { me: Me }) {
             <br />
             <input className={input} value={week} onChange={(e) => setWeek(e.target.value)} pattern="\d{4}-W\d{2}" required />
           </label>
-          <button className={button}>Upload</button>
+          <button className={button} disabled={busy}>
+            {busy ? "Reading…" : "Upload and read"}
+          </button>
         </form>
         {message && <Alert kind={message.kind}>{message.text}</Alert>}
         <p className="mt-2 text-sm text-slate-600">
-          Reading uploaded files and the side-by-side check of doubtful numbers come in a later version of the demo.
+          Page 1 of a Weekly Dengue Update is read at once, and each column is compared with its printed total. The
+          bulletins are public NDCU documents. Demo only: nothing here changes the real forecasts.
         </p>
       </Card>
+      {open && <BulletinCheck key={open} id={open} onDecided={load} onClose={() => setOpen(null)} />}
       <Card title={me.role === "admin" ? "All uploads" : "Your uploads"}>
         {uploads.length ? (
           <table className="w-full text-left text-sm">
@@ -85,7 +104,9 @@ function Console({ me }: { me: Me }) {
                 <th>File</th>
                 <th>Size</th>
                 <th>Fingerprint</th>
-                <th>Status</th>
+                <th>Reading</th>
+                <th>Decision</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -96,7 +117,13 @@ function Console({ me }: { me: Me }) {
                   <td>{u.file_name}</td>
                   <td>{Math.round(u.size_bytes / 1024)} KB</td>
                   <td className="font-mono text-xs">{u.sha256.slice(0, 12)}…</td>
-                  <td>{u.status}</td>
+                  <td>{STATUS[u.status] ?? u.status}</td>
+                  <td>{u.decision ? (u.decision === "APPROVED" ? "Approved" : "⚑ Flagged") : "–"}</td>
+                  <td>
+                    <button type="button" className={`text-sm ${secondary}`} onClick={() => setOpen(u.document_id)}>
+                      Check
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

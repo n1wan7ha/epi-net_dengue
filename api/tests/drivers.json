@@ -1,0 +1,202 @@
+{
+ "schema": 1,
+ "issued": "2026-12-22T06:30:00+00:00",
+ "model": "forest-5-third",
+ "version": 1,
+ "fitted": "2026-12-01T06:30:00+00:00",
+ "scale": "log(1 + cases per 100,000): +0.1 is about 10% higher",
+ "groups": [
+  "own cases",
+  "neighbours' cases",
+  "rain (ERA5-Land)",
+  "temperature",
+  "humidity",
+  "rain (CHIRPS)",
+  "population density",
+  "time of year"
+ ],
+ "steps": [
+  {
+   "step": 1,
+   "expected": 0.006,
+   "districts": [
+    {
+     "district": "Colombo",
+     "code": "LKA.001.001",
+     "predicted": -0.0765,
+     "groups": {
+      "own cases": -0.153,
+      "neighbours' cases": 0.0321,
+      "rain (ERA5-Land)": 0.065,
+      "temperature": 0.005,
+      "humidity": 0.0023,
+      "rain (CHIRPS)": -0.061,
+      "population density": 0.0084,
+      "time of year": 0.0187
+     },
+     "filled": [
+      "rain (ERA5-Land)",
+      "temperature",
+      "humidity"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 2,
+   "expected": 0.0082,
+   "districts": [
+    {
+     "district": "Colombo",
+     "code": "LKA.001.001",
+     "predicted": -0.1925,
+     "groups": {
+      "own cases": -0.2414,
+      "neighbours' cases": 0.0277,
+      "rain (ERA5-Land)": 0.0451,
+      "temperature": 0.0094,
+      "humidity": -0.0066,
+      "rain (CHIRPS)": -0.0819,
+      "population density": 0.0123,
+      "time of year": 0.0348
+     },
+     "filled": [
+      "rain (ERA5-Land)",
+      "temperature",
+      "humidity"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 3,
+   "expected": 0.0088,
+   "districts": [
+    {
+     "district": "Colombo",
+     "code": "LKA.001.001",
+     "predicted": -0.2511,
+     "groups": {
+      "own cases": -0.3191,
+      "neighbours' cases": 0.0316,
+      "rain (ERA5-Land)": 0.0715,
+      "temperature": 0.0076,
+      "humidity": -0.0101,
+      "rain (CHIRPS)": -0.1087,
+      "population density": 0.0168,
+      "time of year": 0.0504
+     },
+     "filled": [
+      "rain (ERA5-Land)",
+      "temperature",
+      "humidity"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "expected": 0.0096,
+   "districts": [
+    {
+     "district": "Colombo",
+     "code": "LKA.001.001",
+     "predicted": -0.3906,
+     "groups": {
+      "own cases": -0.4382,
+      "neighbours' cases": 0.0353,
+      "rain (ERA5-Land)": 0.0477,
+      "temperature": 0.0091,
+      "humidity": -0.0424,
+      "rain (CHIRPS)": -0.1036,
+      "population density": 0.0242,
+      "time of year": 0.0676
+     },
+     "filled": [
+      "rain (ERA5-Land)",
+      "temperature",
+      "humidity"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "expected": 0.0112,
+   "districts": [
+    {
+     "district": "Colombo",
+     "code": "LKA.001.001",
+     "predicted": -0.5041,
+     "groups": {
+      "own cases": -0.5381,
+      "neighbours' cases": 0.0311,
+      "rain (ERA5-Land)": 0.0432,
+      "temperature": 0.0095,
+      "humidity": -0.0707,
+      "rain (CHIRPS)": -0.1051,
+      "population density": 0.0343,
+      "time of year": 0.0805
+     },
+     "filled": [
+      "rain (ERA5-Land)",
+      "temperature",
+      "humidity"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "expected": 0.0132,
+   "districts": [
+    {
+     "district": "Colombo",
+     "code": "LKA.001.001",
+     "predicted": -0.5302,
+     "groups": {
+      "own cases": -0.5916,
+      "neighbours' cases": 0.0224,
+      "rain (ERA5-Land)": 0.0407,
+      "temperature": 0.0105,
+      "humidity": -0.0633,
+      "rain (CHIRPS)": -0.0933,
+      "population density": 0.0426,
+      "time of year": 0.0886
+     },
+     "filled": [
+      "rain (ERA5-Land)",
+      "temperature",
+      "humidity"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "expected": 0.0143,
+   "districts": [
+    {
+     "district": "Colombo",
+     "code": "LKA.001.001",
+     "predicted": -0.7481,
+     "groups": {
+      "own cases": -0.7331,
+      "neighbours' cases": 0.0191,
+      "rain (ERA5-Land)": 0.0207,
+      "temperature": 0.0026,
+      "humidity": -0.1052,
+      "rain (CHIRPS)": -0.0973,
+      "population density": 0.0512,
+      "time of year": 0.0797
+     },
+     "filled": [
+      "rain (ERA5-Land)",
+      "temperature",
+      "humidity"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,3 +1,115 @@
-<resources>
-    <string name="app_name">EPI-NET PHI</string>
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  All text the PHI sees. Sinhala is in values-si, Tamil in values-ta; lint fails the build
+  if one of them misses a string. Words follow the public site (web/src/dictionaries).
+  Text from the server (MOH area names, refusal reasons) stays in English: it is mock data.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">EPI-NET PHI</string>
+
+    <!-- Demo notice (Track B rule: on every screen, cannot be closed) -->
+    <string name="demo_notice">DEMO · MOCK DATA ONLY · NOT FOR REAL USE</string>
+    <string name="demo_notice_description">Demo notice: mock data only</string>
+    <!-- Shown under the title in Sinhala and Tamil until a speaker has checked the text -->
+    <string name="review_notice"></string>
+
+    <!-- Language choice; each name is written in its own language -->
+    <string name="language">Language</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_si" translatable="false">සිංහල</string>
+    <string name="language_ta" translatable="false">தமிழ்</string>
+
+    <!-- Sign in -->
+    <string name="sign_in_intro">Sign in with a mock PHI account, for example phi.colombo.1a.</string>
+    <string name="server">Server</string>
+    <string name="gate_user">Demo gate user</string>
+    <string name="gate_password">Demo gate password</string>
+    <string name="user_name">PHI user name</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="signing_in">Signing in…</string>
+
+    <!-- Errors when talking to the server -->
+    <string name="error_unreachable">Cannot reach the server. Check the network and that the demo API is running.</string>
+    <string name="error_wrong_login">The user name or a password is wrong.</string>
+    <string name="error_not_phi">This app is for PHI accounts only.</string>
+    <string name="error_too_many">Too many tries. Wait a few minutes and try again.</string>
+    <string name="error_sign_in_again">Your sign-in has ended. Sign out and in again.</string>
+    <string name="error_http">The server refused (HTTP %1$d).</string>
+    <string name="showing_saved">%1$s Showing the copy saved on this phone.</string>
+
+    <!-- Task list -->
+    <string name="my_tasks">My tasks</string>
+    <string name="online">Online</string>
+    <string name="offline">Offline</string>
+    <string name="waiting_to_send">Waiting to send: %1$d</string>
+    <string name="sent_and_refused" tools:ignore="PluralsCandidate">Sent: %1$d · Not accepted: %2$d</string>
+    <string name="sign_in_ended_outbox">Your sign-in has ended. Sign out and in again to send them; they are kept safely.</string>
+    <string name="send_now">Send now</string>
+    <string name="refresh">Refresh</string>
+    <string name="map">Map</string>
+    <string name="not_accepted">Not accepted (%1$s): %2$s</string>
+    <string name="no_tasks">No tasks yet. An MOH officer gives tasks from the dashboard.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_unsent">Sign out (unsent records stay on this phone)</string>
+    <string name="task_title" translatable="false">%1$s · %2$s</string>
+    <string name="priority_due">Priority: %1$s · due %2$s</string>
+    <plurals name="reports">
+        <item quantity="one">%d report</item>
+        <item quantity="other">%d reports</item>
+    </plurals>
+    <string name="reports_and_status" translatable="false">%1$s · %2$s</string>
+    <string name="recorded_here">Inspection recorded on this phone</string>
+    <string name="inspected_at">Inspected %1$s</string>
+
+    <!-- Codes from the server, in words -->
+    <string name="category_container">Container</string>
+    <string name="category_tyre">Tyre</string>
+    <string name="category_drain">Drain</string>
+    <string name="category_construction">Construction site</string>
+    <string name="category_other">Other</string>
+    <string name="priority_routine">routine</string>
+    <string name="priority_high">high</string>
+    <string name="priority_high_near_school">high, near a school</string>
+    <string name="status_assigned">assigned</string>
+    <string name="status_done">done</string>
+
+    <!-- Inspection form -->
+    <string name="record_inspection">Record inspection</string>
+    <string name="works_offline">Works without a network: it is saved on the phone and sent when a network is back.</string>
+    <string name="wet_containers">Wet containers</string>
+    <string name="larvae_containers">Containers with larvae</string>
+    <string name="larvicide">Larvicide used (Bti, grams)</string>
+    <string name="action_notes">Action notes (optional)</string>
+    <string name="error_numbers">Use whole numbers for containers and a number for larvicide.</string>
+    <string name="error_positive">Containers with larvae cannot be more than wet containers.</string>
+    <string name="error_too_large">That number is too large.</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+
+    <!-- Offline map -->
+    <string name="back_to_tasks">‹ Tasks</string>
+    <string name="offline_map">Offline map</string>
+    <string name="map_download_title">Download the map once, use it with no network</string>
+    <string name="map_download_body">Streets, buildings and town names for all of Sri Lanka (about 70 MB, from OpenStreetMap). Use Wi-Fi if you can. A broken download continues where it stopped.</string>
+    <!-- Only needed in Sinhala and Tamil -->
+    <string name="map_names_in_english"></string>
+    <string name="map_progress">%1$d of %2$d MB</string>
+    <string name="download_map">Download map</string>
+    <string name="try_again">Try again</string>
+    <string name="legend_urgent">Urgent</string>
+    <string name="legend_routine">Routine</string>
+    <string name="legend_recorded">Recorded on this phone</string>
+    <string name="legend_done">Done</string>
+    <string name="tap_point">Tap a point to record</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="my_tasks_on_map">My tasks</string>
+    <string name="remove_map">Remove map</string>
+    <string name="map_no_space">Not enough space: the map needs %1$d MB free.</string>
+    <string name="map_damaged">The map file was damaged on the way. Please download again.</string>
+    <string name="map_not_saved">Could not save the map file.</string>
+    <string name="map_stopped_early">The download stopped early. Try again to continue it.</string>
+    <string name="map_sign_in_ended">Your sign-in has ended. Sign out and in again, then download.</string>
+    <string name="map_none_on_server">The server has no offline map yet.</string>
 </resources>

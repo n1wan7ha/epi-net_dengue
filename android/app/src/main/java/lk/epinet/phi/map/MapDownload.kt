@@ -14,7 +14,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import lk.epinet.phi.net.Api
-import lk.epinet.phi.net.ApiError
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -33,8 +32,22 @@ sealed interface MapState {
     data object Missing : MapState
     data class Downloading(val done: Long, val total: Long) : MapState
     data class Ready(val info: BasemapInfo) : MapState
-    data class Failed(val message: String, val previous: BasemapInfo?) : MapState
+    data class Failed(val problem: MapProblem, val previous: BasemapInfo?) : MapState
 }
+
+/** Why a download failed. The screen turns it into text in the chosen language. */
+sealed interface MapProblem {
+    data class NoSpace(val mbNeeded: Long) : MapProblem
+    data object Damaged : MapProblem
+    data object NotSaved : MapProblem
+    data object StoppedEarly : MapProblem
+    data object SignInEnded : MapProblem
+    data object NoMapOnServer : MapProblem
+    data class Http(val code: Int) : MapProblem
+    data object Network : MapProblem
+}
+
+private class MapError(val problem: MapProblem) : IOException(problem.toString())
 
 /**
  * Keeps one offline map file on the phone: downloads it once, resumes a broken download,
@@ -65,19 +78,21 @@ class MapDownload(
             }
             val still = info.bytes - (if (part.isFile) part.length() else 0L)
             if (freeBytes(folder) < still + SPARE) {
-                throw IOException("Not enough space: the map needs ${mb(still + SPARE)} MB free.")
+                throw MapError(MapProblem.NoSpace(mb(still + SPARE)))
             }
             fetchFile(serverUrl + info.url, token, info.bytes)
             if (sha256(part) != info.sha256) {
                 part.delete()
-                throw IOException("The map file was damaged on the way. Please download again.")
+                throw MapError(MapProblem.Damaged)
             }
             if (file.exists()) file.delete()
-            if (!part.renameTo(file)) throw IOException("Could not save the map file.")
+            if (!part.renameTo(file)) throw MapError(MapProblem.NotSaved)
             about.writeText(Api.JSON.encodeToString(BasemapInfo.serializer(), info))
             current.value = MapState.Ready(info)
-        } catch (e: IOException) {
-            current.value = MapState.Failed(e.message ?: "The download failed.", before)
+        } catch (e: MapError) {
+            current.value = MapState.Failed(e.problem, before)
+        } catch (_: IOException) {
+            current.value = MapState.Failed(MapProblem.Network, before)
         }
     }
 
@@ -99,7 +114,7 @@ class MapDownload(
             .header("Authorization", "Bearer $token").build()
         client.newCall(request).execute().use { r ->
             if (!r.isSuccessful) {
-                throw ApiError(r.code, explain(r.code))
+                throw MapError(problemFor(r.code))
             }
             return Api.JSON.decodeFromString(BasemapInfo.serializer(), r.body.string())
         }
@@ -115,7 +130,7 @@ class MapDownload(
         val builder = Request.Builder().url(url).header("Authorization", "Bearer $token")
         if (have > 0) builder.header("Range", "bytes=$have-")
         client.newCall(builder.build()).execute().use { r ->
-            if (!r.isSuccessful) throw ApiError(r.code, explain(r.code))
+            if (!r.isSuccessful) throw MapError(problemFor(r.code))
             val resumed = r.code == 206
             if (!resumed) have = 0 // the server sent the whole file: start again
             FileOutputStream(part, resumed).use { out ->
@@ -132,16 +147,16 @@ class MapDownload(
                 }
             }
         }
-        if (have != total) throw IOException("The download stopped early. Try again to continue it.")
+        if (have != total) throw MapError(MapProblem.StoppedEarly)
     }
 
     companion object {
         private const val SPARE = 20L * 1024 * 1024 // keep some room free on the phone
 
-        private fun explain(code: Int) = when (code) {
-            401, 403 -> "Your sign-in has ended. Sign out and in again, then download."
-            404 -> "The server has no offline map yet."
-            else -> "The server answered HTTP $code."
+        private fun problemFor(code: Int) = when (code) {
+            401, 403 -> MapProblem.SignInEnded
+            404 -> MapProblem.NoMapOnServer
+            else -> MapProblem.Http(code)
         }
 
         fun mb(bytes: Long) = (bytes + 999_999) / 1_000_000

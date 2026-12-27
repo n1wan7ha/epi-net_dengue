@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinhala. Machine-assisted draft: to be checked by a Sinhala speaker (see review_notice). -->
+<resources>
+    <string name="demo_notice">ආදර්ශනය · අනුකරණ දත්ත පමණි · සැබෑ භාවිතයට නොවේ</string>
+    <string name="demo_notice_description">ආදර්ශන දැනුම්දීම: අනුකරණ දත්ත පමණි</string>
+    <string name="review_notice">මෙම පරිවර්තනය සිංහල දන්නා අයෙකු විසින් සමාලෝචනය කිරීමට නියමිතය.</string>
+
+    <string name="language">භාෂාව</string>
+
+    <string name="sign_in_intro">අනුකරණ PHI ගිණුමකින් පුරනය වන්න, උදාහරණයක් ලෙස phi.colombo.1a.</string>
+    <string name="server">සේවාදායකය</string>
+    <string name="gate_user">ආදර්ශන දොරටු පරිශීලකයා</string>
+    <string name="gate_password">ආදර්ශන දොරටු මුරපදය</string>
+    <string name="user_name">PHI පරිශීලක නාමය</string>
+    <string name="password">මුරපදය</string>
+    <string name="sign_in">පුරනය වන්න</string>
+    <string name="signing_in">පුරනය වෙමින්…</string>
+
+    <string name="error_unreachable">සේවාදායකයට සම්බන්ධ විය නොහැක. ජාලය සහ ආදර්ශන API ක්‍රියාත්මක දැයි පරීක්ෂා කරන්න.</string>
+    <string name="error_wrong_login">පරිශීලක නාමය හෝ මුරපදයක් වැරදියි.</string>
+    <string name="error_not_phi">මෙම යෙදුම PHI ගිණුම් සඳහා පමණි.</string>
+    <string name="error_too_many">උත්සාහයන් වැඩියි. මිනිත්තු කිහිපයක් රැඳී සිට නැවත උත්සාහ කරන්න.</string>
+    <string name="error_sign_in_again">ඔබේ පුරනය අවසන් වී ඇත. ඉවත් වී නැවත පුරනය වන්න.</string>
+    <string name="error_http">සේවාදායකය ප්‍රතික්ෂේප කළා (HTTP %1$d).</string>
+    <string name="showing_saved">%1$s මෙම දුරකථනයේ සුරැකි පිටපත පෙන්වයි.</string>
+
+    <string name="my_tasks">මගේ කාර්යයන්</string>
+    <string name="online">සබැඳි</string>
+    <string name="offline">නොබැඳි</string>
+    <string name="waiting_to_send">යැවීමට ඇති: %1$d</string>
+    <string name="sent_and_refused">යැවූ: %1$d · පිළිනොගත්: %2$d</string>
+    <string name="sign_in_ended_outbox">ඔබේ පුරනය අවසන් වී ඇත. ඒවා යැවීමට ඉවත් වී නැවත පුරනය වන්න; ඒවා ආරක්ෂිතව තබා ඇත.</string>
+    <string name="send_now">දැන් යවන්න</string>
+    <string name="refresh">යාවත්කාලීන කරන්න</string>
+    <string name="map">සිතියම</string>
+    <string name="not_accepted">පිළිනොගත් (%1$s): %2$s</string>
+    <string name="no_tasks">තවම කාර්යයන් නැත. MOH නිලධාරියෙකු පාලක පුවරුවෙන් කාර්යයන් ලබා දෙයි.</string>
+    <string name="sign_out">ඉවත් වන්න</string>
+    <string name="sign_out_unsent">ඉවත් වන්න (නොයැවූ වාර්තා මෙම දුරකථනයේ රැඳේ)</string>
+    <string name="priority_due">ප්‍රමුඛතාව: %1$s · නියමිත වේලාව %2$s</string>
+    <plurals name="reports">
+        <item quantity="one">වාර්තා %d</item>
+        <item quantity="other">වාර්තා %d</item>
+    </plurals>
+    <string name="recorded_here">පරීක්ෂාව මෙම දුරකථනයේ සටහන් කළා</string>
+    <string name="inspected_at">පරීක්ෂා කළේ %1$s</string>
+
+    <string name="category_container">භාජනය</string>
+    <string name="category_tyre">ටයරය</string>
+    <string name="category_drain">කානුව</string>
+    <string name="category_construction">ඉදිකිරීම් භූමිය</string>
+    <string name="category_other">වෙනත්</string>
+    <string name="priority_routine">සාමාන්‍ය</string>
+    <string name="priority_high">ඉහළ</string>
+    <string name="priority_high_near_school">ඉහළ, පාසලක් අසල</string>
+    <string name="status_assigned">පවරා ඇත</string>
+    <string name="status_done">අවසන්</string>
+
+    <string name="record_inspection">පරීක්ෂාව සටහන් කරන්න</string>
+    <string name="works_offline">ජාලයක් නැතිව ක්‍රියා කරයි: එය දුරකථනයේ සුරැකී, ජාලය නැවත ලැබුණු විට යවනු ලැබේ.</string>
+    <string name="wet_containers">ජලය සහිත භාජන</string>
+    <string name="larvae_containers">කීටයන් සහිත භාජන</string>
+    <string name="larvicide">භාවිත කළ කීටනාශකය (Bti, ග්‍රෑම්)</string>
+    <string name="action_notes">ගත් ක්‍රියාමාර්ග (අවශ්‍ය නම්)</string>
+    <string name="error_numbers">භාජන සඳහා පූර්ණ සංඛ්‍යා සහ කීටනාශකය සඳහා සංඛ්‍යාවක් භාවිත කරන්න.</string>
+    <string name="error_positive">කීටයන් සහිත භාජන ජලය සහිත භාජනවලට වඩා වැඩි විය නොහැක.</string>
+    <string name="error_too_large">එම සංඛ්‍යාව ඉතා විශාලයි.</string>
+    <string name="cancel">අවලංගු කරන්න</string>
+    <string name="save">සුරකින්න</string>
+
+    <string name="back_to_tasks">‹ කාර්යයන්</string>
+    <string name="offline_map">නොබැඳි සිතියම</string>
+    <string name="map_download_title">සිතියම එක් වරක් බාගත කර, ජාලයක් නැතිව භාවිත කරන්න</string>
+    <string name="map_download_body">මුළු ශ්‍රී ලංකාවේම වීදි, ගොඩනැගිලි සහ නගර නාම (MB 70 පමණ, OpenStreetMap වෙතින්). හැකි නම් Wi-Fi භාවිත කරන්න. බාධා වූ බාගැනීමක් නැවතුණු තැන සිට දිගටම යයි.</string>
+    <string name="map_names_in_english">සිතියමේ ස්ථාන නාම ඉංග්‍රීසියෙන් ඇත.</string>
+    <string name="map_progress">MB %2$d න් %1$d</string>
+    <string name="download_map">සිතියම බාගන්න</string>
+    <string name="try_again">නැවත උත්සාහ කරන්න</string>
+    <string name="legend_urgent">හදිසි</string>
+    <string name="legend_routine">සාමාන්‍ය</string>
+    <string name="legend_recorded">මෙම දුරකථනයේ සටහන් කළා</string>
+    <string name="legend_done">අවසන්</string>
+    <string name="tap_point">සටහන් කිරීමට ලක්ෂ්‍යයක් තට්ටු කරන්න</string>
+    <string name="zoom_in">විශාලනය කරන්න</string>
+    <string name="zoom_out">කුඩා කරන්න</string>
+    <string name="my_tasks_on_map">මගේ කාර්යයන්</string>
+    <string name="remove_map">සිතියම ඉවත් කරන්න</string>
+    <string name="map_no_space">ඉඩ මදි: සිතියමට MB %1$d ක නිදහස් ඉඩ අවශ්‍යයි.</string>
+    <string name="map_damaged">සිතියම් ගොනුව මඟදී හානි විය. කරුණාකර නැවත බාගන්න.</string>
+    <string name="map_not_saved">සිතියම් ගොනුව සුරැකිය නොහැකි විය.</string>
+    <string name="map_stopped_early">බාගැනීම කලින් නැවතුණි. එය දිගටම කරගෙන යාමට නැවත උත්සාහ කරන්න.</string>
+    <string name="map_sign_in_ended">ඔබේ පුරනය අවසන් වී ඇත. ඉවත් වී නැවත පුරනය වී, පසුව බාගන්න.</string>
+    <string name="map_none_on_server">සේවාදායකයේ තවම නොබැඳි සිතියමක් නැත.</string>
+</resources>

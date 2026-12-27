@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import lk.epinet.phi.data.TaskRow
 import lk.epinet.phi.map.MapDownload
+import lk.epinet.phi.map.MapProblem
 import lk.epinet.phi.map.MapState
 import lk.epinet.phi.map.MapStyle
 import okhttp3.Interceptor
@@ -102,7 +103,7 @@ class MapTest {
         val (folder, map) = setup(MapServer(file).apply { damage = true })
         map.download("http://test.invalid", "good")
         val state = map.state.value
-        assertTrue(state is MapState.Failed && "damaged" in state.message)
+        assertTrue(state is MapState.Failed && state.problem == MapProblem.Damaged)
         assertFalse(map.file.exists())
         assertEquals("nothing half-written is kept", 0, folder.listFiles()!!.size)
     }
@@ -113,7 +114,7 @@ class MapTest {
         val (_, map) = setup(server, free = 1_000)
         map.download("http://test.invalid", "good")
         val state = map.state.value
-        assertTrue(state is MapState.Failed && "space" in state.message)
+        assertTrue(state is MapState.Failed && state.problem is MapProblem.NoSpace)
         assertTrue(server.ranges.isEmpty())
     }
 
@@ -122,7 +123,7 @@ class MapTest {
         val (_, map) = setup(MapServer(file))
         map.download("http://test.invalid", "expired")
         val state = map.state.value
-        assertTrue(state is MapState.Failed && "sign-in" in state.message)
+        assertTrue(state is MapState.Failed && state.problem == MapProblem.SignInEnded)
     }
 
     @Test

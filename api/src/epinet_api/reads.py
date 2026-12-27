@@ -4,6 +4,7 @@ Every query runs as the caller, so row-level security decides the rows: an MOH o
 triage list is their area only, a PHI sees only their own tasks, and so on.
 """
 
+import base64
 import uuid
 from typing import Any, Literal
 
@@ -73,7 +74,9 @@ def triage(who: Who, database: Db, show: Literal["open", "all"] = "open") -> dic
             """select c.id, c.moh_id, m.name as moh_name, c.category, c.status,
                       c.first_reported_at,
                       extract(epoch from now() - c.first_reported_at) / 3600 as age_hours,
-                      count(r.id) as reports,
+                      count(r.id) filter (where r.duplicate_of is null) as reports,
+                      count(r.id) filter (where r.duplicate_of is not null) as repeated_photos,
+                      count(r.photo) as photos, c.near_school,
                       st_x(st_centroid(st_collect(r.geom))) as lng,
                       st_y(st_centroid(st_collect(r.geom))) as lat,
                       t.id as task_id, t.due_at, t.status as task_status,
@@ -132,6 +135,32 @@ def review(cluster_id: uuid.UUID, body: Review, who: Who, database: Db) -> dict[
             "update demo.clusters set status = %s where id = %s", [body.decision, cluster_id]
         )
     return {"demo_mode": True, "cluster_id": str(cluster_id), "status": body.decision}
+
+
+@router.get("/clusters/{cluster_id}/photos")
+def cluster_photos(cluster_id: uuid.UUID, who: Who, database: Db) -> dict[str, Any]:
+    """The photos of one site, as stored: without hidden data, faces and plates blurred."""
+    allow(who, "moh_officer", "rdhs", "admin")
+    with database.as_caller(who) as conn:
+        rows = conn.execute(
+            """select r.public_ref, r.created_at, r.photo, o.public_ref as copy_of
+               from demo.reports r left join demo.reports o on o.id = r.duplicate_of
+               where r.cluster_id = %s and r.photo is not null
+               order by r.created_at limit 20""",
+            [cluster_id],
+        ).fetchall()
+    return {
+        "demo_mode": True,
+        "photos": [
+            {
+                "public_ref": r["public_ref"],
+                "created_at": r["created_at"],
+                "copy_of": r["copy_of"],
+                "src": "data:image/jpeg;base64," + base64.b64encode(r["photo"]).decode(),
+            }
+            for r in rows
+        ],
+    }
 
 
 @router.get("/tasks")

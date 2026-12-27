@@ -150,7 +150,7 @@ def new_cluster(owner: psycopg.Connection[Any], area: str) -> str:
         if row and row[0]:
             break
     row = owner.execute(
-        "select cluster_id from demo.record_report('drain', %s, %s, %s, %s, null, null, null,"
+        "select cluster_id from demo.record_report('drain', %s, %s, %s, %s, null, null, null, null,"
         " now())",
         [lng, lat, b"x" * 32, uuid.uuid4()],
     ).fetchone()

@@ -492,6 +492,21 @@ def _drivers(args: argparse.Namespace) -> int:
     return 0
 
 
+def _model_registry(args: argparse.Namespace) -> int:
+    """Scores for the demo's Champion/Challenger screen, from the saved backtests."""
+    from epinet import registry, site, vintages
+
+    data = vintages.load(args.data_dir / "processed", vintages.Delay.TWO_MISSING)
+    content = registry.build(data, registry.read(args.data_dir / "backtest", data))
+    site.write(args.out, content)
+    print(f"Weeks ending {content['first_week_end']} to {content['last_week_end']}, h = 1 to 5")
+    print("model                      WIS   80% covered     MAE")
+    for v in content["versions"]:
+        print(f"{v['id']:22} {v['wis']:7.3f} {v['coverage_80']:13.1%} {v['mae']:7.3f}")
+    print(f"Saved in {args.out}")
+    return 0
+
+
 def _public_client() -> httpx.Client:
     return httpx.Client(
         headers={"User-Agent": "epinet (+https://github.com/n1wan7ha/epi-net_dengue)"},
@@ -1014,6 +1029,12 @@ def build_parser() -> argparse.ArgumentParser:
     drivers.add_argument("--forecast", type=Path, required=True, help="a live forecast CSV")
     drivers.add_argument("--out", type=Path, default=Path("../site/drivers.json"))
     drivers.set_defaults(run=_drivers)
+
+    versions = commands.add_parser(
+        "model-registry", help="scores for the demo's model promotion screen"
+    )
+    versions.add_argument("--out", type=Path, default=Path("../api/registry/models.json"))
+    versions.set_defaults(run=_model_registry)
 
     alerts = commands.add_parser("dmc-alerts", help="save DMC severe-weather advisories")
     alerts.add_argument("--out", type=Path, default=Path("../site/alerts.json"))

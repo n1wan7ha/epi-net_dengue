@@ -15,7 +15,7 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from epinet_api import mock
+from epinet_api import mock, registry
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -60,6 +60,7 @@ def _migrate(args: argparse.Namespace) -> int:
 def _seed(args: argparse.Namespace) -> int:
     with _owner() as conn:
         result = mock.seed(conn, args.districts, args.seed, args.water, args.schools)
+        registry.load(conn)
     print(
         f"Mock data: {result.areas} MOH areas, {result.users} users, {result.reports} reports"
         f" in {result.clusters} clusters."
@@ -82,6 +83,12 @@ def _load_forecasts(args: argparse.Namespace) -> int:
                 print(f"Loaded {mock.load_drivers(conn, drivers)} driver rows from {drivers}")
             else:
                 print(f"{drivers} is for another forecast: not loaded")
+    return 0
+
+
+def _load_models(args: argparse.Namespace) -> int:
+    with _owner() as conn:
+        print(f"Registered {registry.load(conn, args.path)} model versions from {args.path}")
     return 0
 
 
@@ -154,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
     c = commands.add_parser("load-forecasts", help="copy a public forecast file into the demo")
     c.add_argument("path", type=Path, help="site/latest.json")
     c.set_defaults(run=_load_forecasts)
+
+    c = commands.add_parser("load-models", help="register the model versions and their scores")
+    c.add_argument("path", type=Path, nargs="?", default=registry.FILE)
+    c.set_defaults(run=_load_models)
 
     c = commands.add_parser("basemap", help="make the offline map of Sri Lanka for the phone")
     c.add_argument("--build", help="Protomaps build date YYYYMMDD (default: the newest)")

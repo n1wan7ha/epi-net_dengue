@@ -20,7 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-from epinet_api import cli, mock
+from epinet_api import cli, mock, registry
 from epinet_api.config import Settings
 from epinet_api.main import create_app
 
@@ -54,6 +54,7 @@ def owner_url() -> str:
     with psycopg.connect(url) as conn:
         cli.migrate(conn, API_PASSWORD)
         mock.seed(conn, REPO / "web" / "public" / "data" / "districts.geojson")
+        registry.load(conn)
         mock.load_forecasts(conn, Path(__file__).parent / "forecast.json")
         mock.load_drivers(conn, Path(__file__).parent / "drivers.json")
     return url

@@ -1,6 +1,6 @@
 # EPI-NET Track B demo API
 
-**DEMO - NOT FOR OPERATIONAL USE. MOCK DATA.** This shows how health staff could work with EPI-NET. Every person, MOH area, report, task and inspection here is made up. Only the district boundaries and the forecasts are real public data. Design: [decision 0009](../docs/decisions/0009-track-b-demo-backend.md).
+**DEMO - NOT FOR OPERATIONAL USE. MOCK DATA.** This shows how health staff could work with EPI-NET. Every person, MOH area, report, task and inspection here is made up. Only the district boundaries, the forecasts and the model scores are real. Design: [decision 0009](../docs/decisions/0009-track-b-demo-backend.md).
 
 ## Run it
 
@@ -15,6 +15,7 @@ uv run --env-file .env epinet-api migrate
 uv run --env-file .env epinet-api seed            # replace all mock data
 # in Docker: MSYS_NO_PATHCONV=1 docker compose --env-file .env exec api epinet-api seed --districts /app/data/districts.geojson
 uv run --env-file .env epinet-api load-forecasts ../site/latest.json   # from the live-forecasts branch; also loads drivers.json beside it
+uv run --env-file .env epinet-api load-models     # after registry/models.json changes (seed also does it)
 uv run --env-file .env epinet-api basemap         # offline map for the phone app (about 70 MB)
 uv run --env-file .env epinet-api water           # only after a new map: remakes mock/water.geojson (needs Docker)
 uv run --env-file .env epinet-api schools         # only to refresh mock/schools.geojson (one Overpass query)
@@ -67,6 +68,15 @@ An uploaded Weekly Dengue Update is read at once, with the pipeline's own reader
 - `POST /api/v1/uploads/{document_id}/review` (admin; JSON: decision `APPROVED` or `FLAGGED`, note, flags): every decision is a new row and goes into the audit log. The numbers are never changed.
 
 Officers see their own uploads, the admin sees all. OCR outside Docker needs [Tesseract](https://github.com/tesseract-ocr/tesseract) on the PATH, or its path in `TESSERACT`.
+
+## The model registry
+
+One model is the champion; the others are challengers. `registry/models.json` holds their real scores for the 52 weeks to 26 December 2025 (`epinet model-registry` in `pipeline/` makes it from the saved backtests). `seed` and `load-models` register them.
+
+- `GET /api/v1/models` (admin): scores, checks and history.
+- `POST /api/v1/models/{model_id}/champion` (admin; JSON: seen_champion, note, rollback): promote a challenger, or go back to an earlier champion.
+
+The database applies the gate: WIS no higher than the champion's, 80% range coverage from 75% to 85%, and no bulletin waiting for a decision. **Promoting changes the demo's registry only, never the live forecast.**
 
 ## The seven endpoints
 

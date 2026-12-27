@@ -10,7 +10,7 @@
 | `/demo/my-reports/` | citizens with an account |
 | `/demo/dashboard/` | MOH officers, RDHS and admin: grouped reports, 48/72/96 h escalation, the district forecast, giving tasks to PHIs |
 | `/demo/phi/` | PHIs: their tasks; inspections wait on the device when offline |
-| `/demo/admin/` | MOH officers and admin: bulletin upload and side-by-side check; admin: approve or flag, audit log |
+| `/demo/admin/` | MOH officers and admin: bulletin upload and side-by-side check; admin: approve or flag, model promotion, audit log |
 | `/demo/map/` | everyone: district forecast and the 500 m grid of mock reports (5 or more only) |
 
 Every screen shows the watermark from the root layout, and asks not to be indexed. `npm run check:watermark` checks all eight after a build; CI runs it.

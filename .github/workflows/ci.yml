@@ -60,6 +60,11 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
       - run: docker build -f Dockerfile -t epinet-demo-api ..
+      - name: The image holds the files that seeding needs
+        run: >-
+          docker run --rm epinet-demo-api python -c
+          "from epinet_api import mock, registry;
+          assert mock.WATER.exists() and mock.SCHOOLS.exists() and registry.FILE.exists()"
 
   web:
     runs-on: ubuntu-latest

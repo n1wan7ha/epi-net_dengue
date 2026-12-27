@@ -129,3 +129,16 @@ An administrator sees page 1 of an uploaded bulletin beside the numbers read fro
 - **Nothing here feeds the forecasts.** The bulletins are public documents; the rest of the demo is mock data.
 
 Checked on 27 December with the 51 distinct weekly files in the archive: all 7,956 numbers equal the pipeline's table, and the 12 files marked for review are the 12 on its issue list. One bulletin (week 20) was also turned into a picture-only PDF: OCR misread 5 of 156 numbers with Tesseract 5.5 in the image and 3 with 5.4 on the laptop, all in columns that then did not add up. One file is not a measure of OCR quality (`epinet ocr-benchmark` is), and two mistakes in one column could cancel out, so an OCR reading always needs a person.
+
+## Addendum, 27 December 2026: model promotion
+
+The admin screen shows one champion and its challengers, with real scores, and lets an administrator promote a challenger or go back to an earlier champion (FR7).
+
+- **The gate.** All three checks must pass: mean WIS over h = 1 to 5 no higher than the champion's; the 80% range held 75% to 85% of the outcomes; no bulletin waits for a decision. The fourth condition is the administrator's signature with a reason. The checks and the change are one database function, so skipping the API does not skip them.
+- **Going back** needs a reason but not the gate: leaving a bad model must always be possible.
+- **The window.** The design asks for the newest 52 weeks. Those are the sealed 2026 hold-out, so the scores use the last 52 development weeks (weeks ending 3 January to 26 December 2025; 51 scored, one has only doubtful values). `epinet model-registry` stops with an error if a sealed week is included. The window can move into 2026 after the final evaluation.
+- **It does not choose the real model.** The locked plan allows no choices on development results. Promoting here changes the demo's list only; the live forecast stays `forest-5-third`.
+
+What the gate says about the real models: LightGBM (WIS 0.790) and Chronos-2 (0.770) pass against the forest (0.835). The ensemble (0.782) and the uncalibrated forest (0.834) have a lower WIS but fail on coverage (87.6% and 89.4%): their ranges are too wide. Fine-tuned Chronos-2, SARIMA and seasonal-naive fail both. "No worse" is not a significance test, and one year can favour a model by chance.
+
+With this, all Track B parts named in the Contextual Report's FR7 are built. The same change repairs `seed` inside the Docker image, which could not find its mock files after the bulletin check was added; CI now tests for them.

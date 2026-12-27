@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, errorText, formatDateTime } from "@/lib/api";
 import type { Me } from "@/lib/session";
 import { BulletinCheck } from "./BulletinCheck";
+import { ModelRegistry } from "./ModelRegistry";
 import { RoleGate } from "./RoleGate";
 import { Alert, button, Card, input, secondary } from "./ui";
 
@@ -38,6 +39,7 @@ function Console({ me }: { me: Me }) {
   const [file, setFile] = useState<File | null>(null);
   const [week, setWeek] = useState("2026-W51");
   const [open, setOpen] = useState<string | null>(null);
+  const [version, setVersion] = useState(0); // goes up when something changed
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -46,6 +48,11 @@ function Console({ me }: { me: Me }) {
     if (me.role === "admin") api<{ events: Event[] }>("/audit").then((r) => setEvents(r.events));
   }, [me.role]);
   useEffect(load, [load]);
+
+  function changed() {
+    setVersion((v) => v + 1);
+    load();
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -61,7 +68,7 @@ function Console({ me }: { me: Me }) {
         text: r.duplicate ? "This file was already uploaded; nothing new stored." : `Stored. ${STATUS[r.status] ?? r.status}.`,
       });
       setOpen(r.document_id);
-      load();
+      changed();
     } catch (e) {
       setMessage({ kind: "error", text: errorText(e) });
     } finally {
@@ -93,7 +100,7 @@ function Console({ me }: { me: Me }) {
           bulletins are public NDCU documents. Demo only: nothing here changes the real forecasts.
         </p>
       </Card>
-      {open && <BulletinCheck key={open} id={open} onDecided={load} onClose={() => setOpen(null)} />}
+      {open && <BulletinCheck key={open} id={open} onDecided={changed} onClose={() => setOpen(null)} />}
       <Card title={me.role === "admin" ? "All uploads" : "Your uploads"}>
         {uploads.length ? (
           <table className="w-full text-left text-sm">
@@ -132,6 +139,7 @@ function Console({ me }: { me: Me }) {
           <p>None yet.</p>
         )}
       </Card>
+      {me.role === "admin" && <ModelRegistry refresh={version} onChanged={changed} />}
       {me.role === "admin" && (
         <Card title="Audit log (newest first)">
           <table className="w-full text-left text-sm">

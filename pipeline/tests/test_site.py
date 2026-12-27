@@ -41,6 +41,13 @@ def test_the_site_file_holds_forecasts_in_cases_and_no_later_counts(
     usual = [f["usual"] for d in content["districts"] for f in d["forecast"]]
     assert all(u is None or u >= 5 for u in usual)  # never below the 5-case minimum
 
+    # IFRC's district trigger (1.5 times the usual mean) is never under 5 cases.
+    for d in content["districts"]:
+        assert d["ifrc_newest_line"] is None or d["ifrc_newest_line"] >= 5
+        for f in d["forecast"]:
+            assert f["ifrc_line"] is None or f["ifrc_line"] >= 5
+            assert f["ifrc_chance"] is None or 0 <= f["ifrc_chance"] <= 1
+
     out = tmp_path / "site" / "latest.json"
     site.write(out, content)
     assert out.read_text(encoding="utf-8").startswith('{"schema":1')

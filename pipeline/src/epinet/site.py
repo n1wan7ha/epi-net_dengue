@@ -53,6 +53,11 @@ def build(data: Data, rows: list[dict[str, str]]) -> dict[str, Any]:
     ends = sorted({date.fromisoformat(r["target_week_end"]) for r in rows})
     weeks = np.array([week_index(data, end) for end in ends])
     lines = reporting.thresholds(data, weeks, "75th percentile")
+    # IFRC's dengue early-action trigger for a district (sEAP2024LK01, p. 8): cases above
+    # 1.5 times its average. The protocol does not define the average; we use the plan's
+    # second outbreak rule: the mean of the same weeks in earlier years, at least 5 cases.
+    ifrc = reporting.thresholds(data, weeks, "1.5 times usual")
+    ifrc_newest = reporting.thresholds(data, np.array([newest]), "1.5 times usual")[0]
 
     official_weeks = [
         w for w in range(newest + 1) if data.calendar.days(w)[0] >= FIRST_BULLETIN_WEEK
@@ -66,6 +71,7 @@ def build(data: Data, rows: list[dict[str, str]]) -> dict[str, Any]:
             rates = np.array([float(row[f"q{q}"]) for q in QUANTILES])
             at = ends.index(date.fromisoformat(row["target_week_end"]))
             chance = reporting.chance_above(rates[None, :], lines[at : at + 1, d])[0]
+            ifrc_chance = reporting.chance_above(rates[None, :], ifrc[at : at + 1, d])[0]
             forecast.append(
                 {
                     "step": int(row["step"]),
@@ -76,6 +82,9 @@ def build(data: Data, rows: list[dict[str, str]]) -> dict[str, Any]:
                     # The line the chance is measured against: an unusually high week has
                     # more cases than this (earlier years' 75th percentile, at least 5).
                     "usual": None if np.isnan(line := lines[at, d]) else round(line * scale, 1),
+                    # IFRC district trigger, for the demo's comparison panel.
+                    "ifrc_line": None if np.isnan(i := ifrc[at, d]) else round(i * scale, 1),
+                    "ifrc_chance": None if np.isnan(ifrc_chance) else round(float(ifrc_chance), 3),
                 }
             )
         official = [
@@ -92,6 +101,10 @@ def build(data: Data, rows: list[dict[str, str]]) -> dict[str, Any]:
                 "province": info.province,
                 "population": info.population_2024,
                 "official": official,
+                # The IFRC line for the newest reported week, to compare with its count.
+                "ifrc_newest_line": None
+                if np.isnan(ifrc_newest[d])
+                else round(float(ifrc_newest[d]) * scale, 1),
                 "forecast": forecast,
             }
         )

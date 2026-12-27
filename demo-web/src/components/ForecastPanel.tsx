@@ -15,7 +15,7 @@ interface Week {
 }
 
 // As on the public site: never 0% or 100%, and rounded down so it matches the bands.
-function chance(value: number | null): string {
+export function chance(value: number | null): string {
   if (value == null) return "–";
   if (value >= 0.975) return ">97%";
   if (value < 0.03) return "<3%";

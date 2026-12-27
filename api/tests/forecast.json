@@ -3,6 +3,41 @@
  "districts": [
   {
    "code": "LKA.001.001",
+   "official": [
+    {
+     "week_end": "2026-10-25",
+     "cases": 300
+    },
+    {
+     "week_end": "2026-11-01",
+     "cases": 262
+    },
+    {
+     "week_end": "2026-11-08",
+     "cases": 306
+    },
+    {
+     "week_end": "2026-11-15",
+     "cases": 426
+    },
+    {
+     "week_end": "2026-11-22",
+     "cases": 579
+    },
+    {
+     "week_end": "2026-11-29",
+     "cases": 600
+    },
+    {
+     "week_end": "2026-12-06",
+     "cases": 658
+    },
+    {
+     "week_end": "2026-12-13",
+     "cases": 666
+    }
+   ],
+   "ifrc_newest_line": 324.5,
    "forecast": [
     {
      "step": 1,
@@ -18,7 +53,9 @@
       987.6
      ],
      "outbreak_chance": 1.0,
-     "usual": 322.0
+     "usual": 322.0,
+     "ifrc_line": 331.2,
+     "ifrc_chance": 1.0
     },
     {
      "step": 2,
@@ -34,7 +71,9 @@
       835.7
      ],
      "outbreak_chance": 1.0,
-     "usual": 326.7
+     "usual": 326.7,
+     "ifrc_line": 332.4,
+     "ifrc_chance": 0.962
     },
     {
      "step": 3,
@@ -50,7 +89,9 @@
       977.7
      ],
      "outbreak_chance": 0.857,
-     "usual": 328.0
+     "usual": 328.0,
+     "ifrc_line": 338.8,
+     "ifrc_chance": 0.834
     },
     {
      "step": 4,
@@ -66,7 +107,9 @@
       917.0
      ],
      "outbreak_chance": 0.737,
-     "usual": 328.0
+     "usual": 328.0,
+     "ifrc_line": 346.2,
+     "ifrc_chance": 0.697
     },
     {
      "step": 5,
@@ -82,7 +125,9 @@
       1035.9
      ],
      "outbreak_chance": 0.62,
-     "usual": 327.5
+     "usual": 327.5,
+     "ifrc_line": 342.8,
+     "ifrc_chance": 0.585
     },
     {
      "step": 6,
@@ -98,7 +143,9 @@
       1013.6
      ],
      "outbreak_chance": 0.548,
-     "usual": 329.5
+     "usual": 329.5,
+     "ifrc_line": 334.0,
+     "ifrc_chance": 0.54
     },
     {
      "step": 7,
@@ -114,124 +161,9 @@
       970.7
      ],
      "outbreak_chance": 0.454,
-     "usual": 302.0
-    }
-   ]
-  },
-  {
-   "code": "LKA.002.001",
-   "forecast": [
-    {
-     "step": 1,
-     "week_start": "2026-12-14",
-     "week_end": "2026-12-20",
-     "cases": [
-      188.0,
-      224.3,
-      228.6,
-      278.9,
-      358.3,
-      374.6,
-      425.1
-     ],
-     "outbreak_chance": 1.0,
-     "usual": 75.8
-    },
-    {
-     "step": 2,
-     "week_start": "2026-12-21",
-     "week_end": "2026-12-27",
-     "cases": [
-      135.5,
-      174.6,
-      182.0,
-      243.0,
-      324.6,
-      350.1,
-      485.7
-     ],
-     "outbreak_chance": 1.0,
-     "usual": 79.0
-    },
-    {
-     "step": 3,
-     "week_start": "2026-12-28",
-     "week_end": "2027-01-03",
-     "cases": [
-      83.4,
-      135.0,
-      169.7,
-      226.8,
-      293.5,
-      378.2,
-      621.3
-     ],
-     "outbreak_chance": 0.984,
-     "usual": 77.5
-    },
-    {
-     "step": 4,
-     "week_start": "2027-01-04",
-     "week_end": "2027-01-10",
-     "cases": [
-      73.3,
-      106.3,
-      144.6,
-      196.5,
-      267.7,
-      397.2,
-      665.8
-     ],
-     "outbreak_chance": 0.971,
-     "usual": 75.0
-    },
-    {
-     "step": 5,
-     "week_start": "2027-01-11",
-     "week_end": "2027-01-17",
-     "cases": [
-      46.6,
-      62.2,
-      120.1,
-      176.5,
-      266.3,
-      609.4,
-      881.0
-     ],
-     "outbreak_chance": 0.871,
-     "usual": 73.2
-    },
-    {
-     "step": 6,
-     "week_start": "2027-01-18",
-     "week_end": "2027-01-24",
-     "cases": [
-      34.0,
-      40.2,
-      105.5,
-      162.9,
-      256.9,
-      629.9,
-      858.5
-     ],
-     "outbreak_chance": 0.825,
-     "usual": 73.0
-    },
-    {
-     "step": 7,
-     "week_start": "2027-01-25",
-     "week_end": "2027-01-31",
-     "cases": [
-      20.7,
-      27.6,
-      79.1,
-      125.1,
-      214.4,
-      578.0,
-      969.9
-     ],
-     "outbreak_chance": 0.779,
-     "usual": 69.2
+     "usual": 302.0,
+     "ifrc_line": 312.0,
+     "ifrc_chance": 0.437
     }
    ]
   }

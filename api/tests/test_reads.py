@@ -101,3 +101,14 @@ def test_my_reports_and_audit(client: TestClient, owner: psycopg.Connection[Any]
 )
 def test_sla_levels(status: str, hours: float, level: str | None) -> None:
     assert sla_level(status, hours) == level
+
+
+def test_a_forecast_says_what_pushed_it(client: TestClient) -> None:
+    r = client.get("/api/v1/forecasts", params={"district_id": "LKA.001.001"}, headers=basic())
+    assert r.status_code == 200
+    for week in r.json()["series"]:
+        drivers = week["drivers"]
+        assert drivers is not None
+        total = drivers["expected"] + sum(drivers["groups"].values())
+        assert abs(total - drivers["predicted"]) < 1e-3  # SHAP parts add up
+        assert set(drivers["filled"]) <= set(drivers["groups"])

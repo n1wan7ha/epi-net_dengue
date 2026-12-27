@@ -7,6 +7,7 @@ API_DATABASE_URL, the epinet_api role, which can do only what row-level security
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from importlib import resources
 from pathlib import Path
@@ -72,7 +73,15 @@ def _seed(args: argparse.Namespace) -> int:
 def _load_forecasts(args: argparse.Namespace) -> int:
     with _owner() as conn:
         rows = mock.load_forecasts(conn, args.path)
-    print(f"Loaded {rows} forecast rows from {args.path}")
+        print(f"Loaded {rows} forecast rows from {args.path}")
+        # The drivers file beside it, if it explains the same forecast.
+        drivers = args.path.with_name("drivers.json")
+        if drivers.exists():
+            issued = json.loads(args.path.read_text(encoding="utf-8"))["issued"]
+            if json.loads(drivers.read_text(encoding="utf-8"))["issued"] == issued:
+                print(f"Loaded {mock.load_drivers(conn, drivers)} driver rows from {drivers}")
+            else:
+                print(f"{drivers} is for another forecast: not loaded")
     return 0
 
 

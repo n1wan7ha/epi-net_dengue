@@ -14,7 +14,7 @@ uv sync
 uv run --env-file .env epinet-api migrate
 uv run --env-file .env epinet-api seed            # replace all mock data
 # in Docker: MSYS_NO_PATHCONV=1 docker compose --env-file .env exec api epinet-api seed --districts /app/data/districts.geojson
-uv run --env-file .env epinet-api load-forecasts ../site/latest.json   # from the live-forecasts branch
+uv run --env-file .env epinet-api load-forecasts ../site/latest.json   # from the live-forecasts branch; also loads drivers.json beside it
 uv run --env-file .env epinet-api basemap         # offline map for the phone app (about 70 MB)
 uv run --env-file .env epinet-api water           # only after a new map: remakes mock/water.geojson (needs Docker)
 uv run --env-file .env epinet-api schools         # only to refresh mock/schools.geojson (one Overpass query)

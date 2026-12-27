@@ -140,8 +140,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         with database.as_caller(who) as conn:
             rows = conn.execute(
-                """select f.*, d.name_en from demo.forecasts f
+                """select f.*, d.name_en, x.expected, x.predicted, x.groups, x.filled
+                   from demo.forecasts f
                    join demo.districts d on d.code = f.district_code
+                   left join demo.forecast_drivers x using (district_code, issued, step)
                    where f.district_code = %s
                      and f.issued = (select max(issued) from demo.forecasts)
                    order by f.step""",
@@ -164,6 +166,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "cases": [float(v) for v in r["cases"]],
                     "outbreak_chance": r["outbreak_chance"] and float(r["outbreak_chance"]),
                     "usual": r["usual"] and float(r["usual"]),
+                    # What pushed this forecast up or down (SHAP), on the log scale.
+                    "drivers": None
+                    if r["groups"] is None
+                    else {
+                        "expected": r["expected"],
+                        "predicted": r["predicted"],
+                        "groups": r["groups"],
+                        "filled": r["filled"],
+                    },
                 }
                 for r in rows
             ],

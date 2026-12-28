@@ -47,10 +47,12 @@ import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 import lk.epinet.dengue.Advisories
+import lk.epinet.dengue.COLOMBO
 import lk.epinet.dengue.District
 import lk.epinet.dengue.Mine
 import lk.epinet.dengue.Place
@@ -67,7 +69,7 @@ fun openWeb(context: Context, address: String) {
 }
 
 private fun day(date: String, language: String): String =
-    LocalDate.parse(date.take(10)).format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(language)))
+    (if (date.length > 10) OffsetDateTime.parse(date).atZoneSameInstant(COLOMBO).toLocalDate() else LocalDate.parse(date)).format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(language)))
 
 @Composable
 fun HomeScreen(
@@ -172,7 +174,7 @@ fun HomeScreen(
             }
             PlainButton(stringResource(R.string.more_data)) { openWeb(context, "$WEB/$language/data/") }
             Soft(stringResource(R.string.not_safe))
-            Soft(stringResource(R.string.made, day(site.issued, language)))
+            Soft(stringResource(R.string.made, day(site.made, language)))
         }
     }
 }
@@ -250,7 +252,7 @@ private fun AddPlace(site: Site, language: String, kinds: Array<String>, close: 
                     kinds.forEachIndexed { i, name -> FilterChip(i == kind, { kind = i }, { Text(name) }) }
                 }
                 Choice(
-                    stringResource(R.string.places), names.firstOrNull { it.first == code }?.second ?: "–",
+                    stringResource(R.string.places), names.firstOrNull { it.first == code }?.second ?: stringResource(R.string.choose),
                     names.map { (c, label) -> label to { code = c } },
                 )
             }

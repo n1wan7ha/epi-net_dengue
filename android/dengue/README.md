@@ -43,6 +43,22 @@ From `android/`:
 ./gradlew :dengue:testDebugUnitTest :dengue:assembleDebug :dengue:lintDebug
 ```
 
+### Tested on a real phone (29 December 2026)
+
+Samsung Galaxy Note 10+ (SM-N975U, Android 12), debug build:
+
+| Check | Result |
+|---|---|
+| Three screens in three languages, light and dark | Work. Tamil headings were not bold and the clock was dark on the red screen; both fixed |
+| Tamil at 1.5 times the text size | Readable; one row was squeezed and now wraps |
+| Airplane mode, app started again | Shows the saved forecast and says so; the fever page and hospitals work |
+| Call 1990 | Opens the dialler with the number; does not call by itself |
+| Hospital, Share | Open the maps app and the list of sharing apps |
+| Level went up (older levels written into the saved settings) | One message naming both places |
+| Weekly reminder with the app closed | Arrived within a minute of the set time and set the next week's |
+
+Not tested: the home-screen widget, the rain message with a real warning, and the notification question of Android 13 and newer.
+
 ## Licences
 
 Hospitals © OpenStreetMap contributors (ODbL). Yaldevi font, SIL Open Font License (`src/main/assets/Yaldevi-OFL.txt`).

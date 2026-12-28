@@ -26,7 +26,7 @@ ONE = {
     "again": ("now.again",),
     "ahead": ("now.ahead", "place"),
     "too_low": ("now.tooLow",),
-    "share": ("now.share",),
+    "choose": ("hospitals.choose",),
     "share_tip": ("now.shareTip",),
     "more_data": ("now.moreData",),
     "not_safe": ("now.notSafe",),

@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -59,7 +60,7 @@ fun levelColours(level: Int?): Pair<Color, Color> = when (level) {
     else -> LocalColours.current.line to LocalColours.current.ink
 }
 
-/** Yaldevi has Latin and Sinhala letters. Tamil comes from the phone's own font. */
+/** Yaldevi has Latin and Sinhala letters, but no Tamil. */
 @OptIn(ExperimentalTextApi::class)
 private val Yaldevi = FontFamily(
     listOf(400, 500, 600, 700).map {
@@ -67,25 +68,28 @@ private val Yaldevi = FontFamily(
     },
 )
 
-private fun text(size: Int, line: Int, weight: Int = 400) =
-    TextStyle(fontFamily = Yaldevi, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
+private fun text(font: FontFamily, size: Int, line: Int, weight: Int = 400) =
+    TextStyle(fontFamily = font, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
 
-private val Letters = Typography(
-    headlineMedium = text(27, 33, 700),
-    titleLarge = text(21, 27, 700),
-    titleMedium = text(17, 23, 600),
-    bodyLarge = text(17, 25),
-    bodyMedium = text(16, 23),
-    bodySmall = text(14, 20),
-    labelLarge = text(16, 22, 600),
-    labelMedium = text(14, 19, 600),
-    labelSmall = text(13, 17, 500),
+private fun letters(font: FontFamily) = Typography(
+    headlineMedium = text(font, 27, 33, 700),
+    headlineSmall = text(font, 21, 27, 700),
+    titleLarge = text(font, 21, 27, 700),
+    titleMedium = text(font, 17, 23, 600),
+    bodyLarge = text(font, 17, 25),
+    bodyMedium = text(font, 16, 23),
+    bodySmall = text(font, 14, 20),
+    labelLarge = text(font, 16, 22, 600),
+    labelMedium = text(font, 14, 19, 600),
+    labelSmall = text(font, 13, 17, 500),
 )
 
 @Composable
-fun DengueTheme(content: @Composable () -> Unit) {
+fun DengueTheme(language: String, content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val c = if (dark) Dark else Light
+    // Tamil in the phone's own font: as a stand-in for missing letters it would lose its bold.
+    val letters = remember(language) { letters(if (language == "ta") FontFamily.Default else Yaldevi) }
     val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
         primary = if (dark) Color(0xFF8FD3B4) else c.leaf,
         onPrimary = if (dark) c.page else Color.White,
@@ -99,6 +103,6 @@ fun DengueTheme(content: @Composable () -> Unit) {
         outline = c.soft, outlineVariant = c.line,
     )
     CompositionLocalProvider(LocalColours provides c) {
-        MaterialTheme(colorScheme = scheme, typography = Letters, content = content)
+        MaterialTheme(colorScheme = scheme, typography = letters, content = content)
     }
 }

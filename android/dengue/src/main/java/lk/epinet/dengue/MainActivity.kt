@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -38,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -91,7 +95,7 @@ class MainActivity : ComponentActivity() {
         Messages.channels(this)
         CheckWorker.schedule(this)
         Reminder.schedule(this)
-        setContent { DengueTheme { Surface(Modifier.fillMaxSize()) { App() } } }
+        setContent { DengueTheme(Language.code(this)) { Surface(Modifier.fillMaxSize()) { App() } } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -148,6 +152,9 @@ class MainActivity : ComponentActivity() {
         // Fever advice must open even before a district is chosen or a forecast has loaded.
         val first = tab == 0 && (district == null || data == null)
 
+        // White clock and icons on the red fever screen, also in light mode.
+        val dark = isSystemInDarkTheme()
+        SideEffect { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !dark && tab != 2 }
         BackHandler(tab != 0) { tab = 0 }
         Column(Modifier.background(if (tab == 2) c.red else c.sky)) {
             Box(
@@ -190,7 +197,7 @@ class MainActivity : ComponentActivity() {
             val names = sorted(site.districts, language)
             Choice(
                 stringResource(R.string.my_district),
-                names.firstOrNull { it.first == picked }?.second ?: "–",
+                names.firstOrNull { it.first == picked }?.second ?: stringResource(R.string.choose),
                 names.map { (code, name) -> name to { picked = code } },
             )
             MainButton(stringResource(R.string.start), enabled = picked != null) {
@@ -205,7 +212,8 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Languages() {
         val now = Language.code(this)
-        Row {
+        // Moved left by the button's own padding, so the first name lines up with the rest.
+        Row(Modifier.offset(x = (-12).dp)) {
             Language.NAMES.forEach { (code, name) ->
                 TextButton(
                     {

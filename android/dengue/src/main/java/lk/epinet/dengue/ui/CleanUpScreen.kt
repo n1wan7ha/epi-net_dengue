@@ -13,15 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,9 +59,10 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
             Text(stringResource(R.string.clean_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         }
         Garden(items, cleared) { item -> change { it.flip(item, today) } }
-        Row(
+        // The button goes to its own line when the words need the room.
+        FlowRow(
             Modifier.fillMaxWidth().background(c.soil).padding(16.dp, 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             val next = items.indices.firstOrNull { it !in cleared }
             Text(
@@ -73,7 +71,7 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
                     next == null -> stringResource(R.string.tap_all)
                     else -> stringResource(R.string.tap_some, "${cleared.size}", items[next])
                 },
-                Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, color = Color.White, style = MaterialTheme.typography.titleMedium,
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Color.White, style = MaterialTheme.typography.titleMedium,
             )
             if (cleared.isNotEmpty()) TextButton({ change { it.copy(cleared = emptySet()) } }) { Text(stringResource(R.string.again), color = Color.White) }
         }
@@ -87,8 +85,7 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
                 }
             }
             val locale = Locale.forLanguageTag(language)
-            val context = LocalContext.current
-            val clock = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm a", locale)
+            val clock = clock(language)
             val dayName = DayOfWeek.of(mine.day).getDisplayName(TextStyle.FULL_STANDALONE, locale)
             Setting(stringResource(R.string.remind_weekly, dayName, LocalTime.of(mine.hour, mine.minute).format(clock)), null, mine.weekly) { on -> change { it.copy(weekly = on) } }
             if (mine.weekly) PlainButton(stringResource(R.string.remind_change)) { setting = true }
@@ -98,9 +95,9 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
         }
     }
     if (setting) {
-        WhenDialog(mine, language, { setting = false }) { day, hour, minute ->
+        WhenDialog(mine, language, { setting = false }) { day, hour ->
             setting = false
-            change { it.copy(day = day, hour = hour, minute = minute) }
+            change { it.copy(day = day, hour = hour, minute = 0) }
         }
     }
 }
@@ -120,11 +117,18 @@ private fun Setting(title: String, help: String?, on: Boolean, set: (Boolean) ->
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WhenDialog(mine: Mine, language: String, close: () -> Unit, save: (Int, Int, Int) -> Unit) {
+private fun clock(language: String): DateTimeFormatter = DateTimeFormatter.ofPattern(
+    if (DateFormat.is24HourFormat(LocalContext.current)) "H:mm" else "h:mm a", Locale.forLanguageTag(language),
+)
+
+/** Whole hours from a list: a weekly reminder needs no minutes, and so no keyboard. */
+@Composable
+private fun WhenDialog(mine: Mine, language: String, close: () -> Unit, save: (Int, Int) -> Unit) {
     var day by remember { mutableIntStateOf(mine.day) }
-    val time = rememberTimePickerState(mine.hour, mine.minute, DateFormat.is24HourFormat(LocalContext.current))
+    var hour by remember { mutableIntStateOf(mine.hour) }
+    val clock = clock(language)
+    val name = { h: Int -> LocalTime.of(h, 0).format(clock) }
     val locale = Locale.forLanguageTag(language)
     AlertDialog(
         onDismissRequest = close,
@@ -136,10 +140,10 @@ private fun WhenDialog(mine: Mine, language: String, close: () -> Unit, save: (I
                         FilterChip(d.value == day, { day = d.value }, { Text(d.getDisplayName(TextStyle.SHORT_STANDALONE, locale)) })
                     }
                 }
-                TimeInput(time)
+                Choice(stringResource(R.string.remind_change), name(hour), (5..22).map { h -> name(h) to { hour = h } })
             }
         },
-        confirmButton = { TextButton({ save(day, time.hour, time.minute) }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { TextButton({ save(day, hour) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } },
     )
 }

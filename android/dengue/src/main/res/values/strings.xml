@@ -12,7 +12,7 @@
     <string name="again">Start again</string>
     <string name="ahead">The weeks ahead in %1$s</string>
     <string name="too_low">In our tests, forecasts for November to January and for April were too low more often than they should be. Keep clearing water even if a later week looks better.</string>
-    <string name="share">Share on WhatsApp</string>
+    <string name="choose">Choose a district</string>
     <string name="share_tip">Empty standing water once a week. For fever, use only paracetamol.</string>
     <string name="more_data">See all the numbers and charts</string>
     <string name="not_safe">This compares each district with its own past years. It is not your personal risk, and it cannot say that a place is safe.</string>
@@ -33,12 +33,13 @@
     <string name="danger_title">Go to hospital immediately if you see</string>
     <string name="danger_note">Danger often starts when the fever goes down. Keep watching for 2 to 3 days after it falls.</string>
     <string name="care_title">Care at home</string>
-    <string name="sources">Sources: World Health Organization, dengue fact sheet; Epidemiology Unit and National Dengue Control Unit, Ministry of Health, Sri Lanka.</string>
+    <string name="sources">Sources: World Health Organization, dengue fact sheet; Ministry of Health, Sri Lanka: National Dengue Guidelines for adults (2024), Epidemiology Unit and National Dengue Control Unit.</string>
     <string name="weather">Weather warning</string>
     <string name="what_to_do">What to do</string>
     <string name="review"></string>
     <string name="no_forecast">No forecast</string>
     <string name="loading">Loading the latest forecast…</string>
+    <string name="share">Share</string>
     <string name="tab_home">Home</string>
     <string name="tab_clean">Clean-up</string>
     <string name="tab_fever">Fever</string>
@@ -102,7 +103,9 @@
     <string-array name="care">
         <item>Rest and drink plenty of fluids: water, king coconut, oral rehydration salts.</item>
         <item>For fever, use paracetamol only. Do not take aspirin, ibuprofen or other painkillers of that kind: they raise the risk of bleeding.</item>
-        <item>Have a blood test if a fever lasts more than 2 days.</item>
+        <item>See a doctor if a fever lasts more than 2 days. The doctor will decide on blood tests and when to repeat them.</item>
+        <item>If you are pregnant or have another illness, see a doctor on the first day of the fever.</item>
+        <item>A blood test or dengue test in the first days can look normal even when it is dengue. Keep watching for the danger signs.</item>
     </string-array>
     <string-array name="todo">
         <item>Empty standing water</item>
@@ -112,7 +115,7 @@
     <string-array name="todo_help">
         <item>Once a week, empty, clean or cover anything that holds water, at home and at work.</item>
         <item>Use repellent, above all in the early morning and late afternoon. Nets and long sleeves help, also for children asleep in the day.</item>
-        <item>Use only paracetamol. No aspirin or ibuprofen. Have a blood test if a fever lasts more than 2 days.</item>
+        <item>Use only paracetamol. No aspirin or ibuprofen. See a doctor if a fever lasts more than 2 days.</item>
     </string-array>
     <string-array name="kinds">
         <item>Work</item>

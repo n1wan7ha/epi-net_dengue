@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,7 +52,7 @@ fun MainButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
 
 @Composable
 fun PlainButton(text: String, modifier: Modifier = Modifier, label: String = text, onClick: () -> Unit) = OutlinedButton(
-    onClick, modifier.heightIn(min = 48.dp).semantics { contentDescription = label }, shape = Round,
+    onClick, modifier.heightIn(min = 48.dp).then(if (label == text) Modifier else Modifier.semantics { contentDescription = label }), shape = Round,
 ) { Text(text) }
 
 /** A box that opens a list. */
@@ -67,7 +68,7 @@ fun Choice(label: String, shown: String, options: List<Pair<String, () -> Unit>>
             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(shown, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            Text("▾", Modifier.semantics { contentDescription = "" })
+            Text("▾", Modifier.clearAndSetSemantics { })
         }
         DropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp)) {
             options.forEach { (name, pick) ->
@@ -87,7 +88,7 @@ fun sorted(districts: List<District>, language: String): List<Pair<String, Strin
 fun Bullets(items: List<String>) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     items.forEach { item ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("•", Modifier.semantics { contentDescription = "" })
+            Text("•", Modifier.clearAndSetSemantics { })
             Text(item)
         }
     }

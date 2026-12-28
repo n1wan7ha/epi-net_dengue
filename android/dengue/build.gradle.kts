@@ -27,6 +27,8 @@ android {
     // The hospital list is the website's own file, so there is only one copy to update.
     sourceSets["main"].assets.directories += "../../web/public/data"
     androidResources {
+        // Libraries bring about 80 languages, and test ones that "en" would match before plain English.
+        localeFilters += listOf("en", "si", "ta")
         // Old local forecasts must never ship: the app downloads the newest one.
         ignoreAssetsPatterns += listOf("latest.json", "alerts.json", "districts.geojson")
     }

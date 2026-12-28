@@ -70,6 +70,7 @@ fun FeverScreen(hospitals: List<Hospital>, districtName: String?, language: Stri
                             val at = "${h.lat},${h.lon}"
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "geo:$at?q=$at(${Uri.encode(h.name)})".toUri())) }
                         }.padding(vertical = 6.dp),
+                        verticalArrangement = Arrangement.Center,
                     ) {
                         Text(own.ifEmpty { h.name }, style = MaterialTheme.typography.titleMedium)
                         if (own.isNotEmpty()) Soft(h.name)

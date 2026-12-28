@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Yaldevi } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertBanner } from "@/components/AlertBanner";
+import { AlertStrip } from "@/components/AlertBanner";
 import { DataStatus } from "@/components/DataStatus";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { getDictionary, hasLocale, LOCALES } from "@/lib/i18n";
 import "../globals.css";
 
+// Sinhala and Latin letters by Sri Lankan designers, served from our own site. Tamil uses the device font.
+const yaldevi = Yaldevi({ subsets: ["latin", "sinhala"], variable: "--font-yaldevi", display: "swap" });
+
 export const dynamicParams = false;
 
-export const viewport: Viewport = { themeColor: "#0e3d7e" };
+export const viewport: Viewport = { themeColor: "#a9dcd8" };
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -29,11 +33,12 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   const dict = getDictionary(lang);
   const nav = [
     { href: `/${lang}/`, label: dict.site.nav.home },
-    { href: `/${lang}/safety/`, label: dict.site.nav.safety },
-    { href: `/${lang}/method/`, label: dict.site.nav.method },
+    { href: `/${lang}/safety/`, label: dict.site.nav.clean },
+    { href: `/${lang}/weather/`, label: dict.site.nav.weather },
+    { href: `/${lang}/data/`, label: dict.site.nav.data },
   ];
   return (
-    <html lang={lang} className="h-full antialiased">
+    <html lang={lang} className={`${yaldevi.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <ServiceWorker />
         <a
@@ -42,37 +47,41 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
         >
           {dict.site.skip}
         </a>
-        <header className="border-b border-line bg-surface">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-            <Link href={`/${lang}/`} className="text-lg font-semibold">
+        <header style={{ background: "var(--sky)", padding: "12px max(5vw, 16px)" }}>
+          <div className="in flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href={`/${lang}/`} className="text-xl font-bold">
               {dict.site.name}
             </Link>
-            <nav aria-label={dict.site.name} className="flex flex-wrap gap-4 text-sm">
+            <nav aria-label={dict.site.name} className="order-3 flex w-full flex-wrap gap-x-5 lg:order-none lg:w-auto">
               {nav.map((item) => (
-                <Link key={item.href} href={item.href} className="underline-offset-4 hover:underline">
+                <Link key={item.href} href={item.href} className="py-1 font-medium underline-offset-4 hover:underline">
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <div className="ml-auto">
+            <div className="order-2 lg:order-none lg:ml-auto">
               <LanguageSwitcher current={lang} label={dict.site.languages} />
             </div>
+            <Link href={`/${lang}/fever/`} className="btn btn-red order-1 ml-auto lg:order-none lg:ml-0">
+              {dict.site.nav.fever}
+            </Link>
           </div>
         </header>
-        <DataStatus locale={lang} dict={dict} />
-        <AlertBanner locale={lang} dict={dict} />
+        <AlertStrip locale={lang} dict={dict} />
         {dict.footer.review && (
           <p role="note" className="bg-surface px-4 py-2 text-center text-sm text-ink-2">
             {dict.footer.review}
           </p>
         )}
-        <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        <main id="content" className="w-full flex-1">
           {children}
         </main>
-        <footer className="border-t border-line bg-surface">
-          <div className="mx-auto max-w-6xl space-y-1 px-4 py-4 text-sm text-ink-2">
-            <p>{dict.home.notFor}</p>
-            <p>{dict.footer.privacy}</p>
+        <footer className="foot band">
+          <div className="in grid gap-3">
+            <p>{dict.now.notSafe} {dict.home.notFor}</p>
+            <DataStatus locale={lang} dict={dict} />
+            <p className="text-sm">{dict.footer.privacy}</p>
+            <p><Link href={`/${lang}/method/`}>{dict.site.nav.method}</Link></p>
           </div>
         </footer>
       </body>

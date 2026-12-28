@@ -5,12 +5,12 @@
 // Pages and data: network first (fresh when online), the saved copy when not.
 // Built scripts (/_next/static, names change with content): saved copy first.
 
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `epinet-shell-${VERSION}`;
 // Not versioned, so the last good forecast survives a site update.
 const DATA = "epinet-data";
 const LANGS = ["en", "si", "ta"];
-const PAGES = ["/", ...LANGS.flatMap((l) => [`/${l}/`, `/${l}/safety/`, `/${l}/method/`])];
+const PAGES = ["/", ...LANGS.flatMap((l) => ["", "fever/", "safety/", "weather/", "data/", "method/"].map((p) => `/${l}/${p}`))];
 const FILES = [
   "/manifest.webmanifest",
   "/data/districts.geojson",

@@ -133,6 +133,7 @@ export function ChanceChart({ district, locale, title, bands }: { district: Dist
                   <path
                     d={`M${x},${y(0)}V${y(chance) + 4}Q${x},${y(chance)} ${x + 4},${y(chance)}H${x + width - 4}Q${x + width},${y(chance)} ${x + width},${y(chance) + 4}V${y(0)}Z`}
                     fill={BAND_COLOURS[level ?? 0]}
+                    stroke={level === 3 ? "var(--band-edge)" : "none"}
                   />
                   <text x={x + width / 2} y={y(chance) - 4} textAnchor="middle" fontSize="11" fill="var(--ink)" className="tabular">
                     {pct(chance, locale, true)}
@@ -187,10 +188,10 @@ export function Ranking({
               <span className="h-2.5 rounded-sm bg-[var(--grid)]" aria-hidden="true">
                 <span
                   className="block h-2.5 rounded-sm"
-                  style={{ width: `${(chance ?? 0) * 100}%`, background: level === null ? "var(--no-data)" : BAND_COLOURS[level] }}
+                  style={{ width: `${(chance ?? 0) * 100}%`, background: level === null ? "var(--no-data)" : BAND_COLOURS[level], boxShadow: level === 3 ? "inset 0 0 0 1px var(--band-edge)" : undefined }}
                 />
               </span>
-              <span className="tabular text-right">{chance === null ? "–" : pct(chance, locale)}</span>
+              <span className="tabular text-right">{chance === null ? "–" : pct(chance, locale, true)}</span>
               <span className="sr-only">{level === null ? noData : bands[level]}</span>
             </button>
           </li>

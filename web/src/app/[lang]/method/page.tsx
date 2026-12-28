@@ -13,8 +13,9 @@ export default async function MethodPage({ params }: PageProps<"/[lang]/method">
     [m.testTitle, m.test],
   ];
   return (
+    <div className="band"><div className="in">
     <article className="max-w-3xl space-y-5">
-      <h1 className="text-2xl font-semibold">{m.title}</h1>
+      <h1 className="t1">{m.title}</h1>
       <p>{m.what}</p>
       {sections.map(([title, text]) => (
         <section key={title}>
@@ -48,5 +49,6 @@ export default async function MethodPage({ params }: PageProps<"/[lang]/method">
       </section>
       <p className="text-sm text-ink-2">{m.credits}</p>
     </article>
+    </div></div>
   );
 }

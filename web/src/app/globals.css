@@ -1,49 +1,55 @@
 @import "tailwindcss";
 
-/* Colours follow the validated reference palette (dataviz skill). The map's
-   four outbreak bands are one blue ramp, light to dark on a light page and
-   dark to light on a dark one; both pass the ordinal checks. */
+/* The look comes from a Sri Lankan home garden: sky, red earth, leaf and marigold.
+   The four levels are one ramp from light to dark, always shown with their name. */
 :root {
   color-scheme: light;
-  --page: #f9f9f9;
+  --page: #fffdf7;
   --surface: #ffffff;
-  --ink: #191919;
-  --ink-2: #595959;
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --border: rgba(11, 11, 11, 0.1);
-  --series: #257de0;
-  --band-1: #84b9f3;
-  --band-2: #338ced;
-  --band-3: #1b64be;
-  --band-4: #0e3d7e;
-  --no-data: #efefef;
-  --focus: #191919;
-  --critical: #b3261e;
-  --warning: #a15c00;
-  --warning-bg: #fff4e0;
+  --ink: #16302b;
+  --ink-2: #485c56;
+  --grid: #e6e4d8;
+  --axis: #b9beb2;
+  --border: #d8d8c8;
+  --series: #1a6f8f;
+  --band-1: #f7e3ad;
+  --band-2: #f2b33d;
+  --band-3: #b9501c;
+  --band-4: #7d2015;
+  --map-line: #6d5b3a;
+  --no-data: #e9e9e2;
+  --focus: #a8432a;
+  --critical: #7d2015;
+  --warning: #8a4b00;
+  --warning-bg: #fdeec8;
+  --sky: #a9dcd8;
+  --leaf: #1f5b43;
+  --soil: #a8432a;
+  --sun: #f7b733;
+  --band-edge: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #0b0b0b;
-    --surface: #191919;
-    --ink: #efefef;
-    --ink-2: #a8a8a8;
-    --grid: #303030;
-    --axis: #474747;
-    --border: rgba(255, 255, 255, 0.1);
-    --series: #338ced;
-    --band-1: #1757ac;
-    --band-2: #257de0;
-    --band-3: #6aabf1;
-    --band-4: #b6d5f8;
-    --no-data: #383838;
-    --focus: #efefef;
+    --page: #10211d;
+    --surface: #18302a;
+    --ink: #f3efe2;
+    --ink-2: #b9c8c1;
+    --grid: #2b453e;
+    --axis: #4e6a62;
+    --border: #35504a;
+    --series: #7cc4dd;
+    --map-line: #10211d;
+    --no-data: #35504a;
+    --focus: #f7b733;
     --critical: #f2b8b5;
     --warning: #f5b94d;
-    --warning-bg: #2e2412;
+    --warning-bg: #332a12;
+    --sky: #123f41;
+    --leaf: #2a6f53;
+    /* The darkest level needs an outline on a dark page. */
+    --band-edge: #e58d6c;
   }
 }
 
@@ -53,7 +59,7 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-line: var(--border);
-  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans Sinhala", "Iskoola Pota",
+  --font-sans: var(--font-yaldevi), system-ui, -apple-system, "Segoe UI", "Noto Sans Sinhala", "Iskoola Pota",
     "Noto Sans Tamil", "Nirmala UI", "Latha", sans-serif;
 }
 
@@ -69,4 +75,95 @@ body {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Page building blocks shared by the public pages. */
+body { font-size: 17px; line-height: 1.5; overflow-x: clip; }
+.band { padding: clamp(28px, 4vw, 56px) max(5vw, 16px); }
+.in { max-width: 1180px; margin-inline: auto; }
+.t1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.12; font-weight: 700; text-wrap: balance; }
+.t2 { font-size: clamp(25px, 3vw, 34px); line-height: 1.18; font-weight: 700; }
+.t3 { font-size: 20px; line-height: 1.3; font-weight: 700; }
+.soft { font-size: 15px; color: var(--ink-2); }
+.btn, .pick select, .field {
+  min-height: 46px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--ink); padding: 8px 14px; cursor: pointer;
+}
+.btn { display: inline-flex; align-items: center; font-weight: 500; }
+.btn:hover { border-color: var(--ink); }
+.btn:disabled { opacity: 0.6; }
+.btn-main { background: var(--leaf); color: #fff; border-color: transparent; font-weight: 600; }
+.btn-red { background: #7d2015; color: #fff; border-color: transparent; font-weight: 600; }
+.level { background: var(--c); color: var(--t); border-radius: 8px; padding: 5px 12px; font-size: 16px; font-weight: 600; }
+
+.hero { background: var(--sky); overflow: clip; padding: 24px max(5vw, 16px) 0; }
+.hero > .in { display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: end; }
+.answer { display: grid; gap: 14px; padding-bottom: 32px; min-width: 0; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pick label { display: grid; gap: 4px; font-size: 15px; font-weight: 500; min-width: 0; }
+.pick select { width: 100%; font-size: 17px; }
+.hero .soft { color: var(--ink); }
+.gauge { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.gauge li { position: relative; padding-top: 20px; font-size: 15px; line-height: 1.25; }
+.gauge li::before { content: ""; position: absolute; inset: 0 0 auto; height: 13px; border-radius: 4px; background: var(--c); opacity: 0.4; }
+.gauge li[aria-current] { font-weight: 700; }
+.gauge li[aria-current]::before { opacity: 1; box-shadow: 0 0 0 2.5px var(--ink); }
+.garden { display: block; width: 100%; overflow: visible; }
+.spot { cursor: pointer; }
+.spot:focus { outline: none; }
+.spot .ring { fill: #fff; fill-opacity: 0.001; stroke: #fff; stroke-width: 3; stroke-dasharray: 7 7; }
+.spot:focus-visible .ring { stroke: #16302b; stroke-width: 7; stroke-dasharray: none; }
+.spot .water { fill: #2b8fc0; }
+.spot .tick { display: none; }
+.spot[aria-checked="true"] .water { fill: #fff; fill-opacity: 0.25; }
+.spot[aria-checked="true"] .ring { stroke: #f7b733; stroke-width: 5; stroke-dasharray: none; }
+.spot[aria-checked="true"] .tick { display: block; }
+.earth { background: var(--soil); color: #fff; padding: 18px max(5vw, 16px); }
+.earth > .in { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.earth p { flex: 1 1 300px; font-size: 19px; }
+.earth .btn { background: #fff; color: #16302b; border: 0; font-weight: 600; }
+
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 22px; }
+.three svg { width: 60px; height: 60px; margin-bottom: 10px; }
+.need { background: #f7b733; color: #16302b; }
+.need-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.need-grid a { display: grid; gap: 4px; align-content: start; padding: 18px; border-radius: 12px; background: #fffdf7; color: #16302b; }
+.need-grid a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.need-grid strong { font-size: 19px; line-height: 1.25; }
+.need-grid .hot { background: #7d2015; color: #fff; }
+.two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.place-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1.5px solid var(--border); }
+.add-row { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 8px; margin-top: 16px; }
+.add-row > * { min-width: 0; }
+.weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 5px; margin: 16px 0 10px; }
+.weeks li { background: var(--c); color: var(--t); border-radius: 8px; padding: 12px 8px; font-weight: 600; line-height: 1.25; }
+.weeks time { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 400; }
+.strip { background: var(--warning-bg); border-bottom: 2px solid #f7b733; padding: 9px max(5vw, 16px); font-size: 16px; }
+.danger { background: #7d2015; color: #fff; border-radius: 14px; padding: 20px 22px; }
+.steps { display: grid; gap: 7px; padding-left: 20px; list-style: disc; }
+.foot { background: var(--leaf); color: #fff; }
+.foot a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tamil and Sinhala words are long: let every block shrink, and use smaller headings. */
+.in > *, .in .grid > *, .two > * { min-width: 0; }
+.in { overflow-wrap: break-word; }
+select { max-width: 100%; }
+.t1:lang(ta), .t1:lang(si) { font-size: clamp(25px, 3.6vw, 40px); line-height: 1.25; }
+.t2:lang(ta), .t2:lang(si) { font-size: clamp(21px, 2.6vw, 29px); line-height: 1.3; }
+
+.gauge:lang(ta), .weeks:lang(ta) { font-size: 13px; }
+
+@media (max-width: 800px) {
+  .hero { padding-top: 14px; }
+  .weeks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero > .in, .two { grid-template-columns: minmax(0, 1fr); }
+  .answer { padding-bottom: 0; }
+  .garden-box { margin-inline: calc(-1 * max(5vw, 16px)); }
+  .three { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .three li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; }
+  .three svg { width: 52px; height: 52px; grid-row: 1 / 3; }
+  .need-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .need-grid:lang(ta), .need-grid:lang(si) { grid-template-columns: minmax(0, 1fr); }
+  .add-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .add-row .btn { grid-column: 1 / 3; justify-content: center; }
 }

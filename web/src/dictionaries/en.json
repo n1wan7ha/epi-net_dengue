@@ -5,8 +5,11 @@
     "tagline": "Weekly dengue forecasts for Sri Lanka's 25 districts",
     "skip": "Skip to content",
     "nav": {
-      "home": "Forecast",
-      "safety": "Stay safe",
+      "home": "Home",
+      "fever": "I have a fever",
+      "clean": "Weekly clean-up",
+      "weather": "Weather dangers",
+      "data": "All the numbers",
       "method": "How it works"
     },
     "languages": "Language"
@@ -84,7 +87,8 @@
     },
     "usualColumn": "Usual level",
     "estimate": "Estimate: the official bulletin for this week is not out yet",
-    "estimateShort": "estimate"
+    "estimateShort": "estimate",
+    "dataTitle": "All the numbers"
   },
   "safety": {
     "title": "Protect yourself and your family",
@@ -193,7 +197,180 @@
     "offline": "You are offline: showing the copy saved on this device."
   },
   "footer": {
-    "privacy": "This site collects no personal data and uses no cookies. It keeps a copy of its pages and latest data on your device, so they open without a connection.",
+    "privacy": "This site collects no personal data and uses no cookies. The places you save stay in your browser. It keeps a copy of its pages and latest data on your device, so they open without a connection.",
     "review": ""
+  },
+  "now": {
+    "where": "Where",
+    "when": "When",
+    "thisWeek": "This week",
+    "nextWeek": "Next week",
+    "from": "From {date}",
+    "levels": [
+      "Low",
+      "Moderate",
+      "High",
+      "Very high"
+    ],
+    "say": [
+      "Dengue is not unusually high in {place} {when}",
+      "Dengue may be higher than usual in {place} {when}",
+      "Dengue is likely to be high in {place} {when}",
+      "Dengue is very likely to be high in {place} {when}"
+    ],
+    "sayNone": "There is no forecast for {place} {when}",
+    "inThisWeek": "this week",
+    "inNextWeek": "next week",
+    "inWeekOf": "in the week from {date}",
+    "whyLow": "There can still be dengue here. Keep clearing water once a week.",
+    "whyHigh": "High means more people falling ill than in most past years at this time. A few minutes clearing water makes a real difference.",
+    "numbers": "See the numbers",
+    "likely": "Most likely {n} reported cases in the whole district, and probably between {low} and {high}.",
+    "usual": "A usual week at this time of year has up to {n}.",
+    "newest": "The newest official count, for the week ending {date}, was {n}.",
+    "chance": "Chance of an unusually high week: {pct}.",
+    "ended": "The newest forecast weeks are over and a new forecast is late. Please come back soon.",
+    "garden": "A home garden with six things that can hold water",
+    "items": [
+      "Roof gutter",
+      "Water tank",
+      "Flower pots",
+      "Old tyre",
+      "Bucket",
+      "Coconut shells"
+    ],
+    "tapStart": "Tap everything in the garden that can hold water. Then walk round your own.",
+    "tapSome": "{n} of 6 cleared. Next: {item}.",
+    "tapAll": "All 6 cleared. Now do the same at home, and again next week.",
+    "again": "Start again",
+    "todoHigh": "Do these 3 things in {place}",
+    "todoLow": "3 good habits, even in a quiet week",
+    "todo": [
+      [
+        "Empty standing water",
+        "Once a week, empty, clean or cover anything that holds water, at home and at work."
+      ],
+      [
+        "Stop the bites",
+        "Use repellent, above all in the early morning and late afternoon. Nets and long sleeves help, also for children asleep in the day."
+      ],
+      [
+        "Take fever seriously",
+        "Use only paracetamol. No aspirin or ibuprofen. Have a blood test if a fever lasts more than 2 days."
+      ]
+    ],
+    "needTitle": "What do you need right now?",
+    "need": [
+      [
+        "Someone has a fever",
+        "Danger signs, safe medicine, nearest hospitals"
+      ],
+      [
+        "I'm going somewhere",
+        "Check dengue there before you travel"
+      ],
+      [
+        "I look after a school or workplace",
+        "A 10-minute walk-round, once a week"
+      ],
+      [
+        "The weather looks bad",
+        "Official warnings and what to do"
+      ]
+    ],
+    "ahead": "The weeks ahead in {place}",
+    "tooLow": "In our tests, forecasts for November to January and for April were too low more often than they should be. Keep clearing water even if a later week looks better.",
+    "share": "Share on WhatsApp",
+    "shareTip": "Empty standing water once a week. For fever, use only paracetamol.",
+    "mapTitle": "Around the country",
+    "mapHelp": "Choose a district to see its answer. Darker means more unusual for this time of year.",
+    "moreData": "See all the numbers and charts",
+    "notSafe": "This compares each district with its own past years. It is not your personal risk, and it cannot say that a place is safe."
+  },
+  "places": {
+    "title": "My places",
+    "private": "Kept only in this browser. We never see them.",
+    "showing": "Now showing",
+    "kind": "Kind of place",
+    "kinds": {
+      "work": "Work",
+      "school": "School",
+      "trip": "Trip",
+      "family": "Family"
+    },
+    "add": "Add place",
+    "remove": "Remove",
+    "removeOne": "Remove {place}",
+    "show": "Show {place}",
+    "empty": "Add your work, a school, family or a trip to compare them."
+  },
+  "fever": {
+    "title": "Someone has a fever",
+    "intro": "Look for the danger signs first. Then follow the steps for care at home.",
+    "call": "Call 1990",
+    "callHelp": "Suwa Seriya ambulance, free",
+    "notDiagnosis": "This is general advice, not a diagnosis. If you are worried, see a doctor now."
+  },
+  "clean": {
+    "title": "Weekly clean-up",
+    "intro": "Mosquitoes that carry dengue breed in clean standing water. Ten minutes once a week, at home, at school or at work, breaks the cycle.",
+    "listTitle": "Walk round and check",
+    "list": [
+      "Empty, clean or cover flower pots, buckets, tyres and coconut shells",
+      "Look up: clear the roof gutters",
+      "Close the lids of water tanks and barrels tightly",
+      "Throw away rubbish that can collect rainwater"
+    ],
+    "remind": "Add a weekly reminder to my calendar",
+    "remindHelp": "Saves a small file. Open it to add a reminder every Sunday at 9:00.",
+    "remindTitle": "Clear standing water (dengue)"
+  },
+  "weather": {
+    "title": "Weather dangers",
+    "intro": "What to do, taken from the official warnings.",
+    "strip": "Weather warning",
+    "what": "What to do",
+    "none": "No weather advisories in the last 24 hours.",
+    "hazards": [
+      {
+        "id": "lightning",
+        "title": "Lightning storm",
+        "steps": [
+          "Stop farm and plantation work, outdoor sports and construction when storms approach.",
+          "Go into a strong building or a closed vehicle with a hard roof. Do not shelter under trees or in open huts, tents or bus halts.",
+          "Avoid open fields, hilltops, beaches, tanks, rivers and other water.",
+          "Avoid bathing, wired phones and electrical appliances during thunder.",
+          "Avoid tree-lined roads and flooded roads.",
+          "Fishermen and small boats should not go to sea, and should return to shore early."
+        ],
+        "source": "Department of Meteorology, thunderstorm warning, 28 December 2026"
+      },
+      {
+        "id": "rain",
+        "title": "Heavy rain and floods",
+        "steps": [
+          "Follow the forecasts and official warnings on television, radio and social media.",
+          "Clean drains and canals before the rain.",
+          "If you live in a low-lying area, near a river or where landslides happen, stay alert.",
+          "Drive carefully, above all in the hills, and avoid flooded roads.",
+          "Be ready to move to a safe shelter if you are told to."
+        ],
+        "source": "Department of Meteorology, heavy rain warning, 25 December 2026, and thunderstorm warning, 28 December 2026"
+      },
+      {
+        "id": "landslide",
+        "title": "Landslide",
+        "steps": [
+          "Watch for new cracks in the ground or in walls.",
+          "Watch for springs that appear suddenly, water that turns muddy, or springs that disappear.",
+          "These can be early signs of a landslide. If you see them, call 117 at once and follow the advice you are given."
+        ],
+        "source": "Signs: National Building Research Organisation, quoted by the Ministry of Defence"
+      }
+    ],
+    "after": "After the rain, clear standing water within the week: dengue often follows wet weather.",
+    "numbers": "Numbers to keep",
+    "n1990": "Suwa Seriya ambulance",
+    "n117": "Disaster Management Centre"
   }
 }

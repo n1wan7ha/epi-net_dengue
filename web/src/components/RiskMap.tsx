@@ -71,8 +71,8 @@ export function RiskMap({ shapes, districts, step, selected, onSelect, locale, b
               aria-pressed={active}
               aria-label={`${name}: ${label}`}
               fill={level === null ? "var(--no-data)" : BAND_COLOURS[level]}
-              stroke={active || code === hover ? "var(--ink)" : "var(--surface)"}
-              strokeWidth={active ? 2.5 : code === hover ? 2 : 1}
+              stroke={active || code === hover ? "var(--ink)" : "var(--map-line)"}
+              strokeWidth={active ? 3.5 : code === hover ? 2 : 0.7}
               className="cursor-pointer outline-none focus-visible:stroke-[var(--focus)] focus-visible:stroke-[3]"
               onClick={() => onSelect(code)}
               onKeyDown={(e) => {

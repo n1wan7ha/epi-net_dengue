@@ -88,7 +88,7 @@ export function HospitalFinder({ locale, dict }: { locale: Locale; dict: Diction
         >
           {t.useLocation}
         </button>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex max-w-full flex-col gap-1 text-sm">
           {t.orDistrict}
           <select
             value={district}

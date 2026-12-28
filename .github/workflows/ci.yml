@@ -116,3 +116,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6.5.0
       # Unit tests include the 100-run fault-injection test of the outbox sync.
       - run: ./gradlew --no-configuration-cache :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+      # The public app. Its words come from the website: this fails if they were changed in only one place.
+      - run: python3 dengue/tools/from_site.py && git diff --exit-code -- dengue/src/main/res
+      - run: ./gradlew --no-configuration-cache :dengue:testDebugUnitTest :dengue:assembleDebug :dengue:lintDebug

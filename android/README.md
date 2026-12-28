@@ -1,5 +1,7 @@
 # EPI-NET PHI (Track B demo, Android)
 
+This folder holds two apps: `app/`, the PHI demo described here, and [`dengue/`](dengue/README.md), the public app.
+
 > **Demo on mock data only.** Every screen carries a banner and a watermark that cannot be closed.
 
 The phone app for Public Health Inspectors (PHIs). It shows the PHI's tasks and records inspections. Recording works **without a network**: the record is saved on the phone and sent later.

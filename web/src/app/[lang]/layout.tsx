@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Yaldevi } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertStrip } from "@/components/AlertBanner";
@@ -24,7 +25,20 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = getDictionary(lang);
-  return { title: dict.site.name, description: dict.site.tagline };
+  return {
+    metadataBase: new URL("https://epi-net-dengue.vercel.app"),
+    title: dict.site.name,
+    description: dict.site.tagline,
+    openGraph: {
+      title: dict.site.name,
+      description: dict.site.tagline,
+      siteName: "EPI-NET",
+      locale: lang,
+      type: "website",
+      images: [{ url: "/share.png", width: 1200, height: 630, alt: "" }],
+    },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export default async function LangLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -49,7 +63,8 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
         </a>
         <header style={{ background: "var(--sky)", padding: "12px max(5vw, 16px)" }}>
           <div className="in flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href={`/${lang}/`} className="text-xl font-bold">
+            <Link href={`/${lang}/`} className="flex items-center gap-2.5 text-xl font-bold">
+              <Image src="/icons/icon-192.png" alt="" width={40} height={40} unoptimized />
               {dict.site.name}
             </Link>
             <nav aria-label={dict.site.name} className="order-3 flex w-full flex-wrap gap-x-5 lg:order-none lg:w-auto">

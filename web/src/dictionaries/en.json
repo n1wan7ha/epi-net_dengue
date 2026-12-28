@@ -124,20 +124,50 @@
     "care": [
       "Rest and drink plenty of fluids: water, king coconut, oral rehydration salts.",
       "For fever, use paracetamol only. Do not take aspirin, ibuprofen or other painkillers of that kind: they raise the risk of bleeding.",
-      "Have a blood test if a fever lasts more than 2 days."
+      "See a doctor if a fever lasts more than 2 days. The doctor will decide on blood tests and when to repeat them.",
+      "If you are pregnant or have another illness, see a doctor on the first day of the fever.",
+      "A blood test or dengue test in the first days can look normal even when it is dengue. Keep watching for the danger signs."
     ],
     "emergency": "Emergency ambulance: call 1990 (Suwa Seriya).",
-    "sources": "Sources: World Health Organization, dengue fact sheet; Epidemiology Unit and National Dengue Control Unit, Ministry of Health, Sri Lanka."
+    "sources": "Sources: World Health Organization, dengue fact sheet; Ministry of Health, Sri Lanka: National Dengue Guidelines for adults (2024), Epidemiology Unit and National Dengue Control Unit."
   },
   "method": {
     "title": "How the forecast works",
     "what": "Each Tuesday, EPI-NET reads the newest weekly dengue bulletins from the National Dengue Control Unit, adds rain, temperature and humidity from satellite and weather data, and forecasts the next weeks for every district.",
+    "dataTitle": "Data and model",
+    "data": [
+      "Dengue counts: Weekly Epidemiological Report, December 2006 to December 2025, and National Dengue Control Unit bulletins from 2026.",
+      "Weather: daily rain, temperature and humidity (ERA5-Land) and rain from satellites (CHIRPS).",
+      "Population: census of 2012 and 2024.",
+      "Model: a quantile regression forest of 500 decision trees with 51 inputs, trained again every 4 weeks.",
+      "Updates: a new forecast every Tuesday."
+    ],
     "rangesTitle": "Ranges, not single numbers",
     "ranges": "Nobody can know next month's cases exactly. Each forecast is a range: the darker band should contain the real count half the time, the lighter one 95% of the time. We check this on past years.",
     "outbreakTitle": "What “unusually high week” means here",
     "outbreak": "A week is unusually high for a district when it has more cases than in three of every four past years at the same time of year (within about two weeks), and at least 5 cases. The map shows the chance of that. Each district is compared only with its own past, so a small district can be “very high” with fewer cases than a big city. Example: if a district usually has about 40 cases a week at this time of year and even the lowest likely forecast is 60, the chance is over 97%. That says the district's count will be well above normal; it does not mean most people there will get dengue. The model gives ranges only from 2.5% to 97.5%, so the site never shows 0% or 100%.",
     "testTitle": "How we test it",
     "test": "The model was tested on 2014 to 2025, using only what had been published at each moment. On 2020 to 2025 it was much better than repeating last year's numbers. 2026 is kept sealed and tested once at the end. Every forecast is saved publicly before the real count is known.",
+    "resultsTitle": "How well it did",
+    "results": "Forecasts four weeks ahead for all 25 districts, 2020 to 2025. The average error is how far the middle forecast was from the real count, in cases per 100,000 people a week. In a district of one million people, our error of {mae} means about {million} cases.",
+    "columns": [
+      "Method",
+      "Average error",
+      "Real count inside the 80% range"
+    ],
+    "resultsNote": "Shorter bars are better, and a good 80% range holds the real count close to 80% of the time. A few other models did as well as ours or slightly better. Ours was fixed as the main model in a written plan before any model was scored, so we do not switch after seeing the results.",
+    "noChart": "A chart of forecasts against real counts will come here after the sealed test on 2026.",
+    "models": [
+      "EPI-NET (quantile forest)",
+      "Same week last year",
+      "Newest count repeated",
+      "SARIMA",
+      "Negative binomial",
+      "TimesFM 2.5 (Google)",
+      "Chronos-2 (Amazon)",
+      "LightGBM",
+      "Average of several models"
+    ],
     "limitsTitle": "Limits",
     "limits": [
       "Bulletins arrive about a week late, so the first weeks shown are estimates of weeks that have already passed.",
@@ -256,7 +286,7 @@
       ],
       [
         "Take fever seriously",
-        "Use only paracetamol. No aspirin or ibuprofen. Have a blood test if a fever lasts more than 2 days."
+        "Use only paracetamol. No aspirin or ibuprofen. See a doctor if a fever lasts more than 2 days."
       ]
     ],
     "needTitle": "What do you need right now?",
@@ -285,7 +315,8 @@
     "mapTitle": "Around the country",
     "mapHelp": "Choose a district to see its answer. Darker means more unusual for this time of year.",
     "moreData": "See all the numbers and charts",
-    "notSafe": "This compares each district with its own past years. It is not your personal risk, and it cannot say that a place is safe."
+    "notSafe": "This compares each district with its own past years. It is not your personal risk, and it cannot say that a place is safe.",
+    "seeMap": "See the map of all districts"
   },
   "places": {
     "title": "My places",

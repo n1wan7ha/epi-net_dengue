@@ -122,6 +122,7 @@ export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                     <p>
                       {level ? t.whyHigh : t.whyLow} <Badge text={dict.badges.forecast} help={dict.badges.forecastHelp} />
                     </p>
+                    <p><a href="#map" className="font-semibold underline underline-offset-4">{t.seeMap}</a></p>
                     <Numbers district={district} week={week} locale={locale} dict={dict} />
                   </>
                 ) : (
@@ -198,7 +199,7 @@ export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       )}
 
       {data && shapes && week && (
-        <section className="band" style={{ paddingTop: 0 }}>
+        <section className="band" id="map" style={{ paddingTop: 0 }}>
           <div className="in two">
             <div>
               <h2 className="t2">{t.mapTitle}</h2>

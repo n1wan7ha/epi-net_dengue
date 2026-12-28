@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Results } from "@/components/Results";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 
 const REPO = "https://github.com/n1wan7ha/epi-net_dengue";
@@ -17,12 +18,21 @@ export default async function MethodPage({ params }: PageProps<"/[lang]/method">
     <article className="max-w-3xl space-y-5">
       <h1 className="t1">{m.title}</h1>
       <p>{m.what}</p>
+      <section>
+        <h2 className="mb-1 text-lg font-semibold">{m.dataTitle}</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          {m.data.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
       {sections.map(([title, text]) => (
         <section key={title}>
           <h2 className="mb-1 text-lg font-semibold">{title}</h2>
           <p>{text}</p>
         </section>
       ))}
+      <Results locale={lang} text={m} />
       <section>
         <h2 className="mb-1 text-lg font-semibold">{m.limitsTitle}</h2>
         <ul className="list-disc space-y-1 pl-5">

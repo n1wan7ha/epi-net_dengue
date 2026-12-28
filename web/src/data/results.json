@@ -1,0 +1,69 @@
+{
+  "period": "2020-2025",
+  "step": 6,
+  "models": [
+    {
+      "model": "forest-5-third",
+      "wis": 1.22,
+      "mae": 1.9,
+      "cover80": 81,
+      "cover95": 94
+    },
+    {
+      "model": "seasonal-naive",
+      "wis": 2.78,
+      "mae": 4.12,
+      "cover80": 78,
+      "cover95": 91
+    },
+    {
+      "model": "persistence",
+      "wis": 1.6,
+      "mae": 2.6,
+      "cover80": 80,
+      "cover95": 94
+    },
+    {
+      "model": "sarima",
+      "wis": 1.42,
+      "mae": 2.39,
+      "cover80": 81,
+      "cover95": 94
+    },
+    {
+      "model": "negative-binomial",
+      "wis": 1.38,
+      "mae": 2.2,
+      "cover80": 91,
+      "cover95": 97
+    },
+    {
+      "model": "timesfm-2.5",
+      "wis": 1.2,
+      "mae": 1.96,
+      "cover80": 83,
+      "cover95": 83
+    },
+    {
+      "model": "chronos-2",
+      "wis": 1.14,
+      "mae": 1.94,
+      "cover80": 74,
+      "cover95": 96
+    },
+    {
+      "model": "lightgbm-15-0.05",
+      "wis": 1.12,
+      "mae": 1.88,
+      "cover80": 72,
+      "cover95": 89
+    },
+    {
+      "model": "ensemble",
+      "wis": 1.14,
+      "mae": 1.87,
+      "cover80": 83,
+      "cover95": 97
+    }
+  ]
+}

@@ -31,6 +31,26 @@ Reading every cell of 30 bulletins means about 4,700 numbers. A random sample gi
 
 **Target.** The error rate's upper limit is at most 0.5%. With 600 cells this needs 0 errors, which gives an upper limit of 0.498%. One error gives about 0.79%, and the target is then missed. A miss is reported, not explained away.
 
+## Result
+
+Added 28 December 2026. All 600 cells were read by the project owner on 27 and 28 December.
+
+| | Cells that agree | Agreement | Error rate at most (exact one-sided 95% limit) |
+|---|---|---|---|
+| First score | 598 of 600 | 99.67% | 1.05% |
+| After the second look | 600 of 600 | 100% | 0.498% |
+
+The target is met after the second look. The first score alone does not meet it.
+
+The two disagreements were both misreadings by the person, corrected in the second look:
+
+| Cell | First entry | Printed in the bulletin |
+|---|---|---|
+| Week 9, Kilinochchi, up to week 9 of 2025 | 19 | 17 |
+| Week 21, Ratnapura, up to week 21 of 2025 | 232 (the value one column to the left) | 2646 |
+
+The second look was not blind: the scoring command prints the program's value beside each disagreement. Both cells were therefore also compared with a picture of the page, and the printed numbers are the ones above.
+
 ## Limits
 
 - It covers Table 1 of the weekly bulletins only. Daily updates are checked against the bulletins instead (see `cases-build`).

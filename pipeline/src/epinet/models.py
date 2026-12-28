@@ -42,6 +42,7 @@ class TrainingRows:
     """
 
     snapshots: dict[int, Snapshot] = field(default_factory=dict)
+    with_indices: bool = False
 
     def rows(self, past: Data, when: datetime, step: int) -> Rows:
         origin = FIRST_ORIGIN
@@ -51,11 +52,13 @@ class TrainingRows:
                 self.snapshots[origin] = features.snapshot(past.known_at(issued))
             origin += 1
         built = [self.snapshots[o] for o in range(FIRST_ORIGIN, origin)]
-        return features.rows_for_step(past, built, step).trainable(when)
+        rows = features.rows_for_step(past, built, step, with_indices=self.with_indices)
+        return rows.trainable(when)
 
 
-def _current(past: Data, when: datetime, step: int) -> Rows:
-    return features.rows_for_step(past, [features.snapshot(past.known_at(when))], step)
+def _current(past: Data, when: datetime, step: int, *, with_indices: bool = False) -> Rows:
+    built = [features.snapshot(past.known_at(when))]
+    return features.rows_for_step(past, built, step, with_indices=with_indices)
 
 
 def _due(last: datetime | None, when: datetime, every: timedelta = REFIT) -> bool:

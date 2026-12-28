@@ -1,9 +1,21 @@
 # EPI-NET public web app (Track A)
 
-A static Next.js site in Sinhala, Tamil and English: the district risk map, forecast charts, safety advice and how the forecast works. It collects no personal data.
+A static Next.js site in Sinhala, Tamil and English: it answers "what does dengue look like where I am, and what should I do?". It collects no personal data.
+
+| Page | What it is for |
+|---|---|
+| `/` | Pick a district and a week, read the answer in words, tap through the garden checklist, compare saved places, see the weeks ahead and the map |
+| `/fever/` | Danger signs first, then care at home and the hospital finder |
+| `/safety/` | The weekly clean-up, with a calendar reminder file made in the browser |
+| `/weather/` | Official warnings in force and what to do, each step taken from an official source |
+| `/data/` | All the numbers and charts |
+| `/method/` | How the forecast works and its limits |
+
+- **Wording:** the four levels compare a district with its own past years. The site never says that a place or a person is safe, because a district forecast cannot know that.
+- **Saved choices:** the chosen district, saved places and garden progress stay in the browser's local storage (`src/lib/mine.ts`). The garden starts again each Monday.
 
 - **Data:** the browser loads `site/latest.json` from the `live-forecasts` branch, written each week by `epinet site-data`. If that fails it tries `/data/latest.json`. Set `NEXT_PUBLIC_DATA_URL` to use another copy.
-- **Weather banner:** the browser loads `site/alerts.json` from the same branch. A GitHub job (`.github/workflows/dmc-alerts.yml`) runs `epinet dmc-alerts` every 30 minutes: it keeps the Disaster Management Centre's advisories of the last 3 days and links to DMC's own PDFs, unchanged. The banner shows those from the last 24 hours. Set `NEXT_PUBLIC_ALERTS_URL` to use another copy.
+- **Weather warnings:** the browser loads `site/alerts.json` from the same branch. A GitHub job (`.github/workflows/dmc-alerts.yml`) runs `epinet dmc-alerts` every 30 minutes: it keeps the Disaster Management Centre's advisories of the last 3 days and links to DMC's own PDFs, unchanged. The banner shows those from the last 24 hours. Set `NEXT_PUBLIC_ALERTS_URL` to use another copy.
 - **Hospitals:** `public/data/hospitals.json` comes from OpenStreetMap through `epinet hospitals-build` (run by hand, for example each month). It is under the ODbL (© OpenStreetMap contributors), not Apache-2.0. The visitor's location is used only in the browser to sort the list.
 - **App and offline:** `src/app/manifest.ts` lets phones install the site; `public/sw.js` (registered only in production builds) saves the pages, scripts and latest data on the device. Pages and data are fetched fresh when online (with a 4-second limit, then the saved copy), so a weak connection still opens quickly. Raise `VERSION` in `sw.js` to clear the saved pages.
 - **Last updated:** a bar on every page shows when the forecast was made, the newest official week, when DMC was last checked and when the next forecast is due, and says when the device is offline.

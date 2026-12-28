@@ -1,16 +1,14 @@
 "use client";
 
-import type { FeatureCollection, Geometry } from "geojson";
 import { useEffect, useMemo, useState } from "react";
 import { DATA_URL, hasEnded, load, type SiteData } from "@/lib/data";
+import type { Shapes } from "@/lib/district";
 import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i18n";
+import { change as save, useMine } from "@/lib/mine";
 import { Badge } from "./Badge";
 import { ForecastChart } from "./ForecastChart";
-import { MyDistrict } from "./MyDistrict";
 import { RiskMap } from "./RiskMap";
 import { ChanceChart, NationalChart, Ranking } from "./SmallCharts";
-
-type Shapes = FeatureCollection<Geometry, { code: string; name: string }>;
 
 function Card({ title, badge, children }: { title: string; badge?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -39,7 +37,8 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
   const [data, setData] = useState<SiteData | null>(null);
   const [shapes, setShapes] = useState<Shapes | null>(null);
   const [failed, setFailed] = useState(false);
-  const [selected, setSelected] = useState("LKA.001.001");
+  const { district: selected } = useMine();
+  const setSelected = (code: string) => save({ district: code });
   const [step, setStep] = useState<number | null>(null);
 
   useEffect(() => {
@@ -91,13 +90,12 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">{dict.site.tagline}</h1>
+        <h1 className="t1">{t.dataTitle}</h1>
+        <p className="mt-1">{dict.site.tagline}</p>
         <p className="mt-1 text-sm text-ink-2">
           {t.issued}: {formatDate(data.issued, locale)} · {t.newest}: {formatDate(data.newest_official_week_end, locale)}
         </p>
       </div>
-
-      <MyDistrict shapes={shapes} districts={data.districts} step={shown} locale={locale} dict={dict} onFound={setSelected} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={`${t.kpi.latestCases} [${b.official}]`} value={latest ? formatNumber(latest.cases, locale) : "–"} help={latest ? `${t.weekEnding} ${formatDate(latest.end, locale)}` : undefined} />

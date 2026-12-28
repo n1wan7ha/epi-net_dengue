@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ALERT_HOURS, ALERT_STALE_HOURS, ALERTS_URL, type Advisory, type Alerts, load } from "@/lib/data";
 import { type Dictionary, type Locale, formatDateTime } from "@/lib/i18n";
@@ -19,8 +20,7 @@ export function choose(items: Advisory[], locale: Locale, now: number): Advisory
   return [...byKind.values()].sort((a, b) => b.issued.localeCompare(a.issued));
 }
 
-export function AlertBanner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
-  const t = dict.alerts;
+function useAlerts() {
   const [alerts, setAlerts] = useState<Alerts | null>(null);
   const [now, setNow] = useState(0);
 
@@ -34,22 +34,44 @@ export function AlertBanner({ locale, dict }: { locale: Locale; dict: Dictionary
     );
   }, []);
 
+  return { alerts, now };
+}
+
+/** One line on every page: which warnings are in force, and where to read what to do. */
+export function AlertStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const { alerts, now } = useAlerts();
+  const shown = alerts ? choose(alerts.items, locale, now) : [];
+  if (shown.length === 0) return null;
+  return (
+    <aside className="strip" aria-label={dict.weather.strip}>
+      <div className="in">
+        <span aria-hidden="true">⚠ </span>
+        <strong>{dict.weather.strip}:</strong> {shown.map((a) => dict.alerts.kinds[a.kind]).join(", ")}{" · "}
+        <Link href={`/${locale}/weather/`} className="font-semibold underline underline-offset-4">{dict.weather.what}</Link>
+      </div>
+    </aside>
+  );
+}
+
+export function AlertBanner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const t = dict.alerts;
+  const { alerts, now } = useAlerts();
   if (!alerts) return null;
   const shown = choose(alerts.items, locale, now);
   const stale = now - new Date(alerts.checked).getTime() > ALERT_STALE_HOURS * HOUR;
-  if (shown.length === 0 && !stale) return null;
 
   return (
     <section
       aria-labelledby="dmc-alerts"
-      className="border-b-2 px-4 py-3"
+      className="rounded-xl border-2 px-5 py-4"
       style={{ borderColor: "var(--warning)", background: "var(--warning-bg)" }}
     >
-      <div className="mx-auto max-w-6xl space-y-2 text-sm">
-        <h2 id="dmc-alerts" className="text-base font-semibold">
+      <div className="space-y-2">
+        <h2 id="dmc-alerts" className="t3">
           <span aria-hidden="true">⚠ </span>
           {t.title} <Badge text={dict.badges.official} help={t.officialHelp} />
         </h2>
+        {shown.length === 0 && !stale && <p>{dict.weather.none}</p>}
         {shown.length > 0 && (
           <ul className="space-y-1">
             {shown.map((a) => (

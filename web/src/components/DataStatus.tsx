@@ -46,9 +46,9 @@ export function DataStatus({ locale, dict }: { locale: Locale; dict: Dictionary 
   const nextDue = data ? new Date(new Date(data.issued).getTime() + 7 * DAY).toISOString() : null;
 
   return (
-    <section aria-label={t.label} className="border-b border-line bg-surface px-4 py-1.5 text-xs text-ink-2">
-      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-4 gap-y-1">
-        <span className="font-semibold text-ink">{t.label}</span>
+    <section aria-label={t.label} className="text-sm">
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <span className="font-semibold">{t.label}</span>
         {data && (
           <>
             <span>
@@ -72,7 +72,7 @@ export function DataStatus({ locale, dict }: { locale: Locale; dict: Dictionary 
           </span>
         )}
         {offline && (
-          <span role="status" className="font-semibold" style={{ color: "var(--warning)" }}>
+          <span role="status" className="font-semibold">
             {t.offline}
           </span>
         )}

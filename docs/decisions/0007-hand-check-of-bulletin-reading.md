@@ -19,6 +19,8 @@ Reading every cell of 30 bulletins means about 4,700 numbers. A random sample gi
 
 **Entry.** Type each value exactly as printed: `1,234`, `12*` when the cell has a star, `Nil` or `-`.
 
+*Added 27 December 2026, before any cell was filled in:* `epinet hand-check-page` shows each bulletin's Table 1 beside its 20 blank cells in a local browser page and saves to the same sheet. The sample, the rules and the scoring are unchanged. The picture is cut at the same fixed place in every file, not where the reader found the table, and the page never loads what the program read. It refuses only entries that are not a number, `Nil` or `-`.
+
 **Scoring.** `epinet hand-check-score` compares the sheet with `weekly_cases.csv`:
 
 - A cell is correct only if both the number and the star match.

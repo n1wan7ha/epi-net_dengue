@@ -30,6 +30,7 @@
   "hospitals_note": ["The list may be incomplete. Call first if you can. This page works without internet. Data: © OpenStreetMap contributors, ODbL.", "ලැයිස්තුව අසම්පූර්ණ විය හැක. හැකි නම් පළමුව අමතන්න. මෙම පිටුව අන්තර්ජාලය නොමැතිව ක්‍රියා කරයි. දත්ත: © OpenStreetMap දායකයෝ, ODbL.", "பட்டியல் முழுமையற்றதாக இருக்கலாம். முடிந்தால் முதலில் அழைக்கவும். இந்தப் பக்கம் இணையம் இல்லாமலும் இயங்கும். தரவு: © OpenStreetMap பங்களிப்பாளர்கள், ODbL."],
   "show_all": ["Show all {n1}", "සියල්ල පෙන්වන්න ({n1})", "அனைத்தையும் காட்டு ({n1})"],
   "widget_name": ["Dengue level this week", "මේ සතියේ ඩෙංගු මට්ටම", "இந்த வார டெங்கு நிலை"],
+  "widget_add": ["Put the level on my home screen", "මට්ටම මගේ මුල් තිරයට එක් කරන්න", "நிலையை எனது முகப்புத் திரையில் சேர்"],
   "widget_cleared": ["{n1} of 6 cleared in your garden", "ගෙවත්තේ 6න් {n1}ක් ඉවත් කළා", "தோட்டத்தில் 6 இல் {n1} அகற்றப்பட்டது"],
   "widget_empty": ["Open the app to see your district", "ඔබේ දිස්ත්‍රික්කය බැලීමට යෙදුම විවෘත කරන්න", "உங்கள் மாவட்டத்தைப் பார்க்க செயலியைத் திறக்கவும்"],
   "save": ["Save", "සුරකින්න", "சேமி"],

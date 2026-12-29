@@ -37,11 +37,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import lk.epinet.dengue.LevelWidget
 import lk.epinet.dengue.Mine
 import lk.epinet.dengue.R
 import lk.epinet.dengue.today
@@ -92,6 +94,14 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
             Setting(stringResource(R.string.up_title), stringResource(R.string.up_help), mine.levelUp) { on -> change { it.copy(levelUp = on) } }
             Setting(stringResource(R.string.rain_title), stringResource(R.string.rain_help), mine.rain) { on -> change { it.copy(rain = on) } }
             Text(stringResource(R.string.clean_intro))
+            val context = LocalContext.current
+            // Looked up again each time the app comes back to the front, so the button goes once the widget is placed.
+            var offer by remember { mutableStateOf(false) }
+            LifecycleResumeEffect(Unit) {
+                offer = LevelWidget.canAdd(context)
+                onPauseOrDispose { }
+            }
+            if (offer) PlainButton(stringResource(R.string.widget_add)) { LevelWidget.add(context) }
         }
     }
     if (setting) {

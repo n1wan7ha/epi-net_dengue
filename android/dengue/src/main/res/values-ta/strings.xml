@@ -70,6 +70,7 @@
     <string name="hospitals_note">பட்டியல் முழுமையற்றதாக இருக்கலாம். முடிந்தால் முதலில் அழைக்கவும். இந்தப் பக்கம் இணையம் இல்லாமலும் இயங்கும். தரவு: © OpenStreetMap பங்களிப்பாளர்கள், ODbL.</string>
     <string name="show_all">அனைத்தையும் காட்டு (%1$d)</string>
     <string name="widget_name">இந்த வார டெங்கு நிலை</string>
+    <string name="widget_add">நிலையை எனது முகப்புத் திரையில் சேர்</string>
     <string name="widget_cleared">தோட்டத்தில் 6 இல் %1$d அகற்றப்பட்டது</string>
     <string name="widget_empty">உங்கள் மாவட்டத்தைப் பார்க்க செயலியைத் திறக்கவும்</string>
     <string name="save">சேமி</string>

@@ -70,6 +70,7 @@
     <string name="hospitals_note">ලැයිස්තුව අසම්පූර්ණ විය හැක. හැකි නම් පළමුව අමතන්න. මෙම පිටුව අන්තර්ජාලය නොමැතිව ක්‍රියා කරයි. දත්ත: © OpenStreetMap දායකයෝ, ODbL.</string>
     <string name="show_all">සියල්ල පෙන්වන්න (%1$d)</string>
     <string name="widget_name">මේ සතියේ ඩෙංගු මට්ටම</string>
+    <string name="widget_add">මට්ටම මගේ මුල් තිරයට එක් කරන්න</string>
     <string name="widget_cleared">ගෙවත්තේ 6න් %1$dක් ඉවත් කළා</string>
     <string name="widget_empty">ඔබේ දිස්ත්‍රික්කය බැලීමට යෙදුම විවෘත කරන්න</string>
     <string name="save">සුරකින්න</string>

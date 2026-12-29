@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 
@@ -21,6 +22,18 @@ class LevelWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(context, LevelWidget::class.java))
             if (ids.isNotEmpty()) manager.updateAppWidget(ids, draw(context))
+        }
+
+        /** Whether to offer the widget: the launcher can place it, and it is not there yet. */
+        fun canAdd(context: Context): Boolean {
+            val manager = AppWidgetManager.getInstance(context) ?: return false
+            return manager.isRequestPinAppWidgetSupported && manager.getAppWidgetIds(ComponentName(context, LevelWidget::class.java)).isEmpty()
+        }
+
+        /** Android asks the person first, and shows them the real widget. */
+        fun add(context: Context) {
+            val preview = Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, draw(context)) }
+            AppWidgetManager.getInstance(context)?.requestPinAppWidget(ComponentName(context, LevelWidget::class.java), preview, null)
         }
 
         private fun draw(base: Context): RemoteViews {

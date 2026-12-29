@@ -4,7 +4,7 @@
     <string name="say_none">There is no forecast for %1$s %2$s</string>
     <string name="in_this_week">this week</string>
     <string name="this_week">This week</string>
-    <string name="likely">Most likely %1$s reported cases in the whole district. The real count should be between %2$s and %3$s 8 times out of 10 (80%% range).</string>
+    <string name="likely">Most likely %1$s reported cases in the whole district. 8 times out of 10, the real count should be between %2$s and %3$s (80%% range).</string>
     <string name="ended">The newest forecast weeks are over and a new forecast is late. Please come back soon.</string>
     <string name="tap_start">Tap everything in the garden that can hold water. Then walk round your own.</string>
     <string name="tap_some">%1$s of 6 cleared. Next: %2$s.</string>
@@ -70,6 +70,7 @@
     <string name="hospitals_note">The list may be incomplete. Call first if you can. This page works without internet. Data: © OpenStreetMap contributors, ODbL.</string>
     <string name="show_all">Show all %1$d</string>
     <string name="widget_name">Dengue level this week</string>
+    <string name="widget_add">Put the level on my home screen</string>
     <string name="widget_cleared">%1$d of 6 cleared in your garden</string>
     <string name="widget_empty">Open the app to see your district</string>
     <string name="save">Save</string>

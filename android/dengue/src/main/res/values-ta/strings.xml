@@ -72,6 +72,8 @@
     <string name="widget_name">இந்த வார டெங்கு நிலை</string>
     <string name="widget_add">நிலையை எனது முகப்புத் திரையில் சேர்</string>
     <string name="widget_cleared">தோட்டத்தில் 6 இல் %1$d அகற்றப்பட்டது</string>
+    <string name="widget_start">நீரை அகற்றியதும் ஒவ்வொன்றையும் தட்டவும்.</string>
+    <string name="widget_done">%1$s: அகற்றப்பட்டது</string>
     <string name="widget_empty">உங்கள் மாவட்டத்தைப் பார்க்க செயலியைத் திறக்கவும்</string>
     <string name="save">சேமி</string>
     <string name="cancel">ரத்து</string>
@@ -128,6 +130,12 @@
         <item>பாடசாலை</item>
         <item>பயணம்</item>
         <item>குடும்பம்</item>
+    </string-array>
+    <string-array name="tips">
+        <item>6உம் அகற்றப்பட்டன. மழைக்குப் பின் புதிதாகத் தேங்கிய நீரைத் தேடவும்.</item>
+        <item>6உம் அகற்றப்பட்டன. அதிகாலையிலும் பிற்பகலிலும் கைகளையும் கால்களையும் மூடவும்.</item>
+        <item>6உம் அகற்றப்பட்டன. 2 நாட்களுக்கு மேல் காய்ச்சலா? மருத்துவரை அணுகவும்.</item>
+        <item>6உம் அகற்றப்பட்டன. அயலவருக்கும் சரிபார்க்க நினைவூட்டவும்.</item>
     </string-array>
     <string-array name="warnings">
         <item>சூறாவளி அல்லது தாழமுக்கம்</item>

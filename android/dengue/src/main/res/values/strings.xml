@@ -72,6 +72,8 @@
     <string name="widget_name">Dengue level this week</string>
     <string name="widget_add">Put the level on my home screen</string>
     <string name="widget_cleared">%1$d of 6 cleared in your garden</string>
+    <string name="widget_start">Tap each thing once its water is gone.</string>
+    <string name="widget_done">%1$s: cleared</string>
     <string name="widget_empty">Open the app to see your district</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
@@ -128,6 +130,12 @@
         <item>School</item>
         <item>Trip</item>
         <item>Family</item>
+    </string-array>
+    <string-array name="tips">
+        <item>All 6 cleared. After rain, look for new water.</item>
+        <item>All 6 cleared. Cover arms and legs in the early morning and late afternoon.</item>
+        <item>All 6 cleared. A fever for more than 2 days? See a doctor.</item>
+        <item>All 6 cleared. Remind a neighbour to check too.</item>
     </string-array>
     <string-array name="warnings">
         <item>Cyclone or low-pressure system</item>

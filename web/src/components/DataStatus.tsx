@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ALERTS_URL, type Alerts, load, loadForecast, type SiteData } from "@/lib/data";
+import { ALERTS_URL, type Alerts, load, loadForecast, nextDue, type SiteData } from "@/lib/data";
 import { type Dictionary, type Locale, formatDate, formatDateTime } from "@/lib/i18n";
-
-const DAY = 86_400_000;
 
 /** "3 hours ago", "2 days ago" in the reader's language. */
 function ago(iso: string, now: number, locale: Locale): string {
@@ -43,7 +41,7 @@ export function DataStatus({ locale, dict }: { locale: Locale; dict: Dictionary 
   }, []);
 
   if (!data && !alerts && !offline) return null;
-  const nextDue = data ? new Date(new Date(data.issued).getTime() + 7 * DAY).toISOString() : null;
+  const due = data ? nextDue(data.issued) : null;
 
   return (
     <section aria-label={t.label} className="text-sm">
@@ -66,9 +64,9 @@ export function DataStatus({ locale, dict }: { locale: Locale; dict: Dictionary 
             {ago(alerts.checked, now, locale)})
           </span>
         )}
-        {nextDue && (
+        {due && (
           <span>
-            {t.next}: <time dateTime={nextDue}>{formatDate(nextDue, locale)}</time>
+            {t.next}: <time dateTime={due}>{formatDate(due, locale)}</time>
           </span>
         )}
         {offline && (

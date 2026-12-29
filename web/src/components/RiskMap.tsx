@@ -29,11 +29,13 @@ interface Props {
 /** The 25 districts coloured by the chance of an outbreak in one forecast week. */
 export function RiskMap({ shapes, districts, step, selected, onSelect, locale, bands, noData, title }: Props) {
   const [hover, setHover] = useState<string | null>(null);
+  const [keyed, setKeyed] = useState(false);
   const paths = useMemo(() => {
     const projection = geoMercator().fitSize([WIDTH, HEIGHT], shapes);
     const path = geoPath(projection);
     return shapes.features.map((f) => ({ code: f.properties.code, d: path(f) ?? "" }));
   }, [shapes]);
+  const outline = (code: string) => paths.find((p) => p.code === code)?.d;
   const byCode = new Map(districts.map((d) => [d.code, d]));
 
   function describe(code: string) {
@@ -53,29 +55,25 @@ export function RiskMap({ shapes, districts, step, selected, onSelect, locale, b
 
   const shown = hover ?? selected;
   const info = describe(shown);
-  // Draw the selected and hovered districts last, so their outline is not hidden.
-  const ordered = [...paths].sort(
-    (a, b) => Number(a.code === selected || a.code === hover) - Number(b.code === selected || b.code === hover),
-  );
 
   return (
     <figure className="m-0">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={title} className="h-auto w-full max-w-sm">
-        {ordered.map(({ code, d }) => {
+        {paths.map(({ code, d }) => {
           const { level, name, label } = describe(code);
-          const active = code === selected;
           return (
             <path
               key={code}
               d={d}
               role="button"
               tabIndex={0}
-              aria-pressed={active}
+              aria-pressed={code === selected}
               aria-label={`${name}: ${label}`}
               fill={level === null ? "var(--no-data)" : BAND_COLOURS[level]}
-              stroke={active || code === hover ? "var(--ink)" : "var(--map-line)"}
-              strokeWidth={active ? 3.5 : code === hover ? 2 : 0.7}
-              className="cursor-pointer outline-none focus-visible:stroke-[var(--focus)] focus-visible:stroke-[3]"
+              stroke="var(--map-line)"
+              strokeWidth={0.7}
+              className="cursor-pointer"
+              style={{ outline: "none" }}
               onClick={() => onSelect(code)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -85,11 +83,22 @@ export function RiskMap({ shapes, districts, step, selected, onSelect, locale, b
               }}
               onPointerEnter={() => setHover(code)}
               onPointerLeave={() => setHover(null)}
-              onFocus={() => setHover(code)}
-              onBlur={() => setHover(null)}
+              onFocus={(e) => {
+                setHover(code);
+                setKeyed(e.currentTarget.matches(":focus-visible"));
+              }}
+              onBlur={() => {
+                setHover(null);
+                setKeyed(false);
+              }}
             />
           );
         })}
+        {/* Outlines go on top. The districts keep their order: moving the focused one would break the Tab key. */}
+        <g aria-hidden="true" fill="none" pointerEvents="none" strokeLinejoin="round">
+          <path d={outline(selected)} stroke="var(--ink)" strokeWidth={3.5} />
+          {hover && <path d={outline(hover)} stroke={keyed ? "var(--focus)" : "var(--ink)"} strokeWidth={keyed ? 4 : 2} />}
+        </g>
       </svg>
       <figcaption aria-live="polite" className="mt-1 text-sm">
         <span className="font-semibold">{info.name}</span>: {info.label}

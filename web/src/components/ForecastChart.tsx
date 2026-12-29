@@ -165,6 +165,7 @@ export function ForecastChart({ district, today, locale, text }: { district: Dis
       </ul>
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer">{text.table}</summary>
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={text.table}>
         <table className="tabular mt-2 w-full text-left">
           <thead>
             <tr className="border-b border-line">
@@ -192,6 +193,7 @@ export function ForecastChart({ district, today, locale, text }: { district: Dis
             ))}
           </tbody>
         </table>
+        </div>
       </details>
     </figure>
   );

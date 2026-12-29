@@ -40,6 +40,7 @@ Every statement of fact on the public site must point to code, a test or a resul
 | The chance of it | `reporting.chance_above`, read from the forecast's quantiles | Brier score 0.160 against 0.271 for last year's numbers, 2020-2025 | Proven. It is about the district's count, not about one person |
 | Low, moderate, high, very high at 25%, 50% and 75% | `web/src/lib/data.ts`, `band` | `web/tests/forecast.test.ts` | Our own labels, not an official alert |
 | "Why this forecast?" | `explain.py`, `drivers.py` (SHAP) | `test_explain.py`, `test_drivers.py`: the parts add up to the forecast | Proven. It explains the model, not the cause of dengue |
+| Dates, next forecast and model version in "About this data" and in the shared message | `web/src/components/AboutData.tsx`, `web/src/lib/share.ts`, read from the forecast file | `web/tests/forecast.test.ts` | Proven |
 
 ## Health, warnings and privacy
 
@@ -48,7 +49,7 @@ Every statement of fact on the public site must point to code, a test or a resul
 | Fever advice and danger signs | World Health Organization, dengue fact sheet; National Dengue Guidelines for adults (2024), pages 14-16 | Partly: a doctor or nurse has not checked our wording yet. The fever page says so |
 | Sinhala and Tamil texts | Drafts | Partly: fluent speakers have not checked them yet. Every page says so |
 | Weather warnings come from the Disaster Management Centre | `ingest/dmc.py`, checked from GitHub on a schedule | Proven. The site shows the issue time and links the official document. It shows warnings of the last 24 hours, because the documents do not give an end time in a form we can read |
-| Hospital list | OpenStreetMap, `ingest/hospitals.py` | Partly: it may be incomplete. The site says so |
+| Hospital list | OpenStreetMap, `ingest/hospitals.py` | Partly: it may be incomplete. The site says so, and shows the date the list was saved |
 | No accounts, no cookies, no tracking; location stays on the device | `web/src/lib/mine.ts`, `web/src/lib/district.ts`; the security policy in `web/next.config.ts` allows data only from this site and GitHub | Proven: seen in a browser on 29 December 2026, no cookies and only those two addresses |
 | Opens without a connection | `web/public/sw.js` | Proven: tested offline on 30 December 2026 |
 

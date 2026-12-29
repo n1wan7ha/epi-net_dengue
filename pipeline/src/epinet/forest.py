@@ -134,22 +134,28 @@ class Forest:
         calibration: Calibration = "district",
         without: str | None = None,
         target: Literal["growth", "rate"] = "growth",
+        indices: bool = False,
     ) -> None:
         """`without` is "climate" or "neighbours", for the ablations.
 
         `target="rate"` is the original target of the plan (change 4), a
         sensitivity check: the forest predicts the rate itself.
+        `indices` adds the 3 ocean index inputs (change 14).
         """
         self.min_leaf = min_leaf
         self.share = share
         self.calibration = calibration
         self.columns = _kept_columns(without)
+        self.indices = indices
+        if indices:
+            self.columns += [len(features.NAMES) + i for i in range(len(features.INDEX_NAMES))]
         suffix = "" if calibration == "district" else f"-{calibration}"
         suffix += f"-no-{without}" if without else ""
         suffix += "-rate" if target == "rate" else ""
+        suffix += "-indices" if indices else ""
         self.target = target
         self.name = f"forest-{min_leaf}-{share}{suffix}"
-        self.training = TrainingRows()
+        self.training = TrainingRows(with_indices=indices)
         self.fits: dict[int, tuple[RandomForestQuantileRegressor, Floats]] = {}
         self.fitted: datetime | None = None
         self.past: dict[int, Past] = {}
@@ -161,7 +167,7 @@ class Forest:
         result = []
         for step in steps:
             forest, fill = self.fits[step]
-            current = _current(past, when, step)
+            current = _current(past, when, step, with_indices=self.indices)
             chosen = current.inputs[:, self.columns]
             inputs = np.where(np.isfinite(chosen), chosen, fill)
             predicted = np.asarray(forest.predict(inputs, quantiles=list(QUANTILES)))

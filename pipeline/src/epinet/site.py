@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -118,6 +118,47 @@ def build(data: Data, rows: list[dict[str, str]]) -> dict[str, Any]:
         "newest_official_week_end": data.calendar.days(newest)[1].isoformat(),
         "districts": out,
     }
+
+
+def problems(content: dict[str, Any]) -> list[str]:
+    """What is wrong with a data file. An empty list means it may be published.
+
+    The numbers are only checked, never corrected (docs/decisions/0002).
+    """
+    found: list[str] = []
+    codes = [d["code"] for d in content["districts"]]
+    if sorted(codes) != sorted(info.code for info in districts().values()):
+        found.append(f"expected each of the {len(DISTRICTS)} districts once, found {len(codes)}")
+    newest = date.fromisoformat(content["newest_official_week_end"])
+    if newest >= datetime.fromisoformat(content["issued"]).date():
+        found.append("the newest official week ends after the forecast was issued")
+    steps = {tuple(f["step"] for f in d["forecast"]) for d in content["districts"]}
+    if len(steps) != 1 or not all(steps):
+        found.append("the districts do not have the same forecast weeks")
+
+    for d in content["districts"]:
+        name = d["name"]["en"]
+        counts = [o["cases"] for o in d["official"] if o["cases"] is not None]
+        if any(c < 0 for c in counts):
+            found.append(f"{name}: an official count is below zero")
+        if d["official"] and d["official"][-1]["week_end"] != newest.isoformat():
+            found.append(f"{name}: official counts do not end at the newest official week")
+        end = newest
+        for f in d["forecast"]:
+            where = f"{name}, week ending {f['week_end']}"
+            start = end + timedelta(days=1)
+            end = date.fromisoformat(f["week_end"])
+            if date.fromisoformat(f["week_start"]) != start or end - start != timedelta(days=6):
+                found.append(f"{where}: does not follow the week before it")
+            cases = np.array(f["cases"], dtype=float)
+            if len(cases) != len(QUANTILES) or not np.isfinite(cases).all():
+                found.append(f"{where}: a forecast value is missing")
+            elif cases[0] < 0 or (np.diff(cases) < 0).any():
+                found.append(f"{where}: the ranges are out of order or below zero")
+            chance = f["outbreak_chance"]
+            if chance is not None and not 0 <= chance <= 1:
+                found.append(f"{where}: the chance is not between 0 and 1")
+    return found
 
 
 def write(path: Path, content: dict[str, Any]) -> None:

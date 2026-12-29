@@ -18,13 +18,15 @@ import numpy as np
 
 from epinet.features import rate
 from epinet.scoring import QUANTILES, RANGES, check_quantiles, covered, wis
-from epinet.vintages import DISTRICTS, FIRST_BULLETIN_WEEK, Data, Floats
+from epinet.vintages import DISTRICTS, FIRST_BULLETIN_WEEK, Data, Delay, Floats
 
 STEPS = tuple(range(1, 8))
 PRIMARY_STEP = 6
 PERIODS = {
     "tuning": (date(2014, 1, 1), date(2019, 12, 31)),
     "development": (date(2020, 1, 1), date(2025, 12, 31)),
+    # The last 52 development weeks again, to practise the final test (final_test.py).
+    "rehearsal": (date(2025, 1, 1), date(2025, 12, 31)),
     "holdout": (FIRST_BULLETIN_WEEK, date(2026, 12, 27)),
 }
 
@@ -187,6 +189,14 @@ def summarise(forecasts: Forecasts, truth: Floats, scale: Floats | None = None) 
             )
         )
     return results
+
+
+def file_name(
+    model: str, delay: Delay, period: str, steps: Sequence[int] = STEPS, variant: str | None = None
+) -> str:
+    only = "" if tuple(steps) == STEPS else "-step" + "-".join(map(str, steps))
+    kind = f"-{variant}" if variant else ""
+    return f"{model}-{delay.name.lower()}-{period}{only}{kind}.csv"
 
 
 def write(path: Path, forecasts: Forecasts, data: Data) -> None:

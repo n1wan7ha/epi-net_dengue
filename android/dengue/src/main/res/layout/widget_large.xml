@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large: big pictures with their names fill the space. Every picture is a button; LevelWidget names it.
+     Launchers cannot put a picture inside a text at the size of its cell, so each cell has two views. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_none"
+    android:orientation="vertical"
+    android:padding="18dp"
+    tools:ignore="ContentDescription,UseCompoundDrawables">
+
+    <TextView
+        android:id="@+id/place"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/ink"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/level"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textStyle="bold"
+        android:textColor="@color/ink"
+        android:textSize="34sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <LinearLayout style="@style/WidgetCell">
+            <ImageView android:id="@+id/item0" style="@style/WidgetTile.Large" />
+            <TextView android:id="@+id/name0" style="@style/WidgetName" />
+        </LinearLayout>
+        <LinearLayout style="@style/WidgetCell">
+            <ImageView android:id="@+id/item1" style="@style/WidgetTile.Large" />
+            <TextView android:id="@+id/name1" style="@style/WidgetName" />
+        </LinearLayout>
+        <LinearLayout style="@style/WidgetCell">
+            <ImageView android:id="@+id/item2" style="@style/WidgetTile.Large" />
+            <TextView android:id="@+id/name2" style="@style/WidgetName" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <LinearLayout style="@style/WidgetCell">
+            <ImageView android:id="@+id/item3" style="@style/WidgetTile.Large" />
+            <TextView android:id="@+id/name3" style="@style/WidgetName" />
+        </LinearLayout>
+        <LinearLayout style="@style/WidgetCell">
+            <ImageView android:id="@+id/item4" style="@style/WidgetTile.Large" />
+            <TextView android:id="@+id/name4" style="@style/WidgetName" />
+        </LinearLayout>
+        <LinearLayout style="@style/WidgetCell">
+            <ImageView android:id="@+id/item5" style="@style/WidgetTile.Large" />
+            <TextView android:id="@+id/name5" style="@style/WidgetName" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/cleared"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:layout_marginTop="10dp"
+        android:textColor="@color/ink"
+        android:textSize="16sp" />
+
+</LinearLayout>

@@ -13,7 +13,9 @@ import lk.epinet.dengue.ui.Piece
 
 /** The garden's own drawings as round buttons: a widget can only show ready pictures. */
 object WidgetArt {
+    /** The drawing is 132 wide; pictures are made twice as large so they stay sharp on a large widget. */
     private const val SIZE = 132
+    private const val SHARP = 2
     private const val WATER = 0xFF2B8FC0
 
     // The gutter is a thin line without a piece of roof above it.
@@ -24,8 +26,8 @@ object WidgetArt {
     fun tile(item: Int, cleared: Boolean): Bitmap = done.getOrPut(item to cleared) { draw(item, cleared) }
 
     private fun draw(item: Int, cleared: Boolean): Bitmap {
-        val bitmap = createBitmap(SIZE, SIZE)
-        val canvas = Canvas(bitmap)
+        val bitmap = createBitmap(SIZE * SHARP, SIZE * SHARP)
+        val canvas = Canvas(bitmap).apply { scale(SHARP.toFloat(), SHARP.toFloat()) }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val middle = SIZE / 2f
         paint.color = if (cleared) 0xFF1F5B43.toInt() else 0xFFFFF6DC.toInt()

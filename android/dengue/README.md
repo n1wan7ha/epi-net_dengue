@@ -57,9 +57,9 @@ Samsung Galaxy Note 10+ (SM-N975U, Android 12), debug build:
 | Level went up (older levels written into the saved settings) | One message naming both places |
 | Weekly reminder with the app closed | Arrived within a minute of the set time and set the next week's |
 
-The widget was tested on the phone at 3 x 2: ticking, undoing, the same list in the app, the tip when all six are done, and opening Clean-up. At 4 columns and full height it shows the large layout, with bigger pictures and their names.
+The widget was tested on the phone at 3 x 2: ticking, undoing, the same list in the app, the tip when all six are done, and opening Clean-up. At 4 columns it was seen in three heights: one row (bars only), two rows (six pictures in one line) and four rows (large pictures with their names).
 
-Not tested: the smallest widget (bars only) on a phone, the rain message with a real warning, and the notification question of Android 13 and newer.
+Not tested: the rain message with a real warning, and the notification question of Android 13 and newer.
 
 ## Licences
 

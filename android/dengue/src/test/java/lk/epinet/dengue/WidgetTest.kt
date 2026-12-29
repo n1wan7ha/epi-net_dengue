@@ -9,6 +9,8 @@ class WidgetTest {
     fun theShapeFitsTheSpace() {
         assertEquals(WidgetShape.WIDE, WidgetShape.of(0, 0)) // not known yet
         assertEquals(WidgetShape.WIDE, WidgetShape.of(320, 195))
+        assertEquals(WidgetShape.LARGE, WidgetShape.of(373, 523)) // 4 x 4 on a Galaxy Note 10+
+        assertEquals(WidgetShape.SQUARE, WidgetShape.of(277, 256)) // 3 x 2 on the same phone
         assertEquals(WidgetShape.SQUARE, WidgetShape.of(210, 195))
         assertEquals(WidgetShape.SMALL, WidgetShape.of(210, 90))
         assertEquals(WidgetShape.SMALL, WidgetShape.of(320, 90))

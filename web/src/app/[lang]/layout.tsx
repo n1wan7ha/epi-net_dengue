@@ -86,9 +86,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
         </header>
         <AlertStrip locale={lang} dict={dict} />
         {dict.footer.review && (
-          <p role="note" className="bg-surface px-4 py-2 text-center text-sm text-ink-2">
-            {dict.footer.review}
-          </p>
+          <aside className="bg-surface px-4 py-2 text-center text-sm text-ink-2">{dict.footer.review}</aside>
         )}
         <main id="content" className="w-full flex-1">
           {children}

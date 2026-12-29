@@ -6,6 +6,7 @@ Run after changing any of them: python android/dengue/tools/from_site.py
 
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +29,7 @@ ONE = {
     "too_low": ("now.tooLow",),
     "choose": ("hospitals.choose",),
     "share_tip": ("now.shareTip",),
+    "share_numbers": ("now.shareNumbers", "days", "n", "low", "high", "date"),
     "more_data": ("now.moreData",),
     "not_safe": ("now.notSafe",),
     "todo_high": ("now.todoHigh", "place"),
@@ -43,6 +45,7 @@ ONE = {
     "clean_intro": ("clean.intro",),
     "fever_note": ("fever.notDiagnosis",),
     "fever_review": ("fever.review",),
+    "hospitals_saved": ("hospitals.asOf",),
     "call": ("fever.call",),
     "call_help": ("fever.callHelp",),
     "danger_title": ("safety.warningTitle",),
@@ -56,6 +59,7 @@ ONE = {
     "loading": ("home.loading",),
 }
 LISTS = {
+    "months": "months",
     "levels": "now.levels",
     "say": "now.say",
     "items": "now.items",
@@ -86,6 +90,7 @@ def xml(text):
 def main():
     own = json.loads((HERE / "app_text.json").read_text(encoding="utf-8"))
     own_lists = json.loads((HERE / "app_lists.json").read_text(encoding="utf-8"))
+    hospitals = json.loads((ROOT / "web/public/data/hospitals.json").read_text(encoding="utf-8"))
     for i, (language, folder) in enumerate(
         (("en", "values"), ("si", "values-si"), ("ta", "values-ta"))
     ):
@@ -93,6 +98,11 @@ def main():
             (ROOT / f"web/src/dictionaries/{language}.json").read_text(encoding="utf-8")
         )
         d["footer"].setdefault("review", "")
+        # The app carries the same hospital list as the site, so the date is known here.
+        saved = date.fromisoformat(hospitals["osm_base"][:10])
+        name = d["months"][saved.month - 1]
+        day = f"{saved.year} {name} {saved.day}" if language == "si" else f"{saved.day} {name} {saved.year}"
+        d["hospitals"]["asOf"] = d["hospitals"]["asOf"].replace("{date}", day)
         out = ["<!-- Made by tools/from_site.py. Change the text there, not here. -->", "<resources>"]
         for name, (path, *names) in ONE.items():
             out.append(f'    <string name="{name}">{xml(number(find(d, path), names))}</string>')

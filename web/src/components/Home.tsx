@@ -7,6 +7,8 @@ import { findDistrict, type Shapes } from "@/lib/district";
 import { type Dictionary, type Locale, formatChance, formatDate, formatNumber, formatShortDate, formatWeek } from "@/lib/i18n";
 import { levelStyle, oftenTooLow, openWeeks, startWeek, weeksAhead } from "@/lib/level";
 import { change, useMine } from "@/lib/mine";
+import { shareText } from "@/lib/share";
+import { AboutData } from "./AboutData";
 import { Badge } from "./Badge";
 import { Freshness, LoadFailed } from "./Freshness";
 import { Garden, GardenProgress } from "./Garden";
@@ -14,7 +16,6 @@ import { MyPlaces } from "./MyPlaces";
 import { RiskMap } from "./RiskMap";
 import { Why } from "./Why";
 
-const SITE = "https://epi-net-dengue.vercel.app";
 type Status = "idle" | "locating" | "denied" | "unavailable" | "outside" | "nearby";
 
 const PICTURES = [
@@ -150,6 +151,7 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
                     <div className="grid gap-2">
                       <Numbers district={district} week={week} locale={locale} dict={dict} />
                       <Why code={district.code} step={week.step} issued={data.issued} locale={locale} dict={dict} />
+                      <AboutData data={data} locale={locale} dict={dict} />
                     </div>
                   </>
                 ) : (
@@ -218,7 +220,7 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
                   className="btn"
                   rel="noopener"
                   target="_blank"
-                  href={`https://wa.me/?text=${encodeURIComponent(`${sentence}. ${t.shareTip} ${SITE}/${locale}/`)}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(shareText(sentence, week, data.made, locale, dict))}`}
                 >
                   {t.share}
                 </a>
@@ -314,9 +316,6 @@ function Numbers({ district, week, locale, dict }: { district: District; week: D
       <ul className="mt-1 space-y-1">
         {lines.map((line) => <li key={line}>{line}</li>)}
       </ul>
-      <p className="soft mt-2">
-        {t.pending} <Link href={`/${locale}/method/`} className="underline underline-offset-4">{dict.site.nav.method}</Link>
-      </p>
     </details>
   );
 }

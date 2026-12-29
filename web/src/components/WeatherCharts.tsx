@@ -25,7 +25,7 @@ export function WeatherCharts({ code, place, locale, dict }: { code: string; pla
       </div>
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer">{dict.home.table}</summary>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={dict.home.table}>
           <table className="tabular mt-2 w-full text-left">
             <thead>
               <tr className="border-b border-line align-bottom">

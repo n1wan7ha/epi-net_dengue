@@ -238,6 +238,7 @@
     "directions": "Directions (Google Maps)",
     "map": "Details (OpenStreetMap)",
     "note": "The list comes from OpenStreetMap and may be incomplete or out of date. Call the hospital before travelling if you can. In an emergency call 1990 (Suwa Seriya).",
+    "asOf": "List saved on {date}.",
     "credit": "Hospital data: OpenStreetMap contributors, ODbL."
   },
   "status": {
@@ -337,6 +338,7 @@
     "tooLow": "In our tests, forecasts for November to January and for April were too low more often than they should be. Keep clearing water even if a later week looks better.",
     "share": "Share on WhatsApp",
     "shareTip": "Empty standing water once a week. For fever, use only paracetamol.",
+    "shareNumbers": "Forecast for {days}: about {n} reported cases in the whole district, 80% range {low}–{high}. Made on {date}; it can be wrong.",
     "mapTitle": "Around the country",
     "mapHelp": "Choose a district to see its answer. Darker means more unusual for this time of year.",
     "moreData": "See the map and charts",
@@ -435,6 +437,12 @@
     "numbers": "Numbers to keep",
     "n1990": "Suwa Seriya ambulance",
     "n117": "Disaster Management Centre"
+  },
+  "about": {
+    "title": "About this data",
+    "made": "Forecast made on {date}. The next one is due on {next}.",
+    "model": "Model: EPI-NET quantile forest, version {v}.",
+    "proof": "Proof for each statement"
   },
   "why": {
     "title": "Why this forecast?",

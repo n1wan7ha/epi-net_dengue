@@ -79,7 +79,7 @@ fun FeverScreen(hospitals: List<Hospital>, districtName: String?, language: Stri
                     HorizontalDivider(color = c.line)
                 }
                 if (!all && hospitals.size > 5) PlainButton(stringResource(R.string.show_all, hospitals.size)) { all = true }
-                Soft(stringResource(R.string.hospitals_note))
+                Soft("${stringResource(R.string.hospitals_note)} ${stringResource(R.string.hospitals_saved)}")
             }
             Soft(stringResource(R.string.fever_note))
             Soft(stringResource(R.string.sources))

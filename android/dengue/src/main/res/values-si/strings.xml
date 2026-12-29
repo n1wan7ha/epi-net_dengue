@@ -14,6 +14,7 @@
     <string name="too_low">අපගේ පරීක්ෂණවලදී නොවැම්බර් සිට ජනවාරි දක්වා සහ අප්‍රේල් සඳහා පුරෝකථන, තිබිය යුතු වාරවලට වඩා අඩු අගයන් පෙන්වීය. පසු සතියක් හොඳින් පෙනුණත් ජලය ඉවත් කිරීම දිගටම කරන්න.</string>
     <string name="choose">දිස්ත්‍රික්කයක් තෝරන්න</string>
     <string name="share_tip">සතියකට වරක් එකතු වූ ජලය ඉවත් කරන්න. උණ සඳහා පැරසිටමෝල් පමණක් ගන්න.</string>
+    <string name="share_numbers">%1$s සඳහා පුරෝකථනය: මුළු දිස්ත්‍රික්කයේම වාර්තා වන රෝගීන් %2$sක් පමණ, 80%% පරාසය %3$s–%4$s. සැකසූ දිනය: %5$s. එය වැරදි විය හැක.</string>
     <string name="more_data">සිතියම සහ ප්‍රස්තාර බලන්න</string>
     <string name="not_safe">මෙය එක් එක් දිස්ත්‍රික්කය එහිම අතීත වසර සමඟ සසඳයි. මෙය ඔබේ පුද්ගලික අවදානම නොවන අතර, ස්ථානයක් ආරක්ෂිත යැයි මෙයින් කිව නොහැක.</string>
     <string name="todo_high">%1$s: මේ දේවල් 3 කරන්න</string>
@@ -29,6 +30,7 @@
     <string name="clean_intro">ඩෙංගු බෝ කරන මදුරුවන් බෝ වන්නේ පිරිසිදු එකතු වූ ජලයේය. නිවසේ, පාසලේ හෝ රැකියා ස්ථානයේ සතියකට වරක් මිනිත්තු 10ක් එම චක්‍රය බිඳ දමයි.</string>
     <string name="fever_note">මෙය සාමාන්‍ය උපදෙස් මිස රෝග විනිශ්චයක් නොවේ. ඔබ කනස්සල්ලෙන් සිටී නම් දැන්ම වෛද්‍යවරයෙකු හමුවන්න.</string>
     <string name="fever_review">මෙම උපදෙස් මෙම පිටුවේ සඳහන් නිල මූලාශ්‍රවලින් ගෙන ඇත. අපගේ වචන වෛද්‍යවරයෙකු හෝ හෙදියක විසින් තවම පරීක්ෂා කර නැත.</string>
+    <string name="hospitals_saved">ලැයිස්තුව සුරැකි දිනය: 2026 දෙසැ 26.</string>
     <string name="call">1990 අමතන්න</string>
     <string name="call_help">සුව සැරිය ගිලන් රථය, නොමිලේ</string>
     <string name="danger_title">මේවා දුටුවහොත් වහාම රෝහලට යන්න</string>
@@ -78,6 +80,20 @@
     <string name="widget_empty">ඔබේ දිස්ත්‍රික්කය බැලීමට යෙදුම විවෘත කරන්න</string>
     <string name="save">සුරකින්න</string>
     <string name="cancel">අවලංගු කරන්න</string>
+    <string-array name="months">
+        <item>ජන</item>
+        <item>පෙබ</item>
+        <item>මාර්තු</item>
+        <item>අප්‍රේල්</item>
+        <item>මැයි</item>
+        <item>ජූනි</item>
+        <item>ජූලි</item>
+        <item>අගෝ</item>
+        <item>සැප්</item>
+        <item>ඔක්</item>
+        <item>නොවැ</item>
+        <item>දෙසැ</item>
+    </string-array>
     <string-array name="levels">
         <item>අඩු</item>
         <item>මධ්‍යම</item>

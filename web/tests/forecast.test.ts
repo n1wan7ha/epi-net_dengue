@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { band, type Forecast, goodForecast, hasEnded, type SiteData, sriLankaToday } from "@/lib/data";
-import { formatChance, formatDate, formatDateTime, formatWeek } from "@/lib/i18n";
+import { band, type Forecast, goodForecast, hasEnded, nextDue, type SiteData, sriLankaToday } from "@/lib/data";
+import { formatChance, formatDate, formatDateTime, formatWeek, getDictionary, LOCALES } from "@/lib/i18n";
 import { oftenTooLow, openWeeks, startWeek, weeksAhead } from "@/lib/level";
+import { shareText } from "@/lib/share";
 
 const days: [string, string][] = [
   ["2026-12-21", "2026-12-27"],
@@ -90,4 +91,22 @@ describe("a damaged forecast file is not shown", () => {
     spoil(f);
     expect(goodForecast(f)).toBe(false);
   });
+});
+
+describe("the shared message", () => {
+  test("carries its own dates, range and warning", () => {
+    expect(shareText("Dengue may be higher", forecast[1], "2026-12-29T13:53:45+00:00", "en", getDictionary("en"))).toBe(
+      "Dengue may be higher.\n" +
+        "Forecast for 28 Dec – 3 Jan: about 4 reported cases in the whole district, 80% range 2–6. Made on 29 Dec 2026; it can be wrong.\n" +
+        "Empty standing water once a week. For fever, use only paracetamol.\n" +
+        "https://epi-net-dengue.vercel.app/en/",
+    );
+  });
+  test.each(LOCALES)("has nothing left to fill in: %s", (locale) => {
+    expect(shareText("x", forecast[1], "2026-12-29", locale, getDictionary(locale))).not.toMatch(/[{}]|undefined|NaN/);
+  });
+});
+
+test("the next forecast is due a week after the last", () => {
+  expect(formatDate(nextDue("2026-12-29T06:30:00+00:00"), "en")).toBe("5 Jan 2027");
 });

@@ -147,4 +147,12 @@ class ModelTest {
         assertTrue(data.of("LKA.001.001").first().name.contains(Regex("National|Teaching")))
         assertFalse(data.of("LKA.001.002").any { it.name == "General" })
     }
+
+    @Test
+    fun datesUseOurOwnMonthNamesAndSriLankasDay() {
+        val months = Array(12) { "m${it + 1}" }
+        assertEquals("28 m12", shortDate("2026-12-28", "en", months))
+        assertEquals("m12 28", shortDate("2026-12-28", "si", months))
+        assertEquals("1 m1", shortDate("2026-12-31T19:00:00+00:00", "ta", months))
+    }
 }

@@ -21,6 +21,11 @@ export function hasEnded(weekEnd: string, today = sriLankaToday()): boolean {
   return weekEnd < today;
 }
 
+/** A new forecast is made every 7 days. */
+export function nextDue(issued: string): string {
+  return new Date(Date.parse(issued) + 7 * 86_400_000).toISOString();
+}
+
 export interface District {
   code: string;
   name: { en: string; si: string; ta: string };

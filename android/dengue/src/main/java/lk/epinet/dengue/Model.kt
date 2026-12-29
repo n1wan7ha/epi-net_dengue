@@ -5,6 +5,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.TemporalAdjusters
@@ -185,6 +186,16 @@ fun nextReminder(now: ZonedDateTime, day: Int, hour: Int, minute: Int): ZonedDat
     val date = now.toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.of(day)))
     val due = date.atTime(LocalTime.of(hour, minute)).atZone(now.zone)
     return if (due > now) due else date.plusWeeks(1).atTime(LocalTime.of(hour, minute)).atZone(now.zone)
+}
+
+/**
+ * Day and month in Sri Lanka. The month names are our own, the same as on the website: Android
+ * versions do not agree on them, and new ones may write the traditional Sinhala months.
+ */
+fun shortDate(date: String, language: String, months: Array<String>): String {
+    val day = if (date.length > 10) OffsetDateTime.parse(date).atZoneSameInstant(COLOMBO).toLocalDate() else LocalDate.parse(date)
+    val month = months[day.monthValue - 1]
+    return if (language == "si") "$month ${day.dayOfMonth}" else "${day.dayOfMonth} $month"
 }
 
 /** Months in which our tests on 2020-2025 found the forecasts too low more often than they should be. */

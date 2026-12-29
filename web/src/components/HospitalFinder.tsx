@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { HOSPITALS_URL, type Hospital, type Hospitals, kilometres, load } from "@/lib/data";
-import { type Dictionary, type Locale, formatNumber } from "@/lib/i18n";
+import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i18n";
 
 const NEAREST = 5;
 
@@ -148,7 +148,9 @@ export function HospitalFinder({ locale, dict }: { locale: Locale; dict: Diction
           )}
         </>
       )}
-      <p className="mt-3 text-sm text-ink-2">{t.note}</p>
+      <p className="mt-3 text-sm text-ink-2">
+        {t.note} {data && t.asOf.replace("{date}", formatDate(data.osm_base, locale))}
+      </p>
       <p className="mt-1 text-xs text-ink-2">
         {t.credit}{" "}
         <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2" rel="noopener">

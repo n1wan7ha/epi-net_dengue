@@ -48,8 +48,6 @@ import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 import lk.epinet.dengue.Advisories
@@ -59,7 +57,9 @@ import lk.epinet.dengue.Mine
 import lk.epinet.dengue.Place
 import lk.epinet.dengue.R
 import lk.epinet.dengue.Site
+import lk.epinet.dengue.Week
 import lk.epinet.dengue.oftenTooLow
+import lk.epinet.dengue.shortDate
 import lk.epinet.dengue.today
 import lk.epinet.dengue.warningName
 
@@ -68,9 +68,6 @@ const val WEB = "https://epi-net-dengue.vercel.app"
 fun openWeb(context: Context, address: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, address.toUri())) }
 }
-
-private fun day(date: String, language: String): String =
-    (if (date.length > 10) OffsetDateTime.parse(date).atZoneSameInstant(COLOMBO).toLocalDate() else LocalDate.parse(date)).format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(language)))
 
 @Composable
 fun HomeScreen(
@@ -98,6 +95,9 @@ fun HomeScreen(
     }
     val number = remember(language) { NumberFormat.getIntegerInstance(Locale.forLanguageTag(language)) }
     fun n(value: Double) = number.format(value.roundToInt())
+    val months = stringArrayResource(R.array.months)
+    fun day(date: String) = shortDate(date, language, months)
+    fun days(w: Week) = "${day(w.start)} – ${day(w.end)}"
 
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Column(Modifier.background(c.sky).padding(16.dp, 12.dp, 16.dp, 20.dp), Arrangement.spacedBy(12.dp)) {
@@ -144,7 +144,7 @@ fun HomeScreen(
                             Modifier.fillMaxWidth().background(back, RoundedCornerShape(8.dp)).padding(12.dp, 9.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text("${day(w.start, language)} – ${day(w.end, language)}", color = ink)
+                            Text(days(w), color = ink)
                             Text(w.level?.let { levels[it] } ?: stringResource(R.string.no_forecast), color = ink, fontWeight = FontWeight.SemiBold)
                         }
                     }
@@ -168,14 +168,17 @@ fun HomeScreen(
             Places(mine, site, language, levels, today, change)
 
             val tip = stringResource(R.string.share_tip)
+            val numbers = week?.let {
+                stringResource(R.string.share_numbers, days(it), n(it.cases[3]), n(it.cases[1]), n(it.cases[5]), day(site.made))
+            }
             PlainButton(stringResource(R.string.share)) {
-                val text = "$sentence. $tip $WEB/$language/"
+                val text = listOfNotNull("$sentence.", numbers, tip, "$WEB/$language/").joinToString("\n")
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                 context.startActivity(Intent.createChooser(send, null))
             }
             PlainButton(stringResource(R.string.more_data)) { openWeb(context, "$WEB/$language/data/") }
             Soft(stringResource(R.string.not_safe))
-            Soft(stringResource(R.string.made, day(site.made, language)))
+            Soft(stringResource(R.string.made, day(site.made)))
         }
     }
 }

@@ -6,6 +6,7 @@ import type { Shapes } from "@/lib/district";
 import { type Dictionary, type Locale, formatDate, formatNumber, formatWeek } from "@/lib/i18n";
 import { oftenTooLow, startWeek, weeksAhead } from "@/lib/level";
 import { change as save, useMine } from "@/lib/mine";
+import { AboutData } from "./AboutData";
 import { Badge } from "./Badge";
 import { Freshness, LoadFailed } from "./Freshness";
 import { WeatherCharts } from "./WeatherCharts";
@@ -127,6 +128,7 @@ export function Dashboard({ locale, dict, first, madeAt }: { locale: Locale; dic
         <p className="mt-1 text-sm text-ink-2">{dict.now.pending}</p>
       </div>
       <Freshness issued={data.issued} now={now} locale={locale} dict={dict} />
+      <AboutData data={data} locale={locale} dict={dict} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={`${t.kpi.latestCases} [${b.official}]`} value={latest ? formatNumber(latest.cases, locale) : "–"} help={latest ? `${t.weekEnding} ${formatDate(latest.end, locale)}` : undefined} />

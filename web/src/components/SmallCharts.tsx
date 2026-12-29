@@ -80,6 +80,7 @@ export function NationalChart({
       </div>
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer">{text.table}</summary>
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={text.table}>
         <table className="tabular mt-2 w-full text-left">
           <thead>
             <tr className="border-b border-line">
@@ -96,6 +97,7 @@ export function NationalChart({
             ))}
           </tbody>
         </table>
+        </div>
       </details>
     </figure>
   );
@@ -182,7 +184,7 @@ export function Ranking({
               type="button"
               onClick={() => onSelect(d.code)}
               aria-pressed={d.code === selected}
-              className={`grid w-full grid-cols-[8rem_1fr_3rem] items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-[var(--grid)] ${d.code === selected ? "font-semibold" : ""}`}
+              className={`grid w-full grid-cols-[minmax(0,8rem)_minmax(0,1fr)_3rem] items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-[var(--grid)] ${d.code === selected ? "font-semibold" : ""}`}
             >
               <span className="truncate">{d.name[locale]}</span>
               <span className="h-2.5 rounded-sm bg-[var(--grid)]" aria-hidden="true">

@@ -14,6 +14,11 @@ export function openWeeks(forecast: Forecast[], today = sriLankaToday()): Foreca
   return forecast.filter((f) => f.week_end >= today);
 }
 
+/** The week both the home page and the map start with: the one that holds today. */
+export function startWeek(forecast: Forecast[], today = sriLankaToday()): Forecast {
+  return openWeeks(forecast, today)[0] ?? forecast[forecast.length - 1];
+}
+
 /** 0 for the week that holds today, 1 for the next one, and so on. */
 export function weeksAhead(f: Forecast, today = sriLankaToday()): number {
   if (f.week_start <= today) return 0;

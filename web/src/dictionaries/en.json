@@ -1,5 +1,19 @@
 {
   "language": "English",
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
   "site": {
     "name": "EPI-NET Dengue",
     "tagline": "Weekly dengue forecasts for Sri Lanka's 25 districts",

@@ -17,8 +17,8 @@ export function sriLankaToday(now = Date.now()): string {
 }
 
 /** A forecast week that is already over: its bulletin is simply not out yet. */
-export function hasEnded(weekEnd: string, now = Date.now()): boolean {
-  return weekEnd < sriLankaToday(now);
+export function hasEnded(weekEnd: string, today = sriLankaToday()): boolean {
+  return weekEnd < today;
 }
 
 export interface District {
@@ -80,6 +80,34 @@ export function band(chance: number | null | undefined): number | null {
 }
 
 export const MEDIAN = 3;
+export const DISTRICT_COUNT = 25;
+
+/**
+ * Whether a forecast file can be shown. `epinet site-data` makes the full check before it
+ * publishes; this one catches a file that was damaged or cut short on its way here.
+ */
+export function goodForecast(file: SiteData): boolean {
+  try {
+    const { districts, issued, newest_official_week_end: newest } = file;
+    const weeks = districts[0].forecast.map((f) => f.week_end).join();
+    return (
+      file.schema === 1 &&
+      Number.isFinite(Date.parse(issued)) &&
+      Number.isFinite(Date.parse(newest)) &&
+      new Set(districts.map((d) => d.code)).size === DISTRICT_COUNT &&
+      weeks !== "" &&
+      districts.every(
+        (d) =>
+          d.forecast.map((f) => f.week_end).join() === weeks &&
+          d.forecast.every(
+            (f) => f.cases.length === 7 && f.cases.every((c, i) => Number.isFinite(c) && c >= (f.cases[i - 1] ?? 0)),
+          ),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
 
 /** Severe-weather advisories saved by `epinet dmc-alerts` every 30 minutes (schema 1). */
 export interface Advisory {
@@ -141,25 +169,32 @@ export function kilometres(a: [number, number], b: [number, number]): number {
 /** Give up on a copy after this long, so a bad connection ends in a message and not in endless loading. */
 const WAIT_MS = 12_000;
 
+/** The newest forecast file, or its saved copy. A damaged file counts as not loaded. */
+export function loadForecast(): Promise<SiteData> {
+  return load<SiteData>([DATA_URL, "/data/latest.json"], goodForecast);
+}
+
 const loading = new Map<string, Promise<unknown>>();
 
-/** Fetch the first copy that loads. Parts of a page asking for the same file share one request. */
-export function load<T>(urls: string[]): Promise<T> {
+/** Fetch the first good copy. Parts of a page asking for the same file share one request. */
+export function load<T>(urls: string[], good: (file: T) => boolean = () => true): Promise<T> {
   const key = urls.join(" ");
   let pending = loading.get(key) as Promise<T> | undefined;
   if (!pending) {
-    pending = fetchFirst<T>(urls);
+    pending = fetchFirst<T>(urls, good);
     pending.catch(() => loading.delete(key));
     loading.set(key, pending);
   }
   return pending;
 }
 
-async function fetchFirst<T>(urls: string[]): Promise<T> {
+async function fetchFirst<T>(urls: string[], good: (file: T) => boolean): Promise<T> {
   for (const url of urls) {
     try {
       const response = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(WAIT_MS) });
-      if (response.ok) return (await response.json()) as T;
+      if (!response.ok) continue;
+      const file = (await response.json()) as T;
+      if (good(file)) return file;
     } catch {
       // try the next copy
     }

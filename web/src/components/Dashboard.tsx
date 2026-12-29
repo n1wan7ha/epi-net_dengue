@@ -1,15 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DATA_URL, hasEnded, load, type SiteData } from "@/lib/data";
+import { hasEnded, load, loadForecast, type SiteData, sriLankaToday } from "@/lib/data";
 import type { Shapes } from "@/lib/district";
-import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i18n";
+import { type Dictionary, type Locale, formatDate, formatNumber, formatWeek } from "@/lib/i18n";
+import { startWeek, weeksAhead } from "@/lib/level";
 import { change as save, useMine } from "@/lib/mine";
 import { Badge } from "./Badge";
 import { Freshness, LoadFailed } from "./Freshness";
 import { WeatherCharts } from "./WeatherCharts";
 import { ForecastChart } from "./ForecastChart";
-import { RiskMap } from "./RiskMap";
+import { MAP_SHAPE, RiskMap } from "./RiskMap";
 import { ChanceChart, NationalChart, Ranking } from "./SmallCharts";
 
 function Card({ title, badge, children }: { title: string; badge?: React.ReactNode; children: React.ReactNode }) {
@@ -33,27 +34,30 @@ function Kpi({ label, value, help }: { label: string; value: string; help?: stri
   );
 }
 
-export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function Dashboard({ locale, dict, first, madeAt }: { locale: Locale; dict: Dictionary; first: SiteData | null; madeAt: number }) {
   const t = dict.home;
   const b = dict.badges;
-  const [data, setData] = useState<SiteData | null>(null);
+  const [data, setData] = useState<SiteData | null>(first);
   const [shapes, setShapes] = useState<Shapes | null>(null);
   const [failed, setFailed] = useState(false);
   const { district: selected } = useMine();
   const setSelected = (code: string) => save({ district: code });
   const [step, setStep] = useState<number | null>(null);
 
-  const [now, setNow] = useState(0);
+  // As on the home page: the time the page was made, until the reader's own clock takes over.
+  const [now, setNow] = useState(madeAt);
+  const today = sriLankaToday(now);
 
   const refresh = useCallback(() => {
-    Promise.all([load<SiteData>([DATA_URL, "/data/latest.json"]), load<Shapes>(["/data/districts.geojson"])]).then(
-      ([newest, borders]) => {
-        setData(newest);
-        setShapes(borders);
-        setNow(Date.now());
-      },
-      () => setFailed(true),
-    );
+    const fail = () => {
+      setFailed(true);
+      setNow(Date.now());
+    };
+    loadForecast().then((newest) => {
+      setData(newest);
+      setNow(Date.now());
+    }, fail);
+    load<Shapes>(["/data/districts.geojson"]).then(setShapes, fail);
   }, []);
   useEffect(refresh, [refresh]);
 
@@ -68,13 +72,14 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
       .filter((w): w is { end: string; cases: number } => w !== null);
   }, [data]);
 
-  if (!data || !shapes) {
+  const again = <LoadFailed dict={dict} retry={() => { setFailed(false); refresh(); }} />;
+  if (!data) {
     return (
       <div className="grid gap-3">
         <h1 className="t1">{t.dataTitle}</h1>
         <p>{dict.site.tagline}</p>
         {failed ? (
-          <LoadFailed dict={dict} retry={() => { setFailed(false); refresh(); }} />
+          again
         ) : (
           <p aria-live="polite">{t.loading}</p>
         )}
@@ -83,15 +88,16 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
   }
 
   const forecasts = data.districts[0].forecast;
-  // By default show the first week that has not yet started on the issue day.
-  const firstFuture = forecasts.find((f) => new Date(`${f.week_start}T00:00:00+05:30`) > new Date(data.issued));
-  const shown = step ?? firstFuture?.step ?? forecasts[0].step;
+  const shown = step ?? startWeek(forecasts, today).step;
   const district = data.districts.find((d) => d.code === selected) ?? data.districts[0];
   const latest = national.at(-1);
   const before = national.at(-2);
   const change = latest && before && before.cases ? (latest.cases - before.cases) / before.cases : null;
   const veryHigh = data.districts.filter((d) => (d.forecast.find((f) => f.step === shown)?.outbreak_chance ?? 0) >= 0.75).length;
   const shownWeek = forecasts.find((f) => f.step === shown)!;
+  /** Each week by its days, and whether it is over (an estimate), now or next. */
+  const weekKind = (f: (typeof forecasts)[number]) =>
+    hasEnded(f.week_end, today) ? t.estimateShort : [dict.now.thisWeek, dict.now.nextWeek][weeksAhead(f, today)];
   const chartText = {
     title: t.forecastTitle,
     help: t.forecastHelp,
@@ -107,6 +113,7 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
     table: t.table,
     usual: t.usualColumn,
     estimate: t.estimate,
+    estimateShort: t.estimateShort,
   };
 
   return (
@@ -128,12 +135,12 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
           value={change === null ? "–" : `${change > 0 ? "+" : ""}${formatNumber(Math.round(change * 100), locale)}%`}
         />
         <Kpi label={`${t.kpi.highDistricts} [${b.forecast}]`} value={`${formatNumber(veryHigh, locale)} / 25`} help={t.kpi.highHelp} />
-        <Kpi label={t.kpi.weekShown} value={formatDate(shownWeek.week_end, locale)} help={t.weekOf} />
+        <Kpi label={t.kpi.weekShown} value={formatWeek(shownWeek, locale)} help={weekKind(shownWeek)} />
       </div>
 
       <fieldset className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3">
         <legend className="px-1 text-sm font-semibold">
-          {t.kpi.weekShown} ({t.weekOf})
+          {t.kpi.weekShown}
         </legend>
         {forecasts.map((f) => (
           <button
@@ -143,8 +150,8 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
             aria-pressed={f.step === shown}
             className={`rounded border px-2 py-1 text-sm ${f.step === shown ? "border-[var(--ink)] font-semibold" : "border-line"}`}
           >
-            {formatDate(f.week_end, locale)}
-            {hasEnded(f.week_end) && <span className="ml-1 text-xs text-ink-2">({t.estimateShort})</span>}
+            {formatWeek(f, locale)}
+            {weekKind(f) && <span className="block text-xs text-ink-2">{weekKind(f)}</span>}
           </button>
         ))}
       </fieldset>
@@ -153,7 +160,8 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
         <Card title={t.mapTitle} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>
           <p className="mb-1 text-sm text-ink-2">{t.mapHelp}</p>
           <p className="mb-2 text-sm font-medium">{t.notPersonal}</p>
-          <RiskMap
+          {!shapes && (failed ? again : <div aria-hidden="true" className="max-w-sm" style={{ aspectRatio: MAP_SHAPE }} />)}
+          {shapes && <RiskMap
             shapes={shapes}
             districts={data.districts}
             step={shown}
@@ -163,7 +171,7 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
             bands={t.bands}
             noData={t.noData}
             title={t.mapTitle}
-          />
+          />}
         </Card>
         <div className="space-y-4">
           <Card title={`${t.forecastTitle}: ${district.name[locale]}`} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>
@@ -183,7 +191,7 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
                   ))}
               </select>
             </label>
-            <ForecastChart district={district} locale={locale} text={chartText} />
+            <ForecastChart district={district} locale={locale} today={today} text={chartText} />
           </Card>
           <Card title={`${t.chanceTitle}: ${district.name[locale]}`} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>
             <ChanceChart district={district} locale={locale} title={t.chanceTitle} bands={t.bands} />
@@ -194,7 +202,7 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
       <WeatherCharts code={district.code} place={district.name[locale]} locale={locale} dict={dict} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={`${t.rankTitle} (${formatDate(shownWeek.week_end, locale)})`} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>
+        <Card title={`${t.rankTitle} (${formatWeek(shownWeek, locale)})`} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>
           <p className="mb-2 text-sm text-ink-2">{t.notPersonal}</p>
           <Ranking districts={data.districts} step={shown} locale={locale} selected={selected} onSelect={setSelected} bands={t.bands} noData={t.noData} />
         </Card>

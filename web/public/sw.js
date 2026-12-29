@@ -5,7 +5,7 @@
 // Pages and data: network first (fresh when online), the saved copy when not.
 // Built scripts (/_next/static, names change with content): saved copy first.
 
-const VERSION = "v7";
+const VERSION = "v8";
 const SHELL = `epinet-shell-${VERSION}`;
 // Not versioned, so the last good forecast survives a site update.
 const DATA = "epinet-data";
@@ -42,7 +42,7 @@ self.addEventListener("install", (event) => {
       await Promise.all(
         DATA_FILES.map((file) =>
           fetch(file, { cache: "no-cache" })
-            .then((response) => (response.ok ? data.put(file, response) : undefined))
+            .then(async (response) => ((await goodData(response)) ? data.put(file, response) : undefined))
             .catch(() => undefined),
         ),
       );
@@ -62,10 +62,22 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** A data file that is missing, cut short or not JSON must never replace the last good copy. */
+async function goodData(response) {
+  if (!response.ok) return false;
+  try {
+    const file = await response.clone().json();
+    return !response.url.endsWith("/latest.json") || file.districts?.length === 25;
+  } catch {
+    return false;
+  }
+}
+
 /** Try the network for a few seconds, then fall back to the saved copy; save fresh answers. */
 async function networkFirst(request, cacheName, key = request) {
   const cache = await caches.open(cacheName);
   const network = fetch(request).then(async (response) => {
+    if (cacheName === DATA && !(await goodData(response))) throw new Error("damaged data file");
     if (response.ok) await cache.put(key, response.clone());
     return response;
   });

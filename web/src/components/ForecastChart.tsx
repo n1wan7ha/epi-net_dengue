@@ -24,6 +24,7 @@ export interface ForecastText {
   table: string;
   usual: string;
   estimate: string;
+  estimateShort: string;
 }
 
 interface Point {
@@ -39,7 +40,7 @@ function niceMax(value: number): number {
 }
 
 /** Official weekly counts, then the forecast with its 50%, 80% and 95% ranges. */
-export function ForecastChart({ district, locale, text }: { district: District; locale: Locale; text: ForecastText }) {
+export function ForecastChart({ district, today, locale, text }: { district: District; today: string; locale: Locale; text: ForecastText }) {
   const [hover, setHover] = useState<number | null>(null);
   const points: Point[] = [
     ...district.official.slice(-OFFICIAL_WEEKS).map((o) => ({ end: o.week_end, official: o.cases })),
@@ -142,6 +143,7 @@ export function ForecastChart({ district, locale, text }: { district: District; 
           >
             <div className="font-semibold">
               {text.weekEnding} {formatDate(h.end, locale)}
+              {h.q && hasEnded(h.end, today) && ` (${text.estimateShort})`}
             </div>
             {h.q ? (
               <>
@@ -179,7 +181,7 @@ export function ForecastChart({ district, locale, text }: { district: District; 
               <tr key={p.end} className="border-b border-line">
                 <td className="py-1 pr-2">
                   {formatDate(p.end, locale)}
-                  {p.q && hasEnded(p.end) && <span className="block text-xs text-ink-2">{text.estimate}</span>}
+                  {p.q && hasEnded(p.end, today) && <span className="block text-xs text-ink-2">{text.estimate}</span>}
                 </td>
                 <td className="py-1 pr-2">{p.official != null ? fmt(p.official) : ""}</td>
                 <td className="py-1 pr-2">{p.q ? fmt(p.q[MEDIAN]) : ""}</td>

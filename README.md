@@ -46,7 +46,7 @@ uv run epinet hand-check-score  # compare their reading with the program's
 uv run pytest
 ```
 
-The rules for testing the forecasts are in the [analysis plan](docs/analysis-plan.md) (draft).
+The rules for testing the forecasts are in the [analysis plan](docs/analysis-plan.md), locked on 23 December 2026. The proof for each statement on the public site is in the [claims table](docs/claims.md).
 
 The hand check is described in [decision 0007](docs/decisions/0007-hand-check-of-bulletin-reading.md).
 

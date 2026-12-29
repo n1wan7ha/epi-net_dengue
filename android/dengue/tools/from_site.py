@@ -42,6 +42,7 @@ ONE = {
     "clean_title": ("clean.title",),
     "clean_intro": ("clean.intro",),
     "fever_note": ("fever.notDiagnosis",),
+    "fever_review": ("fever.review",),
     "call": ("fever.call",),
     "call_help": ("fever.callHelp",),
     "danger_title": ("safety.warningTitle",),

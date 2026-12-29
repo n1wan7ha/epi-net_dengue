@@ -22,5 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EPI-NET PHI"
-include(":app")
+rootProject.name = "EPI-NET"
+include(":app")     // PHI demo app, made-up data only
+include(":dengue")  // public app, real public forecasts

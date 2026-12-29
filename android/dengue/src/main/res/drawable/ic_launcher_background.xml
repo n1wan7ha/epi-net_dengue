@@ -1,0 +1,9 @@
+<!-- Drawn by web/brand/icon.py: change it there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:pathData="M0 0H512V512H0Z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="150" android:centerY="90" android:gradientRadius="520"><item android:offset="0" android:color="#FFFFE07A" /><item android:offset="0.45" android:color="#FFFFC02E" /><item android:offset="1" android:color="#FFF39A12" /></gradient></aapt:attr></path>
+    <group android:pivotX="262" android:pivotY="254" android:scaleX="0.58" android:scaleY="0.58" android:translateX="-6" android:translateY="2">
+        <path android:pathData="M72 404a190 190 0 1 0 380 0a190 190 0 1 0 -380 0" android:strokeColor="#FFFFFF" android:strokeAlpha="0.34" android:strokeWidth="34" />
+        <path android:pathData="M-23 404a285 285 0 1 0 570 0a285 285 0 1 0 -570 0" android:strokeColor="#FFFFFF" android:strokeAlpha="0.27" android:strokeWidth="34" />
+        <path android:pathData="M-123 404a385 385 0 1 0 770 0a385 385 0 1 0 -770 0" android:strokeColor="#FFFFFF" android:strokeAlpha="0.2" android:strokeWidth="34" />
+    </group>
+</vector>

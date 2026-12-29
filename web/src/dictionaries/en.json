@@ -265,7 +265,7 @@
     "whyLow": "There can still be dengue here. Keep clearing water once a week.",
     "whyHigh": "High means more people falling ill than in most past years at this time. A few minutes clearing water makes a real difference.",
     "numbers": "More about these numbers",
-    "likely": "Most likely {n} reported cases in the whole district. The real count should be between {low} and {high} 8 times out of 10 (80% range).",
+    "likely": "Most likely {n} reported cases in the whole district. 8 times out of 10, the real count should be between {low} and {high} (80% range).",
     "usual": "A usual week at this time of year has up to {n}.",
     "newest": "The newest official count, for the week ending {date}, was {n}.",
     "chance": "Chance of an unusually high week: {pct}.",

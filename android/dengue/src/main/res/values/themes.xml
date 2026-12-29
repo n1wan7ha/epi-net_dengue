@@ -1,0 +1,7 @@
+<resources>
+    <!-- The window already has the sky colour while the app starts. -->
+    <style name="Theme.Dengue" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+    </style>
+    <color name="sky">#A9DCD8</color>
+</resources>

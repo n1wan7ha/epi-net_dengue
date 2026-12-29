@@ -1,0 +1,140 @@
+<!-- Made by tools/from_site.py. Change the text there, not here. -->
+<resources>
+    <string name="app_name">EPI-NET Dengue</string>
+    <string name="say_none">There is no forecast for %1$s %2$s</string>
+    <string name="in_this_week">this week</string>
+    <string name="this_week">This week</string>
+    <string name="likely">Most likely %1$s reported cases in the whole district. 8 times out of 10, the real count should be between %2$s and %3$s (80%% range).</string>
+    <string name="ended">The newest forecast weeks are over and a new forecast is late. Please come back soon.</string>
+    <string name="tap_start">Tap everything in the garden that can hold water. Then walk round your own.</string>
+    <string name="tap_some">%1$s of 6 cleared. Next: %2$s.</string>
+    <string name="tap_all">All 6 cleared. Now do the same at home, and again next week.</string>
+    <string name="again">Start again</string>
+    <string name="ahead">The weeks ahead in %1$s</string>
+    <string name="too_low">In our tests, forecasts for November to January and for April were too low more often than they should be. Keep clearing water even if a later week looks better.</string>
+    <string name="choose">Choose a district</string>
+    <string name="share_tip">Empty standing water once a week. For fever, use only paracetamol.</string>
+    <string name="more_data">See the map and charts</string>
+    <string name="not_safe">This compares each district with its own past years. It is not your personal risk, and it cannot say that a place is safe.</string>
+    <string name="todo_high">Do these 3 things in %1$s</string>
+    <string name="todo_low">3 good habits, even in a quiet week</string>
+    <string name="why_low">There can still be dengue here. Keep clearing water once a week.</string>
+    <string name="why_high">High means more people falling ill than in most past years at this time. A few minutes clearing water makes a real difference.</string>
+    <string name="places">My places and trips</string>
+    <string name="places_empty">Add your work, a school, family or a trip to compare them.</string>
+    <string name="add_place">Add place</string>
+    <string name="remove">Remove</string>
+    <string name="remove_one">Remove %1$s</string>
+    <string name="clean_title">Weekly clean-up</string>
+    <string name="clean_intro">Mosquitoes that carry dengue breed in clean standing water. Ten minutes once a week, at home, at school or at work, breaks the cycle.</string>
+    <string name="fever_note">This is general advice, not a diagnosis. If you are worried, see a doctor now.</string>
+    <string name="call">Call 1990</string>
+    <string name="call_help">Suwa Seriya ambulance, free</string>
+    <string name="danger_title">Go to hospital immediately if you see</string>
+    <string name="danger_note">A falling fever does not mean you are getting better. Danger often starts then: keep watching for 2 to 3 days.</string>
+    <string name="care_title">Care at home</string>
+    <string name="sources">Sources: World Health Organization, dengue fact sheet; Ministry of Health, Sri Lanka: National Dengue Guidelines for adults (2024), Epidemiology Unit and National Dengue Control Unit.</string>
+    <string name="weather">Weather warning</string>
+    <string name="what_to_do">What to do</string>
+    <string name="review"></string>
+    <string name="no_forecast">No forecast</string>
+    <string name="loading">Loading the latest forecast…</string>
+    <string name="share">Share</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_clean">Clean-up</string>
+    <string name="tab_fever">Fever</string>
+    <string name="first_question">Which district do you live in?</string>
+    <string name="start">Start</string>
+    <string name="my_district">My district</string>
+    <string name="on_phone">Kept only on this phone. We never see them.</string>
+    <string name="remind_title">Remind me</string>
+    <string name="remind_weekly">Every %1$s at %2$s</string>
+    <string name="remind_change">Change the day and time</string>
+    <string name="up_title">When a level goes up</string>
+    <string name="up_help">For my district and saved places, at most once a week</string>
+    <string name="rain_title">After an official rain warning</string>
+    <string name="rain_help">To clear water when the rain stops. It can come late: it is not an emergency alarm</string>
+    <string name="blocked">Android is blocking messages from this app.</string>
+    <string name="allow">Allow messages</string>
+    <string name="note_weekly_title">10 minutes for your garden</string>
+    <string name="note_weekly_text">Empty the water before mosquitoes grow in it.</string>
+    <string name="note_up_title">The dengue level has gone up</string>
+    <string name="note_up_line">%1$s: %2$s (was %3$s)</string>
+    <string name="note_rain_title">Official warning: %1$s</string>
+    <string name="note_rain_text">Read the official warning first. When the rain stops, empty everything that collected water.</string>
+    <string name="saved_copy">No connection. This is the copy saved on your phone.</string>
+    <string name="no_data">The forecast could not be loaded. Connect to the internet and try again.</string>
+    <string name="try_again">Try again</string>
+    <string name="made">Forecast made: %1$s</string>
+    <string name="hospitals_in">Hospitals in %1$s</string>
+    <string name="hospitals_note">The list may be incomplete. Call first if you can. This page works without internet. Data: © OpenStreetMap contributors, ODbL.</string>
+    <string name="show_all">Show all %1$d</string>
+    <string name="widget_name">Dengue level this week</string>
+    <string name="widget_add">Put the level on my home screen</string>
+    <string name="widget_cleared">%1$d of 6 cleared in your garden</string>
+    <string name="widget_empty">Open the app to see your district</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string-array name="levels">
+        <item>Low</item>
+        <item>Moderate</item>
+        <item>High</item>
+        <item>Very high</item>
+    </string-array>
+    <string-array name="say">
+        <item>Dengue is not unusually high in %1$s %2$s</item>
+        <item>Dengue may be higher than usual in %1$s %2$s</item>
+        <item>Dengue is likely to be high in %1$s %2$s</item>
+        <item>Dengue is very likely to be high in %1$s %2$s</item>
+    </string-array>
+    <string-array name="items">
+        <item>Roof gutter</item>
+        <item>Water tank</item>
+        <item>Flower pots</item>
+        <item>Old tyre</item>
+        <item>Bucket</item>
+        <item>Coconut shells</item>
+    </string-array>
+    <string-array name="danger">
+        <item>Severe stomach pain, or vomiting that does not stop</item>
+        <item>Not able to drink or keep fluids down</item>
+        <item>Bleeding from the gums or nose, blood in vomit or stools, or unusually heavy periods</item>
+        <item>Fast breathing, extreme tiredness, drowsiness or restlessness</item>
+        <item>Cold, sweaty hands or feet</item>
+        <item>Little or no urine for 4 to 6 hours</item>
+        <item>Feeling worse when the fever goes down</item>
+    </string-array>
+    <string-array name="care">
+        <item>Rest and drink often: oral rehydration salts, king coconut, fruit juice, kanji or soup. These are better than plain water alone.</item>
+        <item>For fever, use paracetamol only, and never more than the dose on the packet or from your doctor. The fever may not go away fully: do not take extra. For a child, ask a doctor or pharmacist about the dose.</item>
+        <item>Do not take aspirin, ibuprofen, diclofenac, mefenamic acid or other painkillers of that kind, or steroids such as prednisolone. They can be dangerous in dengue.</item>
+        <item>If you take aspirin, warfarin or another blood thinner every day, ask a doctor the same day what to do.</item>
+        <item>See a doctor if a fever lasts more than 2 days. The doctor will decide on blood tests and when to repeat them.</item>
+        <item>If you are pregnant or have another illness, see a doctor on the first day of the fever.</item>
+        <item>A blood test or dengue test in the first days can look normal even when it is dengue. Keep watching for the danger signs.</item>
+    </string-array>
+    <string-array name="todo">
+        <item>Empty standing water</item>
+        <item>Stop the bites</item>
+        <item>Take fever seriously</item>
+    </string-array>
+    <string-array name="todo_help">
+        <item>Once a week, empty, clean or cover anything that holds water, at home and at work.</item>
+        <item>Use repellent, above all in the early morning and late afternoon. Nets and long sleeves help, also for children asleep in the day.</item>
+        <item>Use only paracetamol, and never more than the dose. No aspirin, ibuprofen, diclofenac or mefenamic acid. See a doctor if a fever lasts more than 2 days, and at once if you see a danger sign.</item>
+    </string-array>
+    <string-array name="kinds">
+        <item>Work</item>
+        <item>School</item>
+        <item>Trip</item>
+        <item>Family</item>
+    </string-array>
+    <string-array name="warnings">
+        <item>Cyclone or low-pressure system</item>
+        <item>Flood</item>
+        <item>Heavy rain</item>
+        <item>Thunderstorms and lightning</item>
+        <item>Strong winds and rough seas</item>
+        <item>Special weather bulletin</item>
+    </string-array>
+</resources>

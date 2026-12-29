@@ -1,0 +1,140 @@
+<!-- Made by tools/from_site.py. Change the text there, not here. -->
+<resources>
+    <string name="app_name">EPI-NET ඩෙංගු</string>
+    <string name="say_none">%1$s: %2$s සඳහා පුරෝකථනයක් නැත</string>
+    <string name="in_this_week">මේ සතියේ</string>
+    <string name="this_week">මේ සතිය</string>
+    <string name="likely">මුළු දිස්ත්‍රික්කයේම වාර්තා වන රෝගීන් බොහෝ දුරට %1$s කි. සැබෑ සංඛ්‍යාව 10 වතාවකින් 8කදී %2$s සහ %3$s අතර විය යුතුය (80%% පරාසය).</string>
+    <string name="ended">නවතම පුරෝකථන සති අවසන් වී ඇති අතර නව පුරෝකථනය ප්‍රමාද වී ඇත. කරුණාකර ඉක්මනින් නැවත පැමිණෙන්න.</string>
+    <string name="tap_start">ගෙවත්තේ ජලය රැඳිය හැකි සියල්ල තට්ටු කරන්න. ඉන්පසු ඔබේ ගෙවත්ත වටා ඇවිදින්න.</string>
+    <string name="tap_some">6න් %1$sක් ඉවත් කළා. ඊළඟට: %2$s.</string>
+    <string name="tap_all">6ම ඉවත් කළා. දැන් නිවසේදීත් එසේ කරන්න, ලබන සතියේත් නැවත කරන්න.</string>
+    <string name="again">නැවත අරඹන්න</string>
+    <string name="ahead">%1$s: ඉදිරි සති</string>
+    <string name="too_low">අපගේ පරීක්ෂණවලදී නොවැම්බර් සිට ජනවාරි දක්වා සහ අප්‍රේල් සඳහා පුරෝකථන, තිබිය යුතු වාරවලට වඩා අඩු අගයන් පෙන්වීය. පසු සතියක් හොඳින් පෙනුණත් ජලය ඉවත් කිරීම දිගටම කරන්න.</string>
+    <string name="choose">දිස්ත්‍රික්කයක් තෝරන්න</string>
+    <string name="share_tip">සතියකට වරක් එකතු වූ ජලය ඉවත් කරන්න. උණ සඳහා පැරසිටමෝල් පමණක් ගන්න.</string>
+    <string name="more_data">සිතියම සහ ප්‍රස්තාර බලන්න</string>
+    <string name="not_safe">මෙය එක් එක් දිස්ත්‍රික්කය එහිම අතීත වසර සමඟ සසඳයි. මෙය ඔබේ පුද්ගලික අවදානම නොවන අතර, ස්ථානයක් ආරක්ෂිත යැයි මෙයින් කිව නොහැක.</string>
+    <string name="todo_high">%1$s: මේ දේවල් 3 කරන්න</string>
+    <string name="todo_low">නිස්කලංක සතියකත් හොඳ පුරුදු 3ක්</string>
+    <string name="why_low">මෙහි තවමත් ඩෙංගු තිබිය හැක. සතියකට වරක් ජලය ඉවත් කරන්න.</string>
+    <string name="why_high">ඉහළ යනු අතීත වසර බොහොමයක මේ කාලයට වඩා වැඩි පිරිසක් රෝගාතුර වීමයි. ජලය ඉවත් කිරීමට ගත කරන මිනිත්තු කිහිපය විශාල වෙනසක් කරයි.</string>
+    <string name="places">මගේ ස්ථාන සහ ගමන්</string>
+    <string name="places_empty">සැසඳීමට ඔබේ රැකියා ස්ථානය, පාසලක්, පවුලේ අයගේ ස්ථානයක් හෝ ගමනක් එක් කරන්න.</string>
+    <string name="add_place">ස්ථානය එක් කරන්න</string>
+    <string name="remove">ඉවත් කරන්න</string>
+    <string name="remove_one">%1$s ඉවත් කරන්න</string>
+    <string name="clean_title">සතිපතා පිරිසිදු කිරීම</string>
+    <string name="clean_intro">ඩෙංගු බෝ කරන මදුරුවන් බෝ වන්නේ පිරිසිදු එකතු වූ ජලයේය. නිවසේ, පාසලේ හෝ රැකියා ස්ථානයේ සතියකට වරක් මිනිත්තු 10ක් එම චක්‍රය බිඳ දමයි.</string>
+    <string name="fever_note">මෙය සාමාන්‍ය උපදෙස් මිස රෝග විනිශ්චයක් නොවේ. ඔබ කනස්සල්ලෙන් සිටී නම් දැන්ම වෛද්‍යවරයෙකු හමුවන්න.</string>
+    <string name="call">1990 අමතන්න</string>
+    <string name="call_help">සුව සැරිය ගිලන් රථය, නොමිලේ</string>
+    <string name="danger_title">මේවා දුටුවහොත් වහාම රෝහලට යන්න</string>
+    <string name="danger_note">උණ අඩු වීම සුව වීමක් නොවේ. අනතුර බොහෝ විට ආරම්භ වන්නේ එවිටය: දින 2 සිට 3 දක්වා දිගටම නිරීක්ෂණය කරන්න.</string>
+    <string name="care_title">නිවසේදී රැකවරණය</string>
+    <string name="sources">මූලාශ්‍ර: ලෝක සෞඛ්‍ය සංවිධානය, ඩෙංගු තොරතුරු පත්‍රිකාව; සෞඛ්‍ය අමාත්‍යාංශය, ශ්‍රී ලංකාව: වැඩිහිටියන් සඳහා ජාතික ඩෙංගු මාර්ගෝපදේශ (2024), වසංගත රෝග විද්‍යා ඒකකය සහ ජාතික ඩෙංගු මර්දන ඒකකය.</string>
+    <string name="weather">කාලගුණ අනතුරු ඇඟවීම</string>
+    <string name="what_to_do">කළ යුතු දේ</string>
+    <string name="review">මෙම පරිවර්තනය සිංහල දන්නා අයෙකු විසින් සමාලෝචනය කිරීමට නියමිතය.</string>
+    <string name="no_forecast">පුරෝකථනයක් නැත</string>
+    <string name="loading">නවතම පුරෝකථනය පූරණය වෙමින්…</string>
+    <string name="share">බෙදාගන්න</string>
+    <string name="tab_home">මුල් පිටුව</string>
+    <string name="tab_clean">පිරිසිදු කිරීම</string>
+    <string name="tab_fever">උණ</string>
+    <string name="first_question">ඔබ ජීවත් වන්නේ කුමන දිස්ත්‍රික්කයේද?</string>
+    <string name="start">අරඹන්න</string>
+    <string name="my_district">මගේ දිස්ත්‍රික්කය</string>
+    <string name="on_phone">මෙම දුරකථනයේ පමණක් තබා ගනී. අපි ඒවා කිසිදා නොදකිමු.</string>
+    <string name="remind_title">මට මතක් කරන්න</string>
+    <string name="remind_weekly">සෑම %1$s දිනකම %2$s ට</string>
+    <string name="remind_change">දිනය සහ වේලාව වෙනස් කරන්න</string>
+    <string name="up_title">මට්ටමක් ඉහළ ගිය විට</string>
+    <string name="up_help">මගේ දිස්ත්‍රික්කයට සහ සුරැකි ස්ථානවලට, සතියකට උපරිම වශයෙන් එක් වරක්</string>
+    <string name="rain_title">නිල වැසි අනතුරු ඇඟවීමකින් පසු</string>
+    <string name="rain_help">වැස්ස නැවතුණු පසු ජලය ඉවත් කිරීමට. එය ප්‍රමාද විය හැක: මෙය හදිසි අනතුරු ඇඟවීමක් නොවේ</string>
+    <string name="blocked">මෙම යෙදුමේ පණිවිඩ Android විසින් අවහිර කර ඇත.</string>
+    <string name="allow">පණිවිඩවලට ඉඩ දෙන්න</string>
+    <string name="note_weekly_title">ඔබේ ගෙවත්තට මිනිත්තු 10ක්</string>
+    <string name="note_weekly_text">මදුරුවන් බෝ වීමට පෙර ජලය ඉවත් කරන්න.</string>
+    <string name="note_up_title">ඩෙංගු මට්ටම ඉහළ ගොස් ඇත</string>
+    <string name="note_up_line">%1$s: %2$s (පෙර %3$s)</string>
+    <string name="note_rain_title">නිල අනතුරු ඇඟවීම: %1$s</string>
+    <string name="note_rain_text">පළමුව නිල අනතුරු ඇඟවීම කියවන්න. වැස්ස නැවතුණු පසු ජලය එකතු වූ සියල්ල හිස් කරන්න.</string>
+    <string name="saved_copy">සම්බන්ධතාවක් නැත. මෙය ඔබේ දුරකථනයේ සුරැකි පිටපතයි.</string>
+    <string name="no_data">පුරෝකථනය ලබා ගත නොහැකි විය. අන්තර්ජාලයට සම්බන්ධ වී නැවත උත්සාහ කරන්න.</string>
+    <string name="try_again">නැවත උත්සාහ කරන්න</string>
+    <string name="made">පුරෝකථනය සැකසූයේ: %1$s</string>
+    <string name="hospitals_in">%1$s: රෝහල්</string>
+    <string name="hospitals_note">ලැයිස්තුව අසම්පූර්ණ විය හැක. හැකි නම් පළමුව අමතන්න. මෙම පිටුව අන්තර්ජාලය නොමැතිව ක්‍රියා කරයි. දත්ත: © OpenStreetMap දායකයෝ, ODbL.</string>
+    <string name="show_all">සියල්ල පෙන්වන්න (%1$d)</string>
+    <string name="widget_name">මේ සතියේ ඩෙංගු මට්ටම</string>
+    <string name="widget_add">මට්ටම මගේ මුල් තිරයට එක් කරන්න</string>
+    <string name="widget_cleared">ගෙවත්තේ 6න් %1$dක් ඉවත් කළා</string>
+    <string name="widget_empty">ඔබේ දිස්ත්‍රික්කය බැලීමට යෙදුම විවෘත කරන්න</string>
+    <string name="save">සුරකින්න</string>
+    <string name="cancel">අවලංගු කරන්න</string>
+    <string-array name="levels">
+        <item>අඩු</item>
+        <item>මධ්‍යම</item>
+        <item>ඉහළ</item>
+        <item>ඉතා ඉහළ</item>
+    </string-array>
+    <string-array name="say">
+        <item>%1$s: %2$s ඩෙංගු අසාමාන්‍ය ලෙස ඉහළ නැත</item>
+        <item>%1$s: %2$s ඩෙංගු සාමාන්‍යයට වඩා ඉහළ විය හැක</item>
+        <item>%1$s: %2$s ඩෙංගු ඉහළ වීමට ඉඩ ඇත</item>
+        <item>%1$s: %2$s ඩෙංගු ඉහළ වීමට බොහෝ දුරට ඉඩ ඇත</item>
+    </string-array>
+    <string-array name="items">
+        <item>වහලේ පීල්ල</item>
+        <item>ජල ටැංකිය</item>
+        <item>මල් බඳුන්</item>
+        <item>පරණ ටයරය</item>
+        <item>බාල්දිය</item>
+        <item>පොල් කටු</item>
+    </string-array>
+    <string-array name="danger">
+        <item>දැඩි උදර වේදනාව හෝ නොනවතින වමනය</item>
+        <item>දියර පානය කිරීමට හෝ රඳවා ගැනීමට නොහැකි වීම</item>
+        <item>විදුරුමස් හෝ නාසයෙන් ලේ ගැලීම, වමනයේ හෝ මළපහේ ලේ, හෝ අසාමාන්‍ය ලෙස අධික ඔසප් රුධිරය</item>
+        <item>වේගවත් හුස්ම ගැනීම, අධික වෙහෙස, නිදිමත ගතිය හෝ නොසන්සුන්කම</item>
+        <item>අත් හෝ පාද සීතල වී දහඩිය දැමීම</item>
+        <item>පැය 4ත් 6ත් අතර කාලයක් මුත්‍රා ඉතා අඩුවීම හෝ නොමැතිවීම</item>
+        <item>උණ අඩු වන විට තත්ත්වය නරක අතට හැරීම</item>
+    </string-array>
+    <string-array name="care">
+        <item>විවේක ගෙන නිතර දියර පානය කරන්න: ජීවනී, තැඹිලි, පලතුරු යුෂ, කැඳ හෝ සුප්. ජලය පමණක් පානය කිරීමට වඩා මේවා හොඳය.</item>
+        <item>උණ සඳහා පැරසිටමෝල් පමණක් භාවිත කරන්න. පැකට්ටුවේ හෝ වෛද්‍යවරයා කියූ මාත්‍රාව කිසිවිටෙක නොඉක්මවන්න. උණ සම්පූර්ණයෙන් අඩු නොවිය හැක: වැඩිපුර නොගන්න. දරුවෙකුට නම් මාත්‍රාව ගැන වෛද්‍යවරයෙකුගෙන් හෝ ඖෂධවේදියෙකුගෙන් අසන්න.</item>
+        <item>ඇස්ප්‍රින්, අයිබියුප්‍රොෆෙන්, ඩයික්ලොෆෙනැක්, මෙෆෙනමික් ඇසිඩ් හෝ එවැනි වේදනා නාශක, හෝ ප්‍රෙඩ්නිසොලෝන් වැනි ස්ටෙරොයිඩ් නොගන්න. ඩෙංගු රෝගයේදී ඒවා අනතුරුදායක විය හැක.</item>
+        <item>ඔබ දිනපතා ඇස්ප්‍රින්, වෝෆරින් හෝ වෙනත් රුධිරය කැටි ගැසීම වළක්වන ඖෂධයක් ගන්නේ නම්, කළ යුතු දේ එදිනම වෛද්‍යවරයෙකුගෙන් අසන්න.</item>
+        <item>උණ දින 2කට වඩා පවතී නම් වෛද්‍යවරයෙකු හමුවන්න. රුධිර පරීක්ෂණ සහ ඒවා නැවත කළ යුතු වේලාව වෛද්‍යවරයා තීරණය කරයි.</item>
+        <item>ඔබ ගර්භණී නම් හෝ වෙනත් රෝගයක් ඇත්නම්, උණ ඇති වූ පළමු දිනයේම වෛද්‍යවරයෙකු හමුවන්න.</item>
+        <item>මුල් දිනවල කරන රුධිර පරීක්ෂණයක් හෝ ඩෙංගු පරීක්ෂණයක්, ඩෙංගු තිබියදීත් සාමාන්‍ය ලෙස පෙනිය හැක. අනතුරු ලකුණු දිගටම නිරීක්ෂණය කරන්න.</item>
+    </string-array>
+    <string-array name="todo">
+        <item>එකතු වූ ජලය ඉවත් කරන්න</item>
+        <item>දෂ්ට කිරීම් වළක්වන්න</item>
+        <item>උණ බැරෑරුම් ලෙස ගන්න</item>
+    </string-array>
+    <string-array name="todo_help">
+        <item>සතියකට වරක්, නිවසේ සහ රැකියා ස්ථානයේ ජලය රැඳෙන සියල්ල හිස් කරන්න, පිරිසිදු කරන්න හෝ වසා තබන්න.</item>
+        <item>විශේෂයෙන් උදෑසන සහ සවස් කාලයේ මදුරු විකර්ෂක භාවිත කරන්න. මදුරු දැල් සහ දිගු අත් ඇඳුම් ද උදව් වේ; දිවා කාලයේ නිදන ළමුන්ටත් එසේමය.</item>
+        <item>පැරසිටමෝල් පමණක් ගන්න; මාත්‍රාව නොඉක්මවන්න. ඇස්ප්‍රින්, අයිබියුප්‍රොෆෙන්, ඩයික්ලොෆෙනැක් හෝ මෙෆෙනමික් ඇසිඩ් නොගන්න. උණ දින 2කට වඩා පවතී නම් වෛද්‍යවරයෙකු හමුවන්න; අනතුරු ලකුණක් දුටුවහොත් වහාම යන්න.</item>
+    </string-array>
+    <string-array name="kinds">
+        <item>රැකියාව</item>
+        <item>පාසල</item>
+        <item>ගමන</item>
+        <item>පවුල</item>
+    </string-array>
+    <string-array name="warnings">
+        <item>සුළි කුණාටුව හෝ අඩු පීඩන කලාපය</item>
+        <item>ගංවතුර</item>
+        <item>තද වැසි</item>
+        <item>ගිගුරුම් සහිත වැසි සහ අකුණු</item>
+        <item>තද සුළං සහ රළු මුහුද</item>
+        <item>විශේෂ කාලගුණ නිවේදනය</item>
+    </string-array>
+</resources>

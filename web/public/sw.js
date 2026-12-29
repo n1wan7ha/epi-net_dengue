@@ -5,7 +5,7 @@
 // Pages and data: network first (fresh when online), the saved copy when not.
 // Built scripts (/_next/static, names change with content): saved copy first.
 
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL = `epinet-shell-${VERSION}`;
 // Not versioned, so the last good forecast survives a site update.
 const DATA = "epinet-data";
@@ -20,7 +20,7 @@ const FILES = [
 const DATA_HOSTS = ["raw.githubusercontent.com"];
 // Same addresses as src/lib/data.ts, saved at install so the first visit already works offline.
 const LIVE = "https://raw.githubusercontent.com/n1wan7ha/epi-net_dengue/live-forecasts/site";
-const DATA_FILES = [`${LIVE}/latest.json`, `${LIVE}/alerts.json`];
+const DATA_FILES = ["latest", "alerts", "drivers", "weather"].map((name) => `${LIVE}/${name}.json`);
 const WAIT_MS = 4000;
 
 self.addEventListener("install", (event) => {

@@ -46,6 +46,31 @@ export const DATA_URL =
   process.env.NEXT_PUBLIC_DATA_URL ??
   "https://raw.githubusercontent.com/n1wan7ha/epi-net_dengue/live-forecasts/site/latest.json";
 
+/** Written beside latest.json by `epinet drivers` and `epinet weather-data`. */
+const besides = (name: string) => DATA_URL.replace(/[^/]*$/, name);
+export const DRIVERS_URL = besides("drivers.json");
+export const WEATHER_URL = besides("weather.json");
+
+/** Parts of one forecast by input group, on the log scale of the model. */
+export interface Drivers {
+  code: string;
+  predicted: number;
+  groups: Record<string, number>;
+  /** Groups that were partly not published yet at the issue time. */
+  filled: string[];
+}
+
+export interface DriversFile {
+  issued: string;
+  steps: { step: number; expected: number; districts: Drivers[] }[];
+}
+
+export interface WeatherFile {
+  usual_years: [number, number];
+  week_ends: string[];
+  districts: { code: string; rain_mm: number[]; rain_usual_mm: number[]; temp_c: number[]; temp_usual_c: number[] }[];
+}
+
 export const BAND_EDGES = [0.25, 0.5, 0.75];
 
 /** 0 low, 1 moderate, 2 high, 3 very high; null when there is no forecast. */

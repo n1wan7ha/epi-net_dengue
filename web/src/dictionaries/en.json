@@ -7,9 +7,10 @@
     "nav": {
       "home": "Home",
       "fever": "I have a fever",
+      "travel": "Before you travel",
       "clean": "Weekly clean-up",
-      "weather": "Weather dangers",
-      "data": "All the numbers",
+      "weather": "Weather warnings",
+      "data": "Map and charts",
       "method": "How it works"
     },
     "languages": "Language"
@@ -88,7 +89,7 @@
     "usualColumn": "Usual level",
     "estimate": "Estimate: the official bulletin for this week is not out yet",
     "estimateShort": "estimate",
-    "dataTitle": "All the numbers",
+    "dataTitle": "Map and charts",
     "tryAgain": "Try again"
   },
   "safety": {
@@ -263,7 +264,7 @@
     "inWeekOf": "in the week from {date}",
     "whyLow": "There can still be dengue here. Keep clearing water once a week.",
     "whyHigh": "High means more people falling ill than in most past years at this time. A few minutes clearing water makes a real difference.",
-    "numbers": "See the numbers",
+    "numbers": "More about these numbers",
     "likely": "Most likely {n} reported cases in the whole district. The real count should be between {low} and {high} 8 times out of 10 (80% range).",
     "usual": "A usual week at this time of year has up to {n}.",
     "newest": "The newest official count, for the week ending {date}, was {n}.",
@@ -323,15 +324,18 @@
     "shareTip": "Empty standing water once a week. For fever, use only paracetamol.",
     "mapTitle": "Around the country",
     "mapHelp": "Choose a district to see its answer. Darker means more unusual for this time of year.",
-    "moreData": "See all the numbers and charts",
+    "moreData": "See the map and charts",
     "notSafe": "This compares each district with its own past years. It is not your personal risk, and it cannot say that a place is safe.",
     "seeMap": "See the map of all districts",
     "pending": "The final test of this model, on 2026, is not done yet. The scores we show are from 2020 to 2025.",
     "source": "Dengue counts: National Dengue Control Unit, to {date}.",
-    "unofficial": "EPI-NET is a research project, not an official health service."
+    "unofficial": "EPI-NET is a research project, not an official health service.",
+    "gardenTitle": "Check your garden for standing water",
+    "orFewer": "or fewer",
+    "casesIn": "Cases in the whole district in one week"
   },
   "places": {
-    "title": "My places",
+    "title": "My places and trips",
     "private": "Kept only in this browser. We never see them.",
     "showing": "Now showing",
     "kind": "Kind of place",
@@ -369,7 +373,7 @@
     "remindTitle": "Clear standing water (dengue)"
   },
   "weather": {
-    "title": "Weather dangers",
+    "title": "Weather warnings",
     "intro": "What to do, taken from the official warnings.",
     "strip": "Weather warning",
     "what": "What to do",
@@ -415,5 +419,29 @@
     "numbers": "Numbers to keep",
     "n1990": "Suwa Seriya ambulance",
     "n117": "Disaster Management Centre"
+  },
+  "why": {
+    "title": "Why this forecast?",
+    "intro": "Before each forecast, the model looks at these things. Each line shows about how much one of them moved the forecast up or down.",
+    "start": "Starting point: the average change",
+    "own": "Recent cases in this district",
+    "near": "Cases in nearby districts",
+    "weather": "Rain, temperature and humidity",
+    "season": "Time of year",
+    "place": "How crowded the district is",
+    "total": "Together, against the last 4 weeks",
+    "compare": "These lines compare with the average of the last 4 weeks. “High” above compares with past years. So a forecast can go down and still be high.",
+    "filled": "* Some of this weather was not published yet when the forecast was made, so the model used typical values.",
+    "cause": "This explains the model. It does not prove what causes dengue.",
+    "none": "The reasons for this forecast are not ready yet."
+  },
+  "climate": {
+    "title": "Rain and temperature",
+    "rain": "Rain in the week (mm)",
+    "temp": "Average temperature (°C)",
+    "measured": "Each week",
+    "usual": "Average of {from} to {to}",
+    "note": "Dengue often rises some weeks after rain, but many other things matter too. These charts do not prove why cases went up or down.",
+    "source": "Weather: ERA5-Land, Copernicus Climate Change Service. It is an estimate for the whole district and arrives about 9 days late."
   }
 }

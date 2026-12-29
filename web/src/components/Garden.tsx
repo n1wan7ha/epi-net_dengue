@@ -96,7 +96,10 @@ export function GardenProgress({ dict }: { dict: Dictionary }) {
   return (
     <div className="earth">
       <div className="in">
-        <p aria-live="polite">{text}</p>
+        <div className="min-w-0 flex-1 basis-[300px]">
+          <h2 className="t3">{t.gardenTitle}</h2>
+          <p aria-live="polite">{text}</p>
+        </div>
         {cleared.length > 0 && (
           <button type="button" className="btn" onClick={() => change({ cleared: [] })}>
             {t.again}

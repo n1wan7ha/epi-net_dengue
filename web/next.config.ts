@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
-// A static site: plain files on a CDN keep working when any backend is down.
-// Cache Components and Partial Prefetching do not work with a static export.
+// Every page is made in advance. The home page is made again at most once an hour, so its first
+// HTML holds the newest forecast; if that fails, the last good page stays up.
 const nextConfig: NextConfig = {
-  output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
   turbopack: {

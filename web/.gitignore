@@ -43,3 +43,5 @@ next-env.d.ts
 # weekly data, fetched from the live-forecasts branch
 /public/data/latest.json
 /public/data/alerts.json
+/public/data/drivers.json
+/public/data/weather.json

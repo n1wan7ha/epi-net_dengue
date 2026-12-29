@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { band, DATA_URL, type District, load, MEDIAN, type SiteData } from "@/lib/data";
+import { useCallback, useEffect, useState } from "react";
+import { band, DATA_URL, type District, load, MEDIAN, type SiteData, sriLankaToday } from "@/lib/data";
 import { findDistrict, type Shapes } from "@/lib/district";
 import { type Dictionary, type Locale, formatChance, formatDate, formatNumber, formatShortDate } from "@/lib/i18n";
 import { levelStyle, oftenTooLow, openWeeks, weeksAhead } from "@/lib/level";
 import { change, useMine } from "@/lib/mine";
 import { Badge } from "./Badge";
+import { Freshness, LoadFailed } from "./Freshness";
 import { Garden, GardenProgress } from "./Garden";
 import { MyPlaces } from "./MyPlaces";
 import { RiskMap } from "./RiskMap";
+import { Why } from "./Why";
 
 const SITE = "https://epi-net-dengue.vercel.app";
 type Status = "idle" | "locating" | "denied" | "unavailable" | "outside" | "nearby";
@@ -21,22 +23,39 @@ const PICTURES = [
   <svg key="fever" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e58d6c" /><path d="M28 12h9v26a10 10 0 1 1-9 0z" fill="#fffdf7" /><path d="M31 24h3v17a6 6 0 1 1-3 0z" fill="#7d2015" /></svg>,
 ];
 
-export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Dictionary; first: SiteData | null; madeAt: number }) {
   const t = dict.now;
-  const [data, setData] = useState<SiteData | null>(null);
+  const [data, setData] = useState<SiteData | null>(first);
   const [shapes, setShapes] = useState<Shapes | null>(null);
   const [failed, setFailed] = useState(false);
   const [step, setStep] = useState<number | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  // The page may have been made up to an hour ago (or saved offline): use the reader's own clock once it runs.
+  const [now, setNow] = useState(madeAt);
+  const today = sriLankaToday(now);
   const mine = useMine();
 
-  useEffect(() => {
-    load<SiteData>([DATA_URL, "/data/latest.json"]).then(setData, () => setFailed(true));
-    load<Shapes>(["/data/districts.geojson"]).then(setShapes, () => undefined);
+  const refresh = useCallback(() => {
+    load<SiteData>([DATA_URL, "/data/latest.json"]).then(
+      (newest) => {
+        setData(newest);
+        setFailed(false);
+        setNow(Date.now());
+      },
+      () => {
+        setFailed(true);
+        setNow(Date.now());
+      },
+    );
   }, []);
 
+  useEffect(() => {
+    refresh();
+    load<Shapes>(["/data/districts.geojson"]).then(setShapes, () => undefined);
+  }, [refresh]);
+
   const district = data?.districts.find((d) => d.code === mine.district) ?? data?.districts[0];
-  const weeks = district ? openWeeks(district.forecast) : [];
+  const weeks = district ? openWeeks(district.forecast, today) : [];
   const week = weeks.find((f) => f.step === step) ?? weeks[0];
   const level = band(week?.outbreak_chance);
   const place = district?.name[locale] ?? "";
@@ -59,14 +78,14 @@ export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   }
 
   const optionName = (f: (typeof weeks)[number]) => {
-    const ahead = weeksAhead(f);
+    const ahead = weeksAhead(f, today);
     if (ahead === 0) return t.thisWeek;
     if (ahead === 1) return t.nextWeek;
     return t.from.replace("{date}", formatShortDate(f.week_start, locale));
   };
   const inWeek = () => {
     if (!week) return "";
-    const ahead = weeksAhead(week);
+    const ahead = weeksAhead(week, today);
     if (ahead === 0) return t.inThisWeek;
     if (ahead === 1) return t.inNextWeek;
     return t.inWeekOf.replace("{date}", formatShortDate(week.week_start, locale));
@@ -85,8 +104,10 @@ export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       <section className="hero">
         <div className="in">
           <div className="answer">
-            {failed && <p role="alert" className="t3">{dict.home.error}</p>}
-            {!failed && !data && <p aria-live="polite" className="t1">{dict.home.loading}</p>}
+            {!data && <h1 className="t1">{dict.site.tagline}</h1>}
+            {!data && !failed && <p aria-live="polite" className="t3">{dict.home.loading}</p>}
+            {!data && failed && <LoadFailed dict={dict} retry={() => { setFailed(false); refresh(); }} />}
+            {data && <Freshness issued={data.issued} now={now} locale={locale} dict={dict} />}
             {data && district && (
               <>
                 <div className="pick">
@@ -123,11 +144,18 @@ export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                       {level ? t.whyHigh : t.whyLow} <Badge text={dict.badges.forecast} help={dict.badges.forecastHelp} />
                     </p>
                     <p><a href="#map" className="font-semibold underline underline-offset-4">{t.seeMap}</a></p>
-                    <Numbers district={district} week={week} locale={locale} dict={dict} />
+                    <Compare district={district} week={week} when={optionName(week)} locale={locale} dict={dict} />
+                    <div className="grid gap-2">
+                      <Numbers district={district} week={week} locale={locale} dict={dict} />
+                      <Why code={district.code} step={week.step} issued={data.issued} locale={locale} dict={dict} />
+                    </div>
                   </>
                 ) : (
                   <h1 className="t2">{t.ended}</h1>
                 )}
+                <p className="soft">
+                  {t.source.replace("{date}", formatDate(data.newest_official_week_end, locale))} {t.unofficial}
+                </p>
               </>
             )}
           </div>
@@ -238,6 +266,36 @@ export function DistrictOptions({ districts, locale }: { districts: District[]; 
     ));
 }
 
+/** The newest official count, the forecast and a usual week, side by side. */
+function Compare({ district, week, when, locale, dict }: { district: District; week: District["forecast"][number]; when: string; locale: Locale; dict: Dictionary }) {
+  const m = dict.home.mine;
+  const n = (value: number) => formatNumber(Math.round(value), locale);
+  const newest = district.official.filter((o) => o.cases !== null).at(-1);
+  return (
+    <div className="grid gap-2">
+      <p className="font-semibold" id="cases-in">{dict.now.casesIn}</p>
+      <dl className="compare" aria-labelledby="cases-in">
+        {newest && (
+          <div>
+            <dt>{m.latest}</dt>
+            <dd><b>{n(newest.cases ?? 0)}</b> {dict.home.weekOf} {formatShortDate(newest.week_end, locale)}</dd>
+          </div>
+        )}
+        <div>
+          <dt>{dict.badges.forecast}: {when}</dt>
+          <dd><b>{n(week.cases[MEDIAN])}</b> {m.range}: <span className="whitespace-nowrap">{n(week.cases[1])}–{n(week.cases[5])}</span></dd>
+        </div>
+        {week.usual != null && (
+          <div>
+            <dt>{m.usual}</dt>
+            <dd><b>{n(week.usual)}</b> {dict.now.orFewer}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
 function Numbers({ district, week, locale, dict }: { district: District; week: District["forecast"][number]; locale: Locale; dict: Dictionary }) {
   const t = dict.now;
   const n = (value: number) => formatNumber(Math.round(value), locale);
@@ -254,6 +312,9 @@ function Numbers({ district, week, locale, dict }: { district: District; week: D
       <ul className="mt-1 space-y-1">
         {lines.map((line) => <li key={line}>{line}</li>)}
       </ul>
+      <p className="soft mt-2">
+        {t.pending} <Link href={`/${locale}/method/`} className="underline underline-offset-4">{dict.site.nav.method}</Link>
+      </p>
     </details>
   );
 }

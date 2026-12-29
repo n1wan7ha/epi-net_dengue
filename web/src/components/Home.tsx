@@ -146,6 +146,7 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
                     </p>
                     <p><a href="#map" className="font-semibold underline underline-offset-4">{t.seeMap}</a></p>
                     <Compare district={district} week={week} when={optionName(week)} locale={locale} dict={dict} />
+                    {oftenTooLow(week.week_end) && <p role="note" className="font-semibold">{t.tooLow}</p>}
                     <div className="grid gap-2">
                       <Numbers district={district} week={week} locale={locale} dict={dict} />
                       <Why code={district.code} step={week.step} issued={data.issued} locale={locale} dict={dict} />
@@ -211,7 +212,7 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
                   );
                 })}
               </ol>
-              {weeks.some((f) => oftenTooLow(f.week_end)) && <p className="soft">{t.tooLow}</p>}
+              {!oftenTooLow(week.week_end) && weeks.some((f) => oftenTooLow(f.week_end)) && <p className="soft">{t.tooLow}</p>}
               <p className="mt-4">
                 <a
                   className="btn"

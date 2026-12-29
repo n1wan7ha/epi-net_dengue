@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { hasEnded, load, loadForecast, type SiteData, sriLankaToday } from "@/lib/data";
 import type { Shapes } from "@/lib/district";
 import { type Dictionary, type Locale, formatDate, formatNumber, formatWeek } from "@/lib/i18n";
-import { startWeek, weeksAhead } from "@/lib/level";
+import { oftenTooLow, startWeek, weeksAhead } from "@/lib/level";
 import { change as save, useMine } from "@/lib/mine";
 import { Badge } from "./Badge";
 import { Freshness, LoadFailed } from "./Freshness";
@@ -155,6 +155,7 @@ export function Dashboard({ locale, dict, first, madeAt }: { locale: Locale; dic
           </button>
         ))}
       </fieldset>
+      {oftenTooLow(shownWeek.week_end) && <p role="note">{dict.now.tooLow}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
         <Card title={t.mapTitle} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>

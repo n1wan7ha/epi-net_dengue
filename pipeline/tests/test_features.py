@@ -12,6 +12,11 @@ from epinet.vintages import DISTRICTS, Climate, Data, Delay
 COLOMBO, AMPARA = DISTRICTS.index("Colombo"), DISTRICTS.index("Ampara")
 
 
+def test_the_number_of_inputs_the_public_pages_state() -> None:
+    assert len(features.NAMES) == len(set(features.NAMES)) == 51
+    assert not set(features.INDEX_NAMES) & set(features.NAMES)
+
+
 def test_issue_day_is_tuesday_in_both_calendars(data: Data) -> None:
     friday, sunday = data.calendar.index(LAST_FRIDAY), data.calendar.index(date(2026, 1, 4))
     assert sunday == friday + 1

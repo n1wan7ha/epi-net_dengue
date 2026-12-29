@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DATA_URL, hasEnded, load, type SiteData } from "@/lib/data";
 import type { Shapes } from "@/lib/district";
 import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i18n";
 import { change as save, useMine } from "@/lib/mine";
 import { Badge } from "./Badge";
+import { Freshness, LoadFailed } from "./Freshness";
 import { ForecastChart } from "./ForecastChart";
 import { RiskMap } from "./RiskMap";
 import { ChanceChart, NationalChart, Ranking } from "./SmallCharts";
@@ -41,10 +42,19 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
   const setSelected = (code: string) => save({ district: code });
   const [step, setStep] = useState<number | null>(null);
 
-  useEffect(() => {
-    load<SiteData>([DATA_URL, "/data/latest.json"]).then(setData, () => setFailed(true));
-    load<Shapes>(["/data/districts.geojson"]).then(setShapes, () => setFailed(true));
+  const [now, setNow] = useState(0);
+
+  const refresh = useCallback(() => {
+    Promise.all([load<SiteData>([DATA_URL, "/data/latest.json"]), load<Shapes>(["/data/districts.geojson"])]).then(
+      ([newest, borders]) => {
+        setData(newest);
+        setShapes(borders);
+        setNow(Date.now());
+      },
+      () => setFailed(true),
+    );
   }, []);
+  useEffect(refresh, [refresh]);
 
   const national = useMemo(() => {
     if (!data) return [];
@@ -57,8 +67,19 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
       .filter((w): w is { end: string; cases: number } => w !== null);
   }, [data]);
 
-  if (failed) return <p role="alert">{t.error}</p>;
-  if (!data || !shapes) return <p aria-live="polite">{t.loading}</p>;
+  if (!data || !shapes) {
+    return (
+      <div className="grid gap-3">
+        <h1 className="t1">{t.dataTitle}</h1>
+        <p>{dict.site.tagline}</p>
+        {failed ? (
+          <LoadFailed dict={dict} retry={() => { setFailed(false); refresh(); }} />
+        ) : (
+          <p aria-live="polite">{t.loading}</p>
+        )}
+      </div>
+    );
+  }
 
   const forecasts = data.districts[0].forecast;
   // By default show the first week that has not yet started on the issue day.
@@ -95,7 +116,9 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
         <p className="mt-1 text-sm text-ink-2">
           {t.issued}: {formatDate(data.issued, locale)} · {t.newest}: {formatDate(data.newest_official_week_end, locale)}
         </p>
+        <p className="mt-1 text-sm text-ink-2">{dict.now.pending}</p>
       </div>
+      <Freshness issued={data.issued} now={now} locale={locale} dict={dict} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={`${t.kpi.latestCases} [${b.official}]`} value={latest ? formatNumber(latest.cases, locale) : "–"} help={latest ? `${t.weekEnding} ${formatDate(latest.end, locale)}` : undefined} />

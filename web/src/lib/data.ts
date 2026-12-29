@@ -113,6 +113,9 @@ export function kilometres(a: [number, number], b: [number, number]): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+/** Give up on a copy after this long, so a bad connection ends in a message and not in endless loading. */
+const WAIT_MS = 12_000;
+
 const loading = new Map<string, Promise<unknown>>();
 
 /** Fetch the first copy that loads. Parts of a page asking for the same file share one request. */
@@ -130,7 +133,7 @@ export function load<T>(urls: string[]): Promise<T> {
 async function fetchFirst<T>(urls: string[]): Promise<T> {
   for (const url of urls) {
     try {
-      const response = await fetch(url, { cache: "no-cache" });
+      const response = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(WAIT_MS) });
       if (response.ok) return (await response.json()) as T;
     } catch {
       // try the next copy

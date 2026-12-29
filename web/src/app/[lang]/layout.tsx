@@ -45,6 +45,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const [before, after] = dict.footer.by.split("{name}");
   const nav = [
     { href: `/${lang}/`, label: dict.site.nav.home },
     { href: `/${lang}/safety/`, label: dict.site.nav.clean },
@@ -94,6 +95,9 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
         <footer className="foot band">
           <div className="in grid gap-3">
             <p>{dict.now.notSafe} {dict.home.notFor}</p>
+            <p>
+              {before}<a href="https://github.com/n1wan7ha">Niwantha Sithumal</a>{after}
+            </p>
             <DataStatus locale={lang} dict={dict} />
             <p className="text-sm">{dict.footer.privacy}</p>
             <p className="flex flex-wrap gap-x-5 gap-y-1">

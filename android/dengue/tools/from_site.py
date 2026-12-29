@@ -70,6 +70,8 @@ def find(tree, path):
 
 
 def number(text, names):
+    if names:
+        text = text.replace("%", "%%")  # Android reads a single % as the start of a placeholder
     for i, name in enumerate(names, 1):
         text = text.replace("{" + name + "}", f"%{i}$s")
     return text

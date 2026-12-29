@@ -232,6 +232,8 @@ def _indices_build(args: argparse.Namespace) -> int:
 def _backtest(args: argparse.Namespace) -> int:
     from epinet import backtest, baselines, forest, foundation, models, vintages
 
+    tuned = args.models_dir or args.data_dir / "models"
+    tuned_period = "development" if args.period == "rehearsal" else args.period
     choices: dict[str, Callable[[], backtest.Forecaster]] = {
         "persistence": baselines.Persistence,
         "seasonal-naive": baselines.SeasonalNaive,
@@ -247,6 +249,8 @@ def _backtest(args: argparse.Namespace) -> int:
         },
         # Ablations of the chosen forest (leaf 5, a third of the inputs).
         "forest-5-third-none": functools.partial(forest.Forest, 5, "third", "none"),
+        "forest-5-third-pooled": functools.partial(forest.Forest, 5, "third", "pooled"),
+        "forest-5-third-indices": functools.partial(forest.Forest, 5, "third", indices=True),
         "forest-5-third-no-climate": functools.partial(
             forest.Forest, 5, "third", without="climate"
         ),
@@ -259,26 +263,21 @@ def _backtest(args: argparse.Namespace) -> int:
         "chronos-2-calibrated": functools.partial(foundation.Chronos2, "district"),
         "timesfm-2.5": foundation.TimesFm25,
         "timesfm-2.5-calibrated": functools.partial(foundation.TimesFm25, "district"),
-        "chronos-2-ft": functools.partial(
-            foundation.Chronos2FineTuned, args.data_dir / "models", args.period
-        ),
+        "chronos-2-ft": functools.partial(foundation.Chronos2FineTuned, tuned, tuned_period),
         "chronos-2-ft-calibrated": functools.partial(
-            foundation.Chronos2FineTuned, args.data_dir / "models", args.period, "district"
+            foundation.Chronos2FineTuned, tuned, tuned_period, "district"
         ),
     }
-    opened = args.period == "holdout"
-    if opened and args.open_holdout != "I understand this is done once":
-        raise SystemExit(
-            "The hold-out is scored once, after all models are frozen. To do it, add\n"
-            '  --open-holdout "I understand this is done once"'
-        )
+    if args.period == "holdout" and not args.no_score:
+        raise SystemExit("The hold-out is scored once, and only by `epinet final-test score`.")
     delay = vintages.Delay(args.delay)
     data = _variant_data(args.data_dir / "processed", delay, args.variant)
     first, last = (data.calendar.index(day) for day in _period_weeks(data, args.period))
     # Start early enough that every step reaches the first week of the period.
     model = choices[args.model]()
     warmup = getattr(model, "warmup_weeks", 0)
-    origins = range(first - max(backtest.STEPS) - warmup, last + 1)
+    # With two weeks missing, step 1 reaches the last week from one issue week later.
+    origins = range(first - max(backtest.STEPS) - warmup, last + 2)
     steps = tuple(args.steps) if args.steps else backtest.STEPS
 
     def progress(done: int, total: int) -> None:
@@ -289,16 +288,16 @@ def _backtest(args: argparse.Namespace) -> int:
     forecasts = backtest.run(model, data, origins, steps, progress)
     keep = backtest.in_period(forecasts, args.period)
     chosen = forecasts.subset(keep)
-    only = "" if steps == backtest.STEPS else "-step" + "-".join(map(str, steps))
-    variant = f"-{args.variant}" if args.variant else ""
-    name = f"{model.name}-{delay.name.lower()}-{args.period}{only}{variant}.csv"
+    name = backtest.file_name(model.name, delay, args.period, steps, args.variant)
     out = args.data_dir / "backtest" / name
     backtest.write(out, chosen, data)
-    truth = backtest.truth_rate(data, chosen, open_holdout=opened)
     print(f"{model.name}, {delay}, {args.period}. Forecasts saved in {out}")
     failures = getattr(model, "failures", None)
     if failures is not None:
         print(f"SARIMA fits that failed (seasonal-naive used instead): {failures}")
+    if args.no_score:
+        return 0
+    truth = backtest.truth_rate(data, chosen)
     _print_scores(data, chosen, truth, args.period)
     return 0
 
@@ -359,7 +358,7 @@ def _extra_report(args: argparse.Namespace) -> int:
     for name in names:
         found = significance.read(args.data_dir / "backtest" / f"{name}{ending}", data)
         found = found.subset(found.step == step)
-        runs[name] = found, backtest.truth_rate(data, found)
+        runs[name] = found, backtest.truth_rate(data, found, open_holdout=_opened(args))
 
     def scores(name: str, keep: np.ndarray | None = None) -> backtest.Summary:
         found, truth = runs[name]
@@ -466,7 +465,9 @@ def _sensitivity(args: argparse.Namespace) -> int:
         data = _variant_data(args.data_dir / "processed", delay, variant)
         mine, naive = (significance.read(p, data) for p in (main_path, naive_path))
         mine, naive = mine.subset(mine.step == step), naive.subset(naive.step == step)
-        truth_mine, truth_naive = (backtest.truth_rate(data, f) for f in (mine, naive))
+        truth_mine, truth_naive = (
+            backtest.truth_rate(data, f, open_holdout=_opened(args)) for f in (mine, naive)
+        )
         a = backtest.summarise(mine, truth_mine)[0]
         b = backtest.summarise(naive, truth_naive)[0]
         test = significance.compare(label, mine, naive, truth_mine, truth_naive, step, "wis")
@@ -628,6 +629,11 @@ def _print_scores(
 MAIN_MODEL = "forest-5-third"
 
 
+def _opened(args: argparse.Namespace) -> bool:
+    """True only when `final-test score` opened the hold-out; no option sets it."""
+    return getattr(args, "holdout_opened", False)
+
+
 def _ensemble(args: argparse.Namespace) -> int:
     """Build the ensemble from the members' saved backtests and score it."""
     from epinet import backtest, ensemble, significance, vintages
@@ -642,7 +648,7 @@ def _ensemble(args: argparse.Namespace) -> int:
     chosen = ensemble.combine([significance.read(p, data) for p in paths])
     out = folder / f"ensemble-{delay.name.lower()}-{args.period}.csv"
     backtest.write(out, chosen, data)
-    truth = backtest.truth_rate(data, chosen)
+    truth = backtest.truth_rate(data, chosen, open_holdout=_opened(args))
     print(f"ensemble of {', '.join(ensemble.MEMBERS)}, {delay}, {args.period}. Saved in {out}")
     _print_scores(data, chosen, truth, args.period)
     return 0
@@ -692,7 +698,8 @@ def _significance(args: argparse.Namespace) -> int:
             path = folder / f"{model}-{delay.name.lower()}-{args.period}.csv"
             if path.exists():
                 found = significance.read(path, data)
-                loaded[model] = (found, backtest.truth_rate(data, found))
+                truth = backtest.truth_rate(data, found, open_holdout=_opened(args))
+                loaded[model] = (found, truth)
             else:
                 loaded[model] = None
         return loaded[model]
@@ -739,6 +746,15 @@ def _significance(args: argparse.Namespace) -> int:
             "with climate better than",
             [
                 (MAIN_MODEL, f"{MAIN_MODEL}-no-climate", s, loss)
+                for s in climate_steps
+                for loss in losses
+            ],
+        ),
+        (
+            f"Ocean indices, h = 3, 4, 5 (steps {', '.join(map(str, climate_steps))}), two-sided",
+            "differs from",
+            [
+                (f"{MAIN_MODEL}-indices", MAIN_MODEL, s, loss)
                 for s in climate_steps
                 for loss in losses
             ],
@@ -805,6 +821,159 @@ def _significance(args: argparse.Namespace) -> int:
                 f"{r.statistic:6.2f} {r.p:6.3f} {r.holm_p:7.3f} "
                 f"{r.gw_p:6.3f} {r.bootstrap_p:6.3f} {mark}"
             )
+    return 0
+
+
+def _final_test(args: argparse.Namespace) -> int:
+    from epinet import final_test
+
+    folder = args.data_dir / "final-test" / args.period
+    if args.stage == "forecast":
+        return _final_forecasts(args, folder)
+    if not (folder / "frozen.json").exists():
+        raise SystemExit("Run the forecast stage first.")
+    if changed := final_test.changes(folder):
+        text = f"Changed since the forecasts were made: {', '.join(changed)}"
+        # A rehearsal may repair the scoring code without making the forecasts again.
+        if args.period == "holdout" or changed != ["code"]:
+            raise SystemExit(text)
+        print(f"Note: {text}")
+    ready = _final_check(args.period, folder)
+    if args.stage == "check":
+        return 0 if ready else 1
+    if not ready:
+        raise SystemExit("Not scored: fix the problems above first.")
+    if args.period == "holdout":
+        if args.open_holdout != final_test.PHRASE:
+            raise SystemExit(
+                "Everything is ready. The hold-out is scored once. To do it, add\n"
+                f'  --open-holdout "{final_test.PHRASE}"'
+            )
+        final_test.record_opening(folder, args.again)
+    return _final_score(args.period, folder)
+
+
+def _final_forecasts(args: argparse.Namespace, folder: Path) -> int:
+    """Make the forecasts that are not there yet, each in its own process."""
+    import subprocess
+
+    from epinet import final_test
+
+    folder.mkdir(parents=True, exist_ok=True)
+    final_test.freeze(args.data_dir / "processed", folder, args.period, datetime.now(UTC))
+    lanes = {"forests": final_test.FORESTS, "others": final_test.OTHERS}
+    runs = lanes[args.lane] if args.lane else final_test.RUNS
+    (folder / "logs").mkdir(exist_ok=True)
+    failed = []
+    for run in runs:
+        name = run.file(args.period)
+        if (folder / "backtest" / name).exists():
+            continue
+        start = datetime.now()
+        words = run.command(args.period, folder.resolve(), (args.data_dir / "models").resolve())
+        with (folder / "logs" / f"{Path(name).stem}.txt").open("w", encoding="utf-8") as log:
+            code = subprocess.run(
+                [sys.executable, "-m", "epinet.cli", *words], stdout=log, stderr=log
+            ).returncode
+        minutes = (datetime.now() - start).total_seconds() / 60
+        print(f"{'done' if code == 0 else 'FAILED'} {name} ({minutes:.1f} min)", flush=True)
+        failed += [name] if code else []
+    if failed:
+        raise SystemExit(f"{len(failed)} failed; see {folder / 'logs'}")
+    return 0
+
+
+def _final_check(period: str, folder: Path) -> bool:
+    from epinet import final_test, significance, vintages
+
+    problems = 0
+    data = {d: vintages.load(folder / "processed", d) for d in vintages.Delay}
+    for problem in final_test.data_problems(data[vintages.Delay.TWO_MISSING], period):
+        print(f"  inputs: {problem}")
+        problems += 1
+    for run in final_test.RUNS:
+        path = folder / "backtest" / run.file(period)
+        if not path.exists():
+            found = ["not made yet"]
+        else:
+            saved = significance.read(path, data[run.delay])
+            found = final_test.forecast_problems(saved, data[run.delay], run, period)
+        for problem in found:
+            print(f"  {path.name}: {problem}")
+        problems += len(found)
+    print(f"{len(final_test.RUNS)} forecast files checked for {period}: {problems} problems")
+    return problems == 0
+
+
+def _final_score(period: str, folder: Path) -> int:
+    """Print every result of the plan and keep the text. One failed part does not stop the rest."""
+    import contextlib
+    import io
+    import traceback
+
+    from epinet import vintages
+
+    two, one = str(vintages.Delay.TWO_MISSING), str(vintages.Delay.ONE_MISSING)
+    base = {"data_dir": folder, "period": period, "holdout_opened": period == "holdout"}
+    parts: list[tuple[str, Callable[[argparse.Namespace], int], dict[str, object]]] = [
+        ("Ensemble, two missing", _ensemble, {"delay": two}),
+        ("Ensemble, one missing", _ensemble, {"delay": one}),
+        ("Tests, two missing (H1 is here)", _significance, {"delay": two}),
+        ("Tests, one missing", _significance, {"delay": one}),
+        ("Every model and step", _all_scores, {}),
+        ("Extra results, two missing", _extra_report, {"delay": two, "step": None}),
+        ("Extra results, one missing", _extra_report, {"delay": one, "step": None}),
+        ("Sensitivity checks", _sensitivity, {}),
+        ("Real upload times", _real_case, {}),
+    ]
+    failed = []
+    results = folder / f"results-{datetime.now():%Y%m%d-%H%M%S}.txt"
+    for title, function, extra in parts:
+        text = io.StringIO()
+        with contextlib.redirect_stdout(text):
+            try:
+                function(argparse.Namespace(**base, **extra))
+            except (Exception, SystemExit):
+                traceback.print_exc(file=text)
+                failed.append(title)
+        block = f"\n===== {title} =====\n{text.getvalue()}"
+        with results.open("a", encoding="utf-8") as handle:
+            handle.write(block)
+        print(block)
+    print(f"Saved in {results}. Parts that failed: {', '.join(failed) or 'none'}")
+    return 1 if failed else 0
+
+
+def _all_scores(args: argparse.Namespace) -> int:
+    """Scores at every step for each saved file of the two assumed delays."""
+    from epinet import backtest, significance, vintages
+
+    for delay in (vintages.Delay.TWO_MISSING, vintages.Delay.ONE_MISSING):
+        data = vintages.load(args.data_dir / "processed", delay)
+        ending = f"-{delay.name.lower()}-{args.period}.csv"
+        for path in sorted((args.data_dir / "backtest").glob(f"*{ending}")):
+            found = significance.read(path, data)
+            truth = backtest.truth_rate(data, found, open_holdout=_opened(args))
+            print(f"\n{path.name.removesuffix(ending)}, {delay}")
+            _print_scores(data, found, truth, args.period)
+    return 0
+
+
+def _real_case(args: argparse.Namespace) -> int:
+    """The third delay case: real upload times, by weeks after the issue week."""
+    from epinet import backtest, final_test, significance, vintages
+
+    data = vintages.load(args.data_dir / "processed", vintages.Delay.REAL)
+    print("Here the first column is h, weeks after the issue week.")
+    for model in (MAIN_MODEL, "seasonal-naive", "sarima"):
+        name = backtest.file_name(model, vintages.Delay.REAL, args.period)
+        found = significance.read(args.data_dir / "backtest" / name, data)
+        if args.period == "holdout":
+            found = final_test.real_uploads_only(found, data)
+        found = final_test.by_horizon(found)
+        truth = backtest.truth_rate(data, found, open_holdout=_opened(args))
+        print(f"\n{model}")
+        _print_scores(data, found, truth, args.period)
     return 0
 
 
@@ -987,6 +1156,8 @@ def build_parser() -> argparse.ArgumentParser:
             "lightgbm-31-0.1",
             *(f"forest-{leaf}-{share}" for leaf in (5, 10, 20, 40) for share in ("third", "half")),
             "forest-5-third-none",
+            "forest-5-third-pooled",
+            "forest-5-third-indices",
             "forest-5-third-no-climate",
             "forest-5-third-no-neighbours",
             "forest-5-third-rate",
@@ -1002,7 +1173,9 @@ def build_parser() -> argparse.ArgumentParser:
     rolling.add_argument(
         "--steps", type=int, nargs="+", choices=range(1, 8), help="Only these steps (default: all)"
     )
-    rolling.add_argument("--period", choices=("tuning", "development", "holdout"), required=True)
+    rolling.add_argument(
+        "--period", choices=("tuning", "development", "rehearsal", "holdout"), required=True
+    )
     rolling.add_argument(
         "--delay",
         choices=("two newest weeks missing", "newest week missing", "real upload times"),
@@ -1013,7 +1186,8 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("doubtful", "rescaled"),
         help="sensitivity check: doubtful values kept, or history rescaled",
     )
-    rolling.add_argument("--open-holdout", default="", help=argparse.SUPPRESS)
+    rolling.add_argument("--no-score", action="store_true", help="only save the forecasts")
+    rolling.add_argument("--models-dir", type=Path, help="fine-tuned models (default: data/models)")
     rolling.set_defaults(run=_backtest)
 
     tune_data = commands.add_parser(
@@ -1108,6 +1282,14 @@ def build_parser() -> argparse.ArgumentParser:
         default="two newest weeks missing",
     )
     tests.set_defaults(run=_significance)
+
+    final = commands.add_parser("final-test", help="the final test, or its rehearsal on 2025")
+    final.add_argument("stage", choices=("forecast", "check", "score"))
+    final.add_argument("--period", choices=("rehearsal", "holdout"), default="rehearsal")
+    final.add_argument("--lane", choices=("forests", "others"), help="forecast only half the runs")
+    final.add_argument("--open-holdout", default="", help=argparse.SUPPRESS)
+    final.add_argument("--again", default="", help=argparse.SUPPRESS)
+    final.set_defaults(run=_final_test)
 
     ocean = commands.add_parser("indices-build", help="load El Nino and Indian Ocean indices")
     ocean.set_defaults(run=_indices_build)

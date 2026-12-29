@@ -10,7 +10,7 @@ Kotlin, Jetpack Compose, WorkManager. Minimum Android 8.0 (API 26).
 | Clean-up | Tap the six things in the garden that hold water; starts again every Monday. Messages are set here |
 | Fever | Danger signs, a button that opens the dialler with 1990, care at home, hospitals of the district. Works without internet |
 
-There is also a home-screen widget with the level, and three messages: a weekly clean-up reminder, "the level went up", and (off until chosen) official rain and flood warnings.
+There is also a home-screen widget with the level and the garden checklist to tap, and three messages: a weekly clean-up reminder, "the level went up", and (off until chosen) official rain and flood warnings.
 
 ## What it does not do
 
@@ -27,7 +27,7 @@ Permissions: internet, notifications, and starting again after a restart (for th
 | `Model.kt` | Reading the files, levels, when to send a message (plain Kotlin, tested on the laptop) |
 | `Store.kt` | Choices and the last downloaded files, on the phone only |
 | `Jobs.kt`, `Messages.kt` | The 12-hour check, the weekly reminder, the notifications |
-| `LevelWidget.kt` | The home-screen widget |
+| `LevelWidget.kt`, `WidgetArt.kt` | The home-screen widget: level, checklist, tip of the day |
 | `ui/` | The three screens and the garden drawing |
 | `tools/from_site.py` | Makes `res/values*/strings.xml` from the website's dictionaries, plus the app's own words in `tools/app_text.json` |
 
@@ -57,7 +57,9 @@ Samsung Galaxy Note 10+ (SM-N975U, Android 12), debug build:
 | Level went up (older levels written into the saved settings) | One message naming both places |
 | Weekly reminder with the app closed | Arrived within a minute of the set time and set the next week's |
 
-Not tested: the home-screen widget, the rain message with a real warning, and the notification question of Android 13 and newer.
+The widget was tested on the phone at 3 x 2: ticking, undoing, the same list in the app, the tip when all six are done, and opening Clean-up.
+
+Not tested: the widget in other sizes on a phone, the rain message with a real warning, and the notification question of Android 13 and newer.
 
 ## Licences
 

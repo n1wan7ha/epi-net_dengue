@@ -48,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -181,7 +182,7 @@ class MainActivity : ComponentActivity() {
     private fun First(site: Site?, language: String) {
         var picked by remember { mutableStateOf<String?>(null) }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(18.dp)) {
-            Image(painterResource(R.drawable.ic_logo), null, Modifier.padding(top = 20.dp).size(84.dp).background(LocalColours.current.sun, Round))
+            Image(painterResource(R.drawable.ic_logo), null, Modifier.padding(top = 20.dp).size(84.dp).clip(Round))
             Languages()
             if (site == null) {
                 if (loading) {

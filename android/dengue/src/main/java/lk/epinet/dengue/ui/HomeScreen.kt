@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -101,7 +102,7 @@ fun HomeScreen(
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Column(Modifier.background(c.sky).padding(16.dp, 12.dp, 16.dp, 20.dp), Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Image(painterResource(R.drawable.ic_logo), null, Modifier.size(38.dp).background(c.sun, Round))
+                Image(painterResource(R.drawable.ic_logo), null, Modifier.size(38.dp).clip(Round))
                 Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             }
             picker()

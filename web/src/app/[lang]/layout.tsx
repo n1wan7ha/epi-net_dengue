@@ -48,6 +48,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   const [before, after] = dict.footer.by.split("{name}");
   const nav = [
     { href: `/${lang}/`, label: dict.site.nav.home },
+    { href: `/${lang}/#places`, label: dict.site.nav.travel },
     { href: `/${lang}/safety/`, label: dict.site.nav.clean },
     { href: `/${lang}/weather/`, label: dict.site.nav.weather },
     { href: `/${lang}/data/`, label: dict.site.nav.data },
@@ -68,17 +69,17 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
               <Image src="/icons/icon-192.png" alt="" width={40} height={40} unoptimized />
               {dict.site.name}
             </Link>
-            <nav aria-label={dict.site.name} className="order-3 flex w-full flex-wrap gap-x-5 lg:order-none lg:w-auto">
+            <nav aria-label={dict.site.name} className="order-3 flex w-full flex-wrap gap-x-5">
               {nav.map((item) => (
                 <Link key={item.href} href={item.href} className="py-1 font-medium underline-offset-4 hover:underline">
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <div className="order-2 lg:order-none lg:ml-auto">
+            <div className="order-2 md:order-1 md:ml-auto">
               <LanguageSwitcher current={lang} label={dict.site.languages} />
             </div>
-            <Link href={`/${lang}/fever/`} className="btn btn-red order-1 ml-auto lg:order-none lg:ml-0">
+            <Link href={`/${lang}/fever/`} className="btn btn-red order-1 ml-auto md:order-2 md:ml-0">
               {dict.site.nav.fever}
             </Link>
           </div>

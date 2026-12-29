@@ -12,6 +12,7 @@ import { Freshness, LoadFailed } from "./Freshness";
 import { Garden, GardenProgress } from "./Garden";
 import { MyPlaces } from "./MyPlaces";
 import { RiskMap } from "./RiskMap";
+import { Why } from "./Why";
 
 const SITE = "https://epi-net-dengue.vercel.app";
 type Status = "idle" | "locating" | "denied" | "unavailable" | "outside" | "nearby";
@@ -143,7 +144,11 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
                       {level ? t.whyHigh : t.whyLow} <Badge text={dict.badges.forecast} help={dict.badges.forecastHelp} />
                     </p>
                     <p><a href="#map" className="font-semibold underline underline-offset-4">{t.seeMap}</a></p>
-                    <Numbers district={district} week={week} locale={locale} dict={dict} />
+                    <Compare district={district} week={week} when={optionName(week)} locale={locale} dict={dict} />
+                    <div className="grid gap-2">
+                      <Numbers district={district} week={week} locale={locale} dict={dict} />
+                      <Why code={district.code} step={week.step} issued={data.issued} locale={locale} dict={dict} />
+                    </div>
                   </>
                 ) : (
                   <h1 className="t2">{t.ended}</h1>
@@ -259,6 +264,36 @@ export function DistrictOptions({ districts, locale }: { districts: District[]; 
     .map((d) => (
       <option key={d.code} value={d.code}>{d.name[locale]}</option>
     ));
+}
+
+/** The newest official count, the forecast and a usual week, side by side. */
+function Compare({ district, week, when, locale, dict }: { district: District; week: District["forecast"][number]; when: string; locale: Locale; dict: Dictionary }) {
+  const m = dict.home.mine;
+  const n = (value: number) => formatNumber(Math.round(value), locale);
+  const newest = district.official.filter((o) => o.cases !== null).at(-1);
+  return (
+    <div className="grid gap-2">
+      <p className="font-semibold" id="cases-in">{dict.now.casesIn}</p>
+      <dl className="compare" aria-labelledby="cases-in">
+        {newest && (
+          <div>
+            <dt>{m.latest}</dt>
+            <dd><b>{n(newest.cases ?? 0)}</b> {dict.home.weekOf} {formatShortDate(newest.week_end, locale)}</dd>
+          </div>
+        )}
+        <div>
+          <dt>{dict.badges.forecast}: {when}</dt>
+          <dd><b>{n(week.cases[MEDIAN])}</b> {m.range}: <span className="whitespace-nowrap">{n(week.cases[1])}–{n(week.cases[5])}</span></dd>
+        </div>
+        {week.usual != null && (
+          <div>
+            <dt>{m.usual}</dt>
+            <dd><b>{n(week.usual)}</b> {dict.now.orFewer}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
 }
 
 function Numbers({ district, week, locale, dict }: { district: District; week: District["forecast"][number]; locale: Locale; dict: Dictionary }) {

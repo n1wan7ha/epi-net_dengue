@@ -488,6 +488,18 @@ def _site_data(args: argparse.Namespace) -> int:
     return 0
 
 
+def _weather_data(args: argparse.Namespace) -> int:
+    """Write recent weekly rain and temperature for the public app."""
+    from epinet import site, vintages, weather
+
+    content = weather.build(
+        vintages.load_climate(args.data_dir / "processed" / "climate_daily.csv")
+    )
+    site.write(args.out, content)
+    print(f"Weather to {content['week_ends'][-1]}; saved in {args.out}")
+    return 0
+
+
 def _drivers(args: argparse.Namespace) -> int:
     """SHAP parts of one live forecast, by input group, from the same forest."""
     from epinet import drivers, site, vintages
@@ -1040,6 +1052,10 @@ def build_parser() -> argparse.ArgumentParser:
     web.add_argument("--forecast", type=Path, required=True, help="a live forecast CSV")
     web.add_argument("--out", type=Path, default=Path("../site/latest.json"))
     web.set_defaults(run=_site_data)
+
+    sky = commands.add_parser("weather-data", help="write the public app's rain and temperature")
+    sky.add_argument("--out", type=Path, default=Path("../site/weather.json"))
+    sky.set_defaults(run=_weather_data)
 
     drivers = commands.add_parser(
         "drivers", help="what pushed a live forecast up or down (SHAP), for the demo"

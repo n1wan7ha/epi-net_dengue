@@ -7,6 +7,7 @@ import { type Dictionary, type Locale, formatDate, formatNumber } from "@/lib/i1
 import { change as save, useMine } from "@/lib/mine";
 import { Badge } from "./Badge";
 import { Freshness, LoadFailed } from "./Freshness";
+import { WeatherCharts } from "./WeatherCharts";
 import { ForecastChart } from "./ForecastChart";
 import { RiskMap } from "./RiskMap";
 import { ChanceChart, NationalChart, Ranking } from "./SmallCharts";
@@ -189,6 +190,8 @@ export function Dashboard({ locale, dict }: { locale: Locale; dict: Dictionary }
           </Card>
         </div>
       </div>
+
+      <WeatherCharts code={district.code} place={district.name[locale]} locale={locale} dict={dict} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={`${t.rankTitle} (${formatDate(shownWeek.week_end, locale)})`} badge={<Badge text={b.forecast} help={b.forecastHelp} />}>

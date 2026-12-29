@@ -1,7 +1,7 @@
 """Write the app's strings.xml files, so the app and the website say the same things.
 
-Shared text comes from web/src/dictionaries; text only the app needs is in app_text.json.
-Run after changing either: python android/dengue/tools/from_site.py
+Shared text comes from web/src/dictionaries; text only the app needs is in app_text.json and app_lists.json.
+Run after changing any of them: python android/dengue/tools/from_site.py
 """
 
 import json
@@ -84,6 +84,7 @@ def xml(text):
 
 def main():
     own = json.loads((HERE / "app_text.json").read_text(encoding="utf-8"))
+    own_lists = json.loads((HERE / "app_lists.json").read_text(encoding="utf-8"))
     for i, (language, folder) in enumerate(
         (("en", "values"), ("si", "values-si"), ("ta", "values-ta"))
     ):
@@ -101,6 +102,7 @@ def main():
         lists["todo"] = [title for title, _ in d["now"]["todo"]]
         lists["todo_help"] = [text for _, text in d["now"]["todo"]]
         lists["kinds"] = [d["places"]["kinds"][k] for k in ("work", "school", "trip", "family")]
+        lists |= {name: [t[i] for t in texts] for name, texts in own_lists.items()}
         kinds = ("cyclone", "flood", "heavy_rain", "thunderstorm", "wind", "special")
         lists["warnings"] = [d["alerts"]["kinds"][k] for k in kinds]
         for name, items in lists.items():

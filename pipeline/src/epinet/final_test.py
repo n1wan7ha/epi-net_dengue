@@ -20,8 +20,11 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import subprocess
+import sys
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +36,18 @@ PERIODS = ("rehearsal", "holdout")
 PHRASE = "I understand this is done once"
 FOREST = "forest-5-third"
 STEP_6 = (backtest.PRIMARY_STEP,)
+# What the models need: the name to import, and the name of the installed package.
+PACKAGES = {
+    "chronos": "chronos-forecasting",
+    "lightgbm": "lightgbm",
+    "numpy": "numpy",
+    "quantile_forest": "quantile-forest",
+    "scipy": "scipy",
+    "sklearn": "scikit-learn",
+    "statsmodels": "statsmodels",
+    "timesfm": "timesfm",
+    "torch": "torch",
+}
 
 
 @dataclass(frozen=True)
@@ -106,10 +121,34 @@ def fingerprint(folder: Path) -> dict[str, str]:
     return found
 
 
+def package_versions() -> dict[str, str]:
+    """Load every package the models need, and return their versions.
+
+    An extra can be missing without a sound: a plain `uv sync` removes it. Then every run of
+    a lane fails one after the other. A separate process loads them, so that this one, which
+    lives as long as its lane, stays small.
+    """
+    words = [sys.executable, "-c", f"import {', '.join(PACKAGES)}"]
+    loaded = subprocess.run(words, capture_output=True, text=True)
+    if loaded.returncode:
+        lines = loaded.stderr.strip().splitlines() or ["no message"]
+        raise SystemExit(
+            f"A package does not load: {lines[-1]}\n"
+            "Run: uv sync --locked --inexact --extra models --extra foundation"
+        )
+    return {package: metadata.version(package) for package in PACKAGES.values()}
+
+
 def freeze(processed: Path, folder: Path, period: str, now: datetime) -> None:
     """Copy the input tables once. Later calls check that nothing changed since."""
     record = folder / "frozen.json"
+    packages = package_versions()
     if record.exists():
+        # The first rehearsal did not record its packages.
+        before = json.loads(record.read_text(encoding="utf-8")).get("packages", packages)
+        if other := sorted(k for k in packages if before.get(k) != packages[k]):
+            was = ", ".join(f"{k} (was {before.get(k)}, now {packages[k]})" for k in other)
+            raise SystemExit(f"Packages changed since the first forecast: {was}.")
         if changed := changes(folder):
             raise SystemExit(
                 f"Changed since the first forecast: {', '.join(changed)}. Forecasts from "
@@ -120,6 +159,8 @@ def freeze(processed: Path, folder: Path, period: str, now: datetime) -> None:
     content = {
         "period": period,
         "frozen": now.isoformat(timespec="seconds"),
+        "python": sys.version.split()[0],
+        "packages": packages,
         "sha256": fingerprint(folder),
     }
     record.write_text(json.dumps(content, indent=1) + "\n", encoding="utf-8")
@@ -145,8 +186,10 @@ def data_problems(data: Data, period: str) -> list[str]:
         problems.append(f"{len(weeks)} weeks in the period instead of 52")
     for week in weeks:
         known = sum((week, name) in data.truth for name in DISTRICTS)
-        # A history week can hold doubtful values, which have no outcome on purpose.
-        if known == 0 or (period == "holdout" and known < len(DISTRICTS)):
+        # Doubtful history values have no outcome on purpose, and a whole week can be doubtful
+        # (the week ending 14 February 2025 repeats the week before). Its raw counts exist.
+        reported = len({c.district for c in data.cases if c.week == week})
+        if (known if period == "holdout" else reported) < len(DISTRICTS):
             end = data.calendar.days(week)[1]
             problems.append(f"week ending {end}: outcomes for {known} of {len(DISTRICTS)}")
     if weeks:

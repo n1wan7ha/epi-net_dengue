@@ -1,4 +1,5 @@
 import argparse
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -8,6 +9,14 @@ import pytest
 from epinet import backtest, baselines, cli, final_test
 from epinet.final_test import Run
 from epinet.vintages import Data, Delay
+
+NOW = datetime(2026, 12, 30, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def light_packages(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The checks on GitHub do not install the pretrained models."""
+    monkeypatch.setattr(final_test, "PACKAGES", {"numpy": "numpy"})
 
 
 def test_every_comparison_in_the_plan_is_in_the_runs() -> None:
@@ -39,6 +48,26 @@ def test_frozen_data_must_not_change(processed: Path, tmp_path: Path) -> None:
         final_test.freeze(processed, folder, "rehearsal", now)
 
 
+def test_a_missing_package_stops_the_start(
+    processed: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(final_test, "PACKAGES", {"numpy": "numpy", "no_such_model": "x"})
+    with pytest.raises(SystemExit, match="no_such_model"):
+        final_test.freeze(processed, tmp_path / "run", "rehearsal", NOW)
+    assert not (tmp_path / "run").exists()
+
+
+def test_other_package_versions_stop_a_restart(
+    processed: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "run"
+    final_test.freeze(processed, folder, "rehearsal", NOW)
+    final_test.freeze(processed, folder, "rehearsal", NOW)
+    monkeypatch.setattr(final_test, "package_versions", lambda: {"numpy": "0.1"})
+    with pytest.raises(SystemExit, match=r"numpy \(was .*, now 0\.1\)"):
+        final_test.freeze(processed, folder, "rehearsal", NOW)
+
+
 def test_the_backtest_command_cannot_score_the_hold_out(tmp_path: Path) -> None:
     words = ["--data-dir", str(tmp_path), "backtest", "--model", "persistence"]
     args = cli.build_parser().parse_args([*words, "--period", "holdout"])
@@ -66,6 +95,23 @@ def test_the_newest_week_waits_for_its_revision(
     monkeypatch.setitem(backtest.PERIODS, "holdout", span)
     problems = final_test.data_problems(data, "holdout")
     assert f"week ending {span[1]}: outcomes for 0 of 25" in problems
+
+
+def test_a_doubtful_week_is_accepted_only_in_the_rehearsal(
+    data: Data, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    span = data.calendar.days(60)[1], data.calendar.days(65)[1]
+    for period in final_test.PERIODS:
+        monkeypatch.setitem(backtest.PERIODS, period, span)
+    truth = {key: t for key, t in data.truth.items() if key[0] != 62}
+    doubtful = replace(data, truth=truth)
+    end = f"week ending {data.calendar.days(62)[1]}: outcomes for 0 of 25"
+    assert end not in final_test.data_problems(doubtful, "rehearsal")
+    assert end in final_test.data_problems(doubtful, "holdout")
+
+    cases = tuple(c for c in data.cases if c.week != 62)
+    missing = replace(doubtful, cases=cases)
+    assert end in final_test.data_problems(missing, "rehearsal")
 
 
 def test_horizon_counts_from_the_issue_week(data: Data) -> None:

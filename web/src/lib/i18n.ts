@@ -16,15 +16,20 @@ export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale];
 }
 
-/** Dates in the reader's language, always in Sri Lanka time. */
+/** Day, month, year, hour and minute in Sri Lanka (UTC+5:30). A plain date keeps its own day. */
+function parts(iso: string) {
+  const at = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : Date.parse(iso) + 330 * 60_000);
+  return { day: at.getUTCDate(), month: at.getUTCMonth(), year: at.getUTCFullYear(), time: at.toISOString().slice(11, 16) };
+}
+
+/**
+ * Dates in the reader's language, always in Sri Lanka time. The month names are our own: browsers
+ * do not agree on them (newer ones write the traditional Sinhala months), and the server must
+ * write the same text as every browser.
+ */
 export function formatDate(iso: string, locale: Locale): string {
-  const tag = { en: "en-GB", si: "si-LK", ta: "ta-LK" }[locale];
-  return new Intl.DateTimeFormat(tag, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Colombo",
-  }).format(new Date(iso.length === 10 ? `${iso}T12:00:00+05:30` : iso));
+  const { year } = parts(iso);
+  return locale === "si" ? `${year} ${formatShortDate(iso, locale)}` : `${formatShortDate(iso, locale)} ${year}`;
 }
 
 export function formatNumber(value: number, locale: Locale, digits = 0): string {
@@ -32,25 +37,21 @@ export function formatNumber(value: number, locale: Locale, digits = 0): string 
   return new Intl.NumberFormat(tag, { maximumFractionDigits: digits }).format(value);
 }
 
-/** Day and month only, for chart axes. */
+/** Day and month only. */
 export function formatShortDate(iso: string, locale: Locale): string {
-  const tag = { en: "en-GB", si: "si-LK", ta: "ta-LK" }[locale];
-  return new Intl.DateTimeFormat(tag, { day: "numeric", month: "short", timeZone: "Asia/Colombo" }).format(
-    new Date(`${iso}T12:00:00+05:30`),
-  );
+  const { day, month } = parts(iso);
+  const name = DICTIONARIES[locale].months[month];
+  return locale === "si" ? `${name} ${day}` : `${day} ${name}`;
+}
+
+/** "28 Dec – 3 Jan": the first and the last day of a week. */
+export function formatWeek(week: { week_start: string; week_end: string }, locale: Locale): string {
+  return `${formatShortDate(week.week_start, locale)} – ${formatShortDate(week.week_end, locale)}`;
 }
 
 /** Day, month and time in Sri Lanka, for advisories. */
 export function formatDateTime(iso: string, locale: Locale): string {
-  const tag = { en: "en-GB", si: "si-LK", ta: "ta-LK" }[locale];
-  return new Intl.DateTimeFormat(tag, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Colombo",
-  }).format(new Date(iso));
+  return `${formatShortDate(iso, locale)}, ${parts(iso).time}`;
 }
 
 /**

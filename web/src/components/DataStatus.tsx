@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ALERTS_URL, type Alerts, DATA_URL, load, type SiteData } from "@/lib/data";
+import { ALERTS_URL, type Alerts, load, loadForecast, type SiteData } from "@/lib/data";
 import { type Dictionary, type Locale, formatDate, formatDateTime } from "@/lib/i18n";
 
 const DAY = 86_400_000;
@@ -26,7 +26,7 @@ export function DataStatus({ locale, dict }: { locale: Locale; dict: Dictionary 
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
-    load<SiteData>([DATA_URL, "/data/latest.json"]).then(setData, () => undefined);
+    loadForecast().then(setData, () => undefined);
     load<Alerts>([ALERTS_URL]).then(setAlerts, () => undefined);
     const tick = () => setNow(Date.now());
     const network = () => setOffline(!navigator.onLine);

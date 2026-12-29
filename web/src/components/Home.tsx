@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { band, DATA_URL, type District, load, MEDIAN, type SiteData, sriLankaToday } from "@/lib/data";
+import { band, type District, load, loadForecast, MEDIAN, type SiteData, sriLankaToday } from "@/lib/data";
 import { findDistrict, type Shapes } from "@/lib/district";
-import { type Dictionary, type Locale, formatChance, formatDate, formatNumber, formatShortDate } from "@/lib/i18n";
-import { levelStyle, oftenTooLow, openWeeks, weeksAhead } from "@/lib/level";
+import { type Dictionary, type Locale, formatChance, formatDate, formatNumber, formatShortDate, formatWeek } from "@/lib/i18n";
+import { levelStyle, oftenTooLow, openWeeks, startWeek, weeksAhead } from "@/lib/level";
 import { change, useMine } from "@/lib/mine";
 import { Badge } from "./Badge";
 import { Freshness, LoadFailed } from "./Freshness";
@@ -36,7 +36,7 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
   const mine = useMine();
 
   const refresh = useCallback(() => {
-    load<SiteData>([DATA_URL, "/data/latest.json"]).then(
+    loadForecast().then(
       (newest) => {
         setData(newest);
         setFailed(false);
@@ -56,7 +56,7 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
 
   const district = data?.districts.find((d) => d.code === mine.district) ?? data?.districts[0];
   const weeks = district ? openWeeks(district.forecast, today) : [];
-  const week = weeks.find((f) => f.step === step) ?? weeks[0];
+  const week = weeks.find((f) => f.step === step) ?? (weeks.length > 0 ? startWeek(weeks, today) : undefined);
   const level = band(week?.outbreak_chance);
   const place = district?.name[locale] ?? "";
 
@@ -79,9 +79,10 @@ export function Home({ locale, dict, first, madeAt }: { locale: Locale; dict: Di
 
   const optionName = (f: (typeof weeks)[number]) => {
     const ahead = weeksAhead(f, today);
-    if (ahead === 0) return t.thisWeek;
-    if (ahead === 1) return t.nextWeek;
-    return t.from.replace("{date}", formatShortDate(f.week_start, locale));
+    const days = formatWeek(f, locale);
+    if (ahead === 0) return `${t.thisWeek} (${days})`;
+    if (ahead === 1) return `${t.nextWeek} (${days})`;
+    return days;
   };
   const inWeek = () => {
     if (!week) return "";

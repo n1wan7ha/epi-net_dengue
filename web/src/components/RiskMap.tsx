@@ -10,6 +10,8 @@ type Districts = FeatureCollection<Geometry, { code: string; name: string }>;
 
 const WIDTH = 360;
 const HEIGHT = 520;
+/** Width to height, to keep the place of the map free while its borders load. */
+export const MAP_SHAPE = `${WIDTH} / ${HEIGHT}`;
 export const BAND_COLOURS = ["var(--band-1)", "var(--band-2)", "var(--band-3)", "var(--band-4)"];
 
 interface Props {

@@ -483,6 +483,9 @@ def _site_data(args: argparse.Namespace) -> int:
 
     data = vintages.load(args.data_dir / "processed", vintages.Delay.REAL)
     content = site.build(data, site.read_forecast(args.forecast))
+    if found := site.problems(content):
+        print("Not saved, so the last good file stays:", *found, sep="\n- ", file=sys.stderr)
+        return 1
     site.write(args.out, content)
     print(f"Forecast issued {content['issued']}; saved in {args.out}")
     return 0

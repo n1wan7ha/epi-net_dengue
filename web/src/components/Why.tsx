@@ -25,9 +25,11 @@ function percent(part: number, locale: Locale): string {
 export function Why({ code, step, issued, locale, dict }: { code: string; step: number; issued: string; locale: Locale; dict: Dictionary }) {
   const t = dict.why;
   const [file, setFile] = useState<DriversFile | null>(null);
+  const [asked, setAsked] = useState(false);
   const [failed, setFailed] = useState(false);
 
   function open(isOpen: boolean) {
+    setAsked(isOpen);
     if (!isOpen || file) return;
     setFailed(false);
     load<DriversFile>([DRIVERS_URL, "/data/drivers.json"]).then(setFile, () => setFailed(true));
@@ -43,7 +45,7 @@ export function Why({ code, step, issued, locale, dict }: { code: string; step: 
       {week && drivers ? (
         <Reasons expected={week.expected} drivers={drivers} locale={locale} dict={dict} />
       ) : (
-        <p aria-live="polite" className="mt-1">{failed || file ? t.none : dict.home.loading}</p>
+        <p aria-live="polite" className="mt-1">{failed || file ? t.none : asked && dict.home.loading}</p>
       )}
     </details>
   );

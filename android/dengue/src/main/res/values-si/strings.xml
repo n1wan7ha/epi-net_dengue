@@ -72,6 +72,8 @@
     <string name="widget_name">මේ සතියේ ඩෙංගු මට්ටම</string>
     <string name="widget_add">මට්ටම මගේ මුල් තිරයට එක් කරන්න</string>
     <string name="widget_cleared">ගෙවත්තේ 6න් %1$dක් ඉවත් කළා</string>
+    <string name="widget_start">ජලය ඉවත් කළ පසු එක් එක් දේ තට්ටු කරන්න.</string>
+    <string name="widget_done">%1$s: ඉවත් කළා</string>
     <string name="widget_empty">ඔබේ දිස්ත්‍රික්කය බැලීමට යෙදුම විවෘත කරන්න</string>
     <string name="save">සුරකින්න</string>
     <string name="cancel">අවලංගු කරන්න</string>
@@ -128,6 +130,12 @@
         <item>පාසල</item>
         <item>ගමන</item>
         <item>පවුල</item>
+    </string-array>
+    <string-array name="tips">
+        <item>සියල්ල 6ම ඉවත් කළා. වැස්සෙන් පසු අලුතින් එකතු වූ ජලය සොයන්න.</item>
+        <item>සියල්ල 6ම ඉවත් කළා. උදේ පාන්දර සහ සවස අත් සහ පාද ආවරණය කරන්න.</item>
+        <item>සියල්ල 6ම ඉවත් කළා. දින 2කට වඩා උණ තිබේද? වෛද්‍යවරයෙකු හමුවන්න.</item>
+        <item>සියල්ල 6ම ඉවත් කළා. අසල්වැසියෙකුටත් පරීක්ෂා කරන ලෙස මතක් කරන්න.</item>
     </string-array>
     <string-array name="warnings">
         <item>සුළි කුණාටුව හෝ අඩු පීඩන කලාපය</item>

@@ -32,6 +32,8 @@
   "widget_name": ["Dengue level this week", "මේ සතියේ ඩෙංගු මට්ටම", "இந்த வார டெங்கு நிலை"],
   "widget_add": ["Put the level on my home screen", "මට්ටම මගේ මුල් තිරයට එක් කරන්න", "நிலையை எனது முகப்புத் திரையில் சேர்"],
   "widget_cleared": ["{n1} of 6 cleared in your garden", "ගෙවත්තේ 6න් {n1}ක් ඉවත් කළා", "தோட்டத்தில் 6 இல் {n1} அகற்றப்பட்டது"],
+  "widget_start": ["Tap each thing once its water is gone.", "ජලය ඉවත් කළ පසු එක් එක් දේ තට්ටු කරන්න.", "நீரை அகற்றியதும் ஒவ்வொன்றையும் தட்டவும்."],
+  "widget_done": ["{1}: cleared", "{1}: ඉවත් කළා", "{1}: அகற்றப்பட்டது"],
   "widget_empty": ["Open the app to see your district", "ඔබේ දිස්ත්‍රික්කය බැලීමට යෙදුම විවෘත කරන්න", "உங்கள் மாவட்டத்தைப் பார்க்க செயலியைத் திறக்கவும்"],
   "save": ["Save", "සුරකින්න", "சேமி"],
   "cancel": ["Cancel", "අවලංගු කරන්න", "ரத்து"]

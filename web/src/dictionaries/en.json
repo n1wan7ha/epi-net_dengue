@@ -159,24 +159,25 @@
     "data": [
       "Dengue counts: Weekly Epidemiological Report, December 2006 to December 2025, and National Dengue Control Unit bulletins from 2026.",
       "Weather: daily rain, temperature and humidity (ERA5-Land) and rain from satellites (CHIRPS).",
-      "Population: census of 2012 and 2024.",
+      "Population: the 2024 census, used for every year. Rates for older years are therefore approximate.",
       "Model: a quantile regression forest of 500 decision trees with 51 inputs, trained again every 4 weeks.",
       "Updates: a new forecast every Tuesday."
     ],
     "rangesTitle": "Ranges, not single numbers",
-    "ranges": "Nobody can know next month's cases exactly. Each forecast is a range: the darker band should contain the real count half the time, the lighter one 95% of the time. We check this on past years.",
+    "ranges": "Nobody can know next month's cases exactly, so each forecast is a range. On the charts, the darkest band should contain the real count 50% of the time, the middle band 80% and the lightest band 95%. The home page shows the 80% range. We check this over many past weeks; it is not a promise for one week.",
     "outbreakTitle": "What “unusually high week” means here",
     "outbreak": "A week is unusually high for a district when it has more cases than in three of every four past years at the same time of year (within about two weeks), and at least 5 cases. The map shows the chance of that. Each district is compared only with its own past, so a small district can be “very high” with fewer cases than a big city. Example: if a district usually has about 40 cases a week at this time of year and even the lowest likely forecast is 60, the chance is over 97%. That says the district's count will be well above normal; it does not mean most people there will get dengue. The model gives ranges only from 2.5% to 97.5%, so the site never shows 0% or 100%.",
     "testTitle": "How we test it",
-    "test": "The model was tested on 2014 to 2025, using only what had been published at each moment. On 2020 to 2025 it was much better than repeating last year's numbers. 2026 is kept sealed and tested once at the end. Every forecast is saved publicly before the real count is known.",
+    "test": "The model was tested on 2014 to 2025, using only what would have been published at each moment. The real publication dates of those years are not known, so we assume that the two newest weeks were always missing. On 2020 to 2025 it was much better than repeating last year's numbers. The final test uses 2026 and is done only once. No 2026 forecast has been scored yet. We had already seen the 2026 case counts when we finished the test plan, and one choice was made because 2026 was an unusual year. Each new forecast is saved publicly before the official bulletin for its weeks is out.",
     "resultsTitle": "How well it did",
-    "results": "Forecasts four weeks ahead for all 25 districts, 2020 to 2025. The average error is how far the middle forecast was from the real count, in cases per 100,000 people a week. In a district of one million people, our error of {mae} means about {million} cases.",
+    "results": "Forecasts four weeks ahead for all 25 districts, 2020 to 2025. The mean absolute error (MAE) is how far the middle forecast was from the real count, in cases per 100,000 people a week. In a district of one million people, our error of {mae} means about {million} cases. The weighted interval score (WIS) also judges the ranges: they should be narrow and still contain the real count.",
     "columns": [
       "Method",
-      "Average error",
-      "Real count inside the 80% range"
+      "Error (MAE)",
+      "WIS",
+      "Inside the 80% range"
     ],
-    "resultsNote": "Shorter bars are better, and a good 80% range holds the real count close to 80% of the time. A few other models did as well as ours or slightly better. Ours was fixed as the main model in a written plan before any model was scored, so we do not switch after seeing the results.",
+    "resultsNote": "Lower errors are better, and a good 80% range holds the real count close to 80% of the time. Some other models did as well as ours or better, above all on WIS. Ours was fixed as the main model in a written plan before any model was scored, so we do not switch after seeing the results.",
     "noChart": "A chart of forecasts against real counts will come here after the sealed test on 2026.",
     "models": [
       "EPI-NET (quantile forest)",
@@ -370,7 +371,8 @@
     "intro": "Look for the danger signs first. Then follow the steps for care at home.",
     "call": "Call 1990",
     "callHelp": "Suwa Seriya ambulance, free",
-    "notDiagnosis": "This is general advice, not a diagnosis. If you are worried, see a doctor now."
+    "notDiagnosis": "This is general advice, not a diagnosis. If you are worried, see a doctor now.",
+    "review": "This advice comes from the official sources named on this page. A doctor or nurse has not checked our wording yet."
   },
   "clean": {
     "title": "Weekly clean-up",

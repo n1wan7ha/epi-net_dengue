@@ -16,6 +16,7 @@ export default async function FeverPage({ params }: PageProps<"/[lang]/fever">) 
         <header>
           <h1 className="t1">{dict.fever.title}</h1>
           <p className="mt-2">{dict.fever.intro} <Badge text={dict.badges.curated} help={dict.badges.curatedHelp} /></p>
+          <p role="note" className="soft mt-1">{dict.fever.review}</p>
         </header>
         <div className="two">
           <section aria-labelledby="warning" className="danger grid gap-4">

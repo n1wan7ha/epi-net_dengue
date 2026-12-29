@@ -10,6 +10,10 @@ from epinet.vintages import DISTRICTS, Data, Floats
 pytest.importorskip("quantile_forest")
 
 
+def test_the_number_of_trees_the_public_pages_state() -> None:
+    assert forest.TREES == 500
+
+
 def test_correction_by_hand() -> None:
     # Ranges [0, 1]; truths stick out by 0.1, 0.2, ... 0.9, so scores are 0.1 to 0.9.
     ranges = np.tile([0.0, 1.0], (9, 1))

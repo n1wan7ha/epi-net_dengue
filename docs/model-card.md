@@ -26,7 +26,7 @@ The model forecasts weekly dengue cases per 100,000 people for each of Sri Lanka
 | Weekly cases from 29 Dec 2025 | NDCU weekly bulletins, read from their PDFs | Inputs and truth |
 | Rain, temperature, humidity | ERA5-Land daily (Earth Engine), assumed 10 days late | 12 weekly blocks before the issue day |
 | Rain | CHIRPS v3 daily (Earth Engine), assumed 60 days after month end | One 4-week total, 92-119 days before the issue day |
-| Population | Census 2012 and 2024 | Rates and density |
+| Population | Census 2024, for every year | Rates and density. Rates for older years are approximate |
 
 51 inputs: own rate at 8 past weeks, neighbours' mean rate at 3, the climate blocks, time of year and population density. Every input uses only what had been published by the issue time (`Data.known_at`), and `epinet features-check` tests this on every issue week.
 

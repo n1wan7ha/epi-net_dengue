@@ -61,6 +61,7 @@ fun FeverScreen(hospitals: List<Hospital>, districtName: String?, language: Stri
         Column(Modifier.padding(16.dp, 20.dp), Arrangement.spacedBy(12.dp)) {
             Heading(stringResource(R.string.care_title))
             Bullets(stringArrayResource(R.array.care).toList())
+            Soft(stringResource(R.string.fever_review))
             if (districtName != null) {
                 Heading(stringResource(R.string.hospitals_in, districtName))
                 (if (all) hospitals else hospitals.take(5)).forEach { h ->

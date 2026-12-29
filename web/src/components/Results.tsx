@@ -19,9 +19,10 @@ export function Results({ locale, text }: { locale: Locale; text: Dictionary["me
             <tr key={r.model} data-ours={r.model === ours.model ? "" : undefined}>
               <th scope="row">{r.name}</th>
               <td>
-                <span>{r.mae.toFixed(1)}</span>
+                <span>{r.mae.toFixed(2)}</span>
                 <i aria-hidden="true" style={{ width: `${(r.mae / longest) * 100}%` }} />
               </td>
+              <td>{r.wis.toFixed(2)}</td>
               <td>{r.cover80}%</td>
             </tr>
           ))}

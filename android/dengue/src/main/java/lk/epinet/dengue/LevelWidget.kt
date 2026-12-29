@@ -14,12 +14,13 @@ import java.time.LocalDate
 
 /** Which widget fits: buttons need 48 dp, so a very small widget only shows how far the checklist has come. */
 enum class WidgetShape {
-    WIDE, SQUARE, SMALL;
+    LARGE, WIDE, SQUARE, SMALL;
 
     companion object {
         /** Sizes in dp. The launcher gives 0 when it does not know them yet. */
         fun of(width: Int, height: Int): WidgetShape = when {
             width == 0 || height == 0 -> WIDE
+            width >= 250 && height >= 300 -> LARGE
             width >= 300 && height >= 130 -> WIDE
             width >= 160 && height >= 180 -> SQUARE
             else -> SMALL
@@ -52,6 +53,7 @@ class LevelWidget : AppWidgetProvider() {
         private const val CLEAN_UP = 1
         private val BACKS = intArrayOf(R.drawable.widget_0, R.drawable.widget_1, R.drawable.widget_2, R.drawable.widget_3)
         private val BARS = intArrayOf(R.id.bar0, R.id.bar1, R.id.bar2, R.id.bar3, R.id.bar4, R.id.bar5)
+        private val NAMES = intArrayOf(R.id.name0, R.id.name1, R.id.name2, R.id.name3, R.id.name4, R.id.name5)
         private val ITEMS = intArrayOf(R.id.item0, R.id.item1, R.id.item2, R.id.item3, R.id.item4, R.id.item5)
 
         fun refresh(context: Context) {
@@ -85,6 +87,14 @@ class LevelWidget : AppWidgetProvider() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
+        /** A sentence takes the place of the level when there is none, so it is smaller. */
+        private fun levelSize(shape: WidgetShape, known: Boolean): Float = when {
+            !known -> 16f
+            shape == WidgetShape.LARGE -> 34f
+            shape == WidgetShape.SMALL -> 26f
+            else -> 22f
+        }
+
         private fun draw(base: Context, shape: WidgetShape): RemoteViews {
             val c = Language.wrap(base)
             val store = Store.of(base)
@@ -95,6 +105,7 @@ class LevelWidget : AppWidgetProvider() {
             // Dark letters on the two light levels, white on the two dark ones.
             val ink = c.getColor(if (level != null && level > 1) R.color.white else R.color.ink)
             val layout = when (shape) {
+                WidgetShape.LARGE -> R.layout.widget_large
                 WidgetShape.WIDE -> R.layout.widget_wide
                 WidgetShape.SQUARE -> R.layout.widget_square
                 WidgetShape.SMALL -> R.layout.widget_level
@@ -103,7 +114,7 @@ class LevelWidget : AppWidgetProvider() {
                 setInt(R.id.root, "setBackgroundResource", level?.let { BACKS[it] } ?: R.drawable.widget_none)
                 setTextViewText(R.id.place, district?.let { "${it.name.of(Language.code(c))} · ${c.getString(R.string.this_week)}" } ?: c.getString(R.string.app_name))
                 setTextViewText(R.id.level, level?.let { c.resources.getStringArray(R.array.levels)[it] } ?: c.getString(if (district == null) R.string.widget_empty else R.string.no_forecast))
-                setTextViewTextSize(R.id.level, TypedValue.COMPLEX_UNIT_SP, if (level == null) 16f else if (shape == WidgetShape.SMALL) 26f else 22f)
+                setTextViewTextSize(R.id.level, TypedValue.COMPLEX_UNIT_SP, levelSize(shape, level != null))
                 listOf(R.id.place, R.id.level, R.id.cleared).forEach { setTextColor(it, ink) }
                 setOnClickPendingIntent(R.id.root, Messages.open(base, CLEAN_UP))
                 if (shape == WidgetShape.SMALL) {
@@ -124,6 +135,10 @@ class LevelWidget : AppWidgetProvider() {
                             else -> c.getString(R.string.tap_some, "${cleared.size}", names[next])
                         },
                     )
+                    if (shape == WidgetShape.LARGE) NAMES.forEachIndexed { i, view ->
+                        setTextViewText(view, names[i])
+                        setTextColor(view, ink)
+                    }
                     ITEMS.forEachIndexed { i, view ->
                         setImageViewBitmap(view, WidgetArt.tile(i, i in cleared))
                         setContentDescription(view, if (i in cleared) c.getString(R.string.widget_done, names[i]) else names[i])

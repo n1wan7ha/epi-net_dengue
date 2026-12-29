@@ -7,9 +7,10 @@
     "nav": {
       "home": "Home",
       "fever": "I have a fever",
+      "travel": "Before you travel",
       "clean": "Weekly clean-up",
-      "weather": "Weather dangers",
-      "data": "All the numbers",
+      "weather": "Weather warnings",
+      "data": "Map and charts",
       "method": "How it works"
     },
     "languages": "Language"
@@ -88,7 +89,8 @@
     "usualColumn": "Usual level",
     "estimate": "Estimate: the official bulletin for this week is not out yet",
     "estimateShort": "estimate",
-    "dataTitle": "All the numbers"
+    "dataTitle": "Map and charts",
+    "tryAgain": "Try again"
   },
   "safety": {
     "title": "Protect yourself and your family",
@@ -114,16 +116,21 @@
     ],
     "warningTitle": "Go to hospital immediately if you see",
     "warning": [
-      "Severe stomach pain or vomiting that does not stop",
-      "Bleeding from the gums or nose, or blood in vomit or stools",
-      "Fast breathing, extreme tiredness or restlessness",
-      "Little or no urine for 6 hours"
+      "Severe stomach pain, or vomiting that does not stop",
+      "Not able to drink or keep fluids down",
+      "Bleeding from the gums or nose, blood in vomit or stools, or unusually heavy periods",
+      "Fast breathing, extreme tiredness, drowsiness or restlessness",
+      "Cold, sweaty hands or feet",
+      "Little or no urine for 4 to 6 hours",
+      "Feeling worse when the fever goes down"
     ],
-    "warningNote": "Danger often starts when the fever goes down. Keep watching for 2 to 3 days after it falls.",
+    "warningNote": "A falling fever does not mean you are getting better. Danger often starts then: keep watching for 2 to 3 days.",
     "careTitle": "Care at home",
     "care": [
-      "Rest and drink plenty of fluids: water, king coconut, oral rehydration salts.",
-      "For fever, use paracetamol only. Do not take aspirin, ibuprofen or other painkillers of that kind: they raise the risk of bleeding.",
+      "Rest and drink often: oral rehydration salts, king coconut, fruit juice, kanji or soup. These are better than plain water alone.",
+      "For fever, use paracetamol only, and never more than the dose on the packet or from your doctor. The fever may not go away fully: do not take extra. For a child, ask a doctor or pharmacist about the dose.",
+      "Do not take aspirin, ibuprofen, diclofenac, mefenamic acid or other painkillers of that kind, or steroids such as prednisolone. They can be dangerous in dengue.",
+      "If you take aspirin, warfarin or another blood thinner every day, ask a doctor the same day what to do.",
       "See a doctor if a fever lasts more than 2 days. The doctor will decide on blood tests and when to repeat them.",
       "If you are pregnant or have another illness, see a doctor on the first day of the fever.",
       "A blood test or dengue test in the first days can look normal even when it is dengue. Keep watching for the danger signs."
@@ -224,11 +231,14 @@
     "official": "Official counts to week ending",
     "weather": "Weather advisories checked",
     "next": "Next forecast due",
-    "offline": "You are offline: showing the copy saved on this device."
+    "offline": "You are offline: showing the copy saved on this device.",
+    "offlineCopy": "You are offline. This copy shows the forecast of {date}.",
+    "late": "This forecast is from {date} and a newer one is late. Check the dates before you use it."
   },
   "footer": {
-    "privacy": "This site collects no personal data and uses no cookies. The places you save stay in your browser. It keeps a copy of its pages and latest data on your device, so they open without a connection.",
-    "review": ""
+    "privacy": "No accounts, no cookies and no tracking. The places you save stay in this browser. Your location, if you allow it, is used only on your device. As with any website, the companies that host the site and its data (Vercel and GitHub) can see visitors' internet addresses. Links such as Google Maps open other sites. A copy of the pages and newest data is kept on your device, so they open without a connection.",
+    "review": "",
+    "by": "Made by {name} as a research project. It is not a service of the Ministry of Health or the National Dengue Control Unit."
   },
   "now": {
     "where": "Where",
@@ -254,8 +264,8 @@
     "inWeekOf": "in the week from {date}",
     "whyLow": "There can still be dengue here. Keep clearing water once a week.",
     "whyHigh": "High means more people falling ill than in most past years at this time. A few minutes clearing water makes a real difference.",
-    "numbers": "See the numbers",
-    "likely": "Most likely {n} reported cases in the whole district, and probably between {low} and {high}.",
+    "numbers": "More about these numbers",
+    "likely": "Most likely {n} reported cases in the whole district. The real count should be between {low} and {high} 8 times out of 10 (80% range).",
     "usual": "A usual week at this time of year has up to {n}.",
     "newest": "The newest official count, for the week ending {date}, was {n}.",
     "chance": "Chance of an unusually high week: {pct}.",
@@ -286,7 +296,7 @@
       ],
       [
         "Take fever seriously",
-        "Use only paracetamol. No aspirin or ibuprofen. See a doctor if a fever lasts more than 2 days."
+        "Use only paracetamol, and never more than the dose. No aspirin, ibuprofen, diclofenac or mefenamic acid. See a doctor if a fever lasts more than 2 days, and at once if you see a danger sign."
       ]
     ],
     "needTitle": "What do you need right now?",
@@ -314,12 +324,18 @@
     "shareTip": "Empty standing water once a week. For fever, use only paracetamol.",
     "mapTitle": "Around the country",
     "mapHelp": "Choose a district to see its answer. Darker means more unusual for this time of year.",
-    "moreData": "See all the numbers and charts",
+    "moreData": "See the map and charts",
     "notSafe": "This compares each district with its own past years. It is not your personal risk, and it cannot say that a place is safe.",
-    "seeMap": "See the map of all districts"
+    "seeMap": "See the map of all districts",
+    "pending": "The final test of this model, on 2026, is not done yet. The scores we show are from 2020 to 2025.",
+    "source": "Dengue counts: National Dengue Control Unit, to {date}.",
+    "unofficial": "EPI-NET is a research project, not an official health service.",
+    "gardenTitle": "Check your garden for standing water",
+    "orFewer": "or fewer",
+    "casesIn": "Cases in the whole district in one week"
   },
   "places": {
-    "title": "My places",
+    "title": "My places and trips",
     "private": "Kept only in this browser. We never see them.",
     "showing": "Now showing",
     "kind": "Kind of place",
@@ -357,7 +373,7 @@
     "remindTitle": "Clear standing water (dengue)"
   },
   "weather": {
-    "title": "Weather dangers",
+    "title": "Weather warnings",
     "intro": "What to do, taken from the official warnings.",
     "strip": "Weather warning",
     "what": "What to do",
@@ -403,5 +419,29 @@
     "numbers": "Numbers to keep",
     "n1990": "Suwa Seriya ambulance",
     "n117": "Disaster Management Centre"
+  },
+  "why": {
+    "title": "Why this forecast?",
+    "intro": "Before each forecast, the model looks at these things. Each line shows about how much one of them moved the forecast up or down.",
+    "start": "Starting point: the average change",
+    "own": "Recent cases in this district",
+    "near": "Cases in nearby districts",
+    "weather": "Rain, temperature and humidity",
+    "season": "Time of year",
+    "place": "How crowded the district is",
+    "total": "Together, against the last 4 weeks",
+    "compare": "These lines compare with the average of the last 4 weeks. “High” above compares with past years. So a forecast can go down and still be high.",
+    "filled": "* Some of this weather was not published yet when the forecast was made, so the model used typical values.",
+    "cause": "This explains the model. It does not prove what causes dengue.",
+    "none": "The reasons for this forecast are not ready yet."
+  },
+  "climate": {
+    "title": "Rain and temperature",
+    "rain": "Rain in the week (mm)",
+    "temp": "Average temperature (°C)",
+    "measured": "Each week",
+    "usual": "Average of {from} to {to}",
+    "note": "Dengue often rises some weeks after rain, but many other things matter too. These charts do not prove why cases went up or down.",
+    "source": "Weather: ERA5-Land, Copernicus Climate Change Service. It is an estimate for the whole district and arrives about 9 days late."
   }
 }

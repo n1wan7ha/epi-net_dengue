@@ -87,6 +87,49 @@ class MainActivity : ComponentActivity() {
     }
     private var asked = false
 
+    private var where by mutableStateOf(HereAllowed.NONE)
+    private var switchedOn by mutableStateOf(true)
+    private val askHere = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val before = where
+        here()
+        when {
+            granted -> {
+                change { it.copy(here = true) }
+                // Android wants this as a second, separate question; it opens the settings page.
+                if (where == HereAllowed.OPEN) askAlways.launch(Here.BACKGROUND)
+                else if (Build.VERSION.SDK_INT >= 33 && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            // Android stops asking after two refusals; its settings page is then the only way.
+            before == where && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION) && askedHere -> appSettings()
+        }
+        askedHere = true
+    }
+    private var askedHere = false
+    private val askAlways = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        here()
+        if (Build.VERSION.SDK_INT >= 33 && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    /** Look at the permission again and start or stop listening. */
+    private fun here() {
+        where = Here.allowed(this)
+        switchedOn = Here.switchedOn(this)
+        Here.schedule(this)
+    }
+
+    private fun allowHere() = when (Here.allowed(this)) {
+        HereAllowed.NONE -> askHere.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        HereAllowed.OPEN -> {
+            change { it.copy(here = true) }
+            askAlways.launch(Here.BACKGROUND)
+        }
+        HereAllowed.ALWAYS -> change { it.copy(here = true) }
+    }
+
+    private fun appSettings() = startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)),
+    )
+
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Language.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,6 +155,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         allowed = Messages.allowed(this)
+        here()
         load()
     }
 
@@ -138,6 +182,7 @@ class MainActivity : ComponentActivity() {
         store.change(edit)
         val now = store.mine.value
         if (listOf(before.weekly, before.day, before.hour, before.minute) != listOf(now.weekly, now.day, now.hour, now.minute)) Reminder.schedule(this)
+        if (before.here != now.here) Here.schedule(this)
     }
 
     @Composable
@@ -165,7 +210,7 @@ class MainActivity : ComponentActivity() {
                 when {
                     first -> First(data, language)
                     tab == 0 -> HomeScreen(mine, data!!, alerts, offline, language, { Languages() }, ::change)
-                    tab == 1 -> CleanUpScreen(mine, allowed, language, ::allow, ::change)
+                    tab == 1 -> CleanUpScreen(mine, allowed, where, switchedOn, language, ::allow, ::allowHere, ::change)
                     else -> FeverScreen(
                         district?.let(store.hospitals::of).orEmpty(),
                         district?.let { data?.district(it)?.name?.of(language) },

@@ -51,6 +51,7 @@ Every statement of fact on the public site must point to code, a test or a resul
 | Weather warnings come from the Disaster Management Centre | `ingest/dmc.py`, checked from GitHub on a schedule | Proven. The site shows the issue time and links the official document. It shows warnings of the last 24 hours, because the documents do not give an end time in a form we can read |
 | Hospital list | OpenStreetMap, `ingest/hospitals.py` | Partly: it may be incomplete. The site says so, and shows the date the list was saved |
 | No accounts, no cookies, no tracking; location stays on the device | `web/src/lib/mine.ts`, `web/src/lib/district.ts`; the security policy in `web/next.config.ts` allows data only from this site and GitHub | Proven: seen in a browser on 29 December 2026, no cookies and only those two addresses |
+| The Android app's "Dengue where I am": the position is never sent or saved, only the district is kept on the phone | `android/dengue/src/main/java/lk/epinet/dengue/Here.kt` and `Area.kt`; `Store.kt` downloads two fixed files and sends nothing about the person | Proven: the saved settings were read on a phone on 31 December 2026 and held a district code, no position. Off until the person turns it on |
 | Opens without a connection | `web/public/sw.js` | Proven: tested offline on 30 December 2026 |
 
 ## Not claimed

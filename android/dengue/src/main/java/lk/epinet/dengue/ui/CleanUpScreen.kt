@@ -1,5 +1,7 @@
 package lk.epinet.dengue.ui
 
+import android.content.Intent
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,18 +45,20 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import lk.epinet.dengue.HereAllowed
 import lk.epinet.dengue.LevelWidget
 import lk.epinet.dengue.Mine
 import lk.epinet.dengue.R
 import lk.epinet.dengue.today
 
 @Composable
-fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> Unit, change: ((Mine) -> Mine) -> Unit) {
+fun CleanUpScreen(mine: Mine, allowed: Boolean, where: HereAllowed, switchedOn: Boolean, language: String, allow: () -> Unit, allowHere: () -> Unit, change: ((Mine) -> Mine) -> Unit) {
     val c = LocalColours.current
     val today = today()
     val items = stringArrayResource(R.array.items).toList()
     val cleared = mine.clearedNow(today)
     var setting by remember { mutableStateOf(false) }
+    var explaining by remember { mutableStateOf(false) }
 
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().background(c.sky).padding(16.dp, 14.dp, 16.dp, 4.dp)) {
@@ -80,7 +84,7 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
 
         Column(Modifier.padding(16.dp, 20.dp), Arrangement.spacedBy(16.dp)) {
             Heading(stringResource(R.string.remind_title))
-            if (!allowed && (mine.weekly || mine.levelUp || mine.rain)) {
+            if (!allowed && (mine.weekly || mine.levelUp || mine.rain || mine.here)) {
                 Column(Modifier.fillMaxWidth().border(2.dp, c.sun, Round).padding(14.dp), Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.blocked))
                     MainButton(stringResource(R.string.allow), onClick = allow)
@@ -92,6 +96,24 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
             Setting(stringResource(R.string.remind_weekly, dayName, LocalTime.of(mine.hour, mine.minute).format(clock)), null, mine.weekly) { on -> change { it.copy(weekly = on) } }
             if (mine.weekly) PlainButton(stringResource(R.string.remind_change)) { setting = true }
             Setting(stringResource(R.string.up_title), stringResource(R.string.up_help), mine.levelUp) { on -> change { it.copy(levelUp = on) } }
+            Setting(stringResource(R.string.here_title), stringResource(R.string.here_help), mine.here) { on ->
+                // Turning it off also forgets the district.
+                if (on) explaining = true else change { it.copy(here = false, area = null, areaNew = false, areaTold = emptyMap()) }
+            }
+            if (mine.here && !switchedOn) {
+                val context = LocalContext.current
+                Column(Modifier.fillMaxWidth().border(2.dp, c.sun, Round).padding(14.dp), Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.here_off))
+                    MainButton(stringResource(R.string.here_switch)) {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+                    }
+                }
+            } else if (mine.here && where != HereAllowed.ALWAYS) {
+                Column(Modifier.fillMaxWidth().border(2.dp, c.sun, Round).padding(14.dp), Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(if (where == HereAllowed.OPEN) R.string.here_open else R.string.here_blocked))
+                    MainButton(stringResource(R.string.here_always), onClick = allowHere)
+                }
+            }
             Setting(stringResource(R.string.rain_title), stringResource(R.string.rain_help), mine.rain) { on -> change { it.copy(rain = on) } }
             Text(stringResource(R.string.clean_intro))
             val context = LocalContext.current
@@ -103,6 +125,22 @@ fun CleanUpScreen(mine: Mine, allowed: Boolean, language: String, allow: () -> U
             }
             if (offer) PlainButton(stringResource(R.string.widget_add)) { LevelWidget.add(context) }
         }
+    }
+    if (explaining) {
+        // Said before Android asks, so the person knows why and what happens to it.
+        AlertDialog(
+            onDismissRequest = { explaining = false },
+            title = { Text(stringResource(R.string.here_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.here_why))
+                    Text(stringResource(R.string.here_private))
+                    if (where != HereAllowed.ALWAYS) Text(stringResource(R.string.here_choose))
+                }
+            },
+            confirmButton = { TextButton({ explaining = false; allowHere() }) { Text(stringResource(R.string.here_go)) } },
+            dismissButton = { TextButton({ explaining = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
     if (setting) {
         WhenDialog(mine, language, { setting = false }) { day, hour ->

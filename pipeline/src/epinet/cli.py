@@ -229,6 +229,75 @@ def _indices_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _totals_build(args: argparse.Namespace) -> int:
+    """Official monthly totals, beside what the weekly history adds up to."""
+    from epinet import totals
+
+    with httpx.Client(timeout=120, follow_redirects=True) as client:
+        official = totals.parse(totals.download(client, args.data_dir / "raw" / "monthly"))
+    processed = args.data_dir / "processed"
+    build_cases.write_csv(
+        processed / "official_monthly.csv",
+        ("month", "area", "cases", "source"),
+        [(month, area, cases, source) for (month, area), (cases, source) in official.items()],
+    )
+    mine = totals.weekly_by_month(totals.read_history(processed))
+    print("year  official   weekly history   share")
+    for year in range(2010, 2026):
+        months = [m for m, area in official if area == totals.NATIONAL and m.year == year]
+        whole = sum(official[m, totals.NATIONAL][0] for m in months)
+        ours = sum(mine[m, totals.NATIONAL] for m in months)
+        print(f"{year} {whole:9,.0f} {ours:16,.0f} {ours / whole:7.0%}")
+    return 0
+
+
+def _history_test(args: argparse.Namespace) -> int:
+    """Does a corrected history give better forecasts in weeks that were reported well?"""
+    import numpy as np
+
+    from epinet import backtest, significance, vintages
+
+    delay, step = vintages.Delay.TWO_MISSING, 6
+    data = vintages.load(args.data_dir / "processed", delay)
+    ending = f"{MAIN_MODEL}-{delay.name.lower()}-development"
+    names = {
+        "main": f"{ending}.csv",
+        "masked": f"{ending}-step6-masked.csv",
+        "scaled": f"{ending}-step6-scaled.csv",
+    }
+    runs = {}
+    for name, file in names.items():
+        found = significance.read(args.data_dir / "backtest" / file, data)
+        runs[name] = found.subset(found.step == step)
+    # The rule was written down before the runs: docs/decisions/0010.
+    parts = (
+        ("March 2024 to 2025 (the test)", "2024-03-01", "2025-12-31"),
+        ("2020", "2020-01-01", "2020-12-31"),
+    )
+    for label, first, last in parts:
+        print(f"{label}, two newest weeks missing, step {step}")
+        print("history     weeks    WIS    MAE   50%   80%   95%")
+        scored = {}
+        for name, run in runs.items():
+            keep = (run.target_end >= np.datetime64(first)) & (
+                run.target_end <= np.datetime64(last)
+            )
+            part = run.subset(keep)
+            scored[name] = part, backtest.truth_rate(data, part)
+            s = backtest.summarise(*scored[name])[0]
+            cover = "".join(f"{s.coverage[level]:6.0%}" for level in (0.5, 0.8, 0.95))
+            print(f"{name:10} {s.weeks:6} {s.wis:6.3f} {s.mae:6.3f}{cover}")
+        main, truth = scored["main"]
+        tests = [
+            significance.compare(name, scored[name][0], main, scored[name][1], truth, step, "wis")
+            for name in ("masked", "scaled")
+        ]
+        for name, result in zip(("masked", "scaled"), significance.holm(tests), strict=True):
+            print(f"{name} better than main? Holm p {result.holm_p:.3f}")
+        print()
+    return 0
+
+
 def _backtest(args: argparse.Namespace) -> int:
     from epinet import backtest, baselines, forest, foundation, models, vintages
 
@@ -436,6 +505,14 @@ def _variant_data(processed: Path, delay: vintages.Delay, variant: str | None) -
         return vintages.load(processed, delay, doubtful=True)
     if variant == "rescaled":
         return vintages.load(processed, delay, scale=sensitivity.history_scale(processed))
+    if variant == "masked" or variant == "scaled":
+        from epinet import totals
+
+        official = totals.read(processed / "official_monthly.csv")
+        history = totals.read_history(processed)
+        how: totals.Correction = "masked" if variant == "masked" else "scaled"
+        adjust = totals.adjustments(history, official, how)
+        return vintages.load(processed, delay, adjust=adjust)
     return vintages.load(processed, delay)
 
 
@@ -1183,8 +1260,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rolling.add_argument(
         "--variant",
-        choices=("doubtful", "rescaled"),
-        help="sensitivity check: doubtful values kept, or history rescaled",
+        choices=("doubtful", "rescaled", "masked", "scaled"),
+        help="sensitivity check (doubtful, rescaled) or history experiment (masked, scaled)",
     )
     rolling.add_argument("--no-score", action="store_true", help="only save the forecasts")
     rolling.add_argument("--models-dir", type=Path, help="fine-tuned models (default: data/models)")
@@ -1293,6 +1370,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     ocean = commands.add_parser("indices-build", help="load El Nino and Indian Ocean indices")
     ocean.set_defaults(run=_indices_build)
+
+    monthly = commands.add_parser(
+        "totals-build", help="load official monthly totals and compare them with the history"
+    )
+    monthly.set_defaults(run=_totals_build)
+
+    corrected = commands.add_parser(
+        "history-test", help="score the corrected-history experiment from saved backtests"
+    )
+    corrected.set_defaults(run=_history_test)
 
     inputs = commands.add_parser(
         "features-check", help="build model inputs and test them for future data"

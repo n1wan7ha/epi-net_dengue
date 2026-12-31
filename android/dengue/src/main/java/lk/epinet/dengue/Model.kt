@@ -60,7 +60,7 @@ data class Advisory(val kind: String, val tamil: Boolean = false, val issued: St
     val time: Instant? get() = runCatching { java.time.OffsetDateTime.parse(issued).toInstant() }.getOrNull()
 }
 
-/** Warnings of the Disaster Management Centre, collected every 30 minutes for the website. */
+/** Warnings of the Disaster Management Centre, collected a few times a day or more for the website. */
 @Serializable
 data class Advisories(val schema: Int, val items: List<Advisory>) {
     /** The newest warning of each kind from the last 24 hours. */

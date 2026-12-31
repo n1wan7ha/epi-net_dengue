@@ -10,7 +10,19 @@ Kotlin, Jetpack Compose, WorkManager. Minimum Android 8.0 (API 26).
 | Clean-up | Tap the six things in the garden that hold water; starts again every Monday. Messages are set here |
 | Fever | Danger signs, a button that opens the dialler with 1990, care at home, hospitals of the district. Works without internet |
 
-There is also a home-screen widget with the level and the garden checklist to tap, and three messages: a weekly clean-up reminder, "the level went up", and (off until chosen) official rain and flood warnings.
+There is also a home-screen widget with the level and the garden checklist to tap, and four messages: a weekly clean-up reminder, "the level went up", and two that are off until chosen: official rain and flood warnings, and "Dengue where I am".
+
+## Dengue where I am
+
+When the phone comes to another district, a message gives that district's level this week and what to do. A high or very high level makes a sound; low and moderate arrive silently and still say that there can be dengue there.
+
+- Off until the person turns it on. The app explains why first, then Android asks.
+- Approximate position only (`ACCESS_COARSE_LOCATION`), from the network, never the GPS chip. "All the time" is needed for messages while the app is closed; with "while using" it works when the app is open, and the app says so.
+- The phone itself finds the district (`Area.kt`, with the website's border file). The position is then dropped: not saved, not logged, not sent. The district's code stays on the phone until the switch is turned off.
+- One message for each arrival, at most one for the same district in 7 days, none for the home district. Near a border the person stays in the old district until about 2 km past it.
+- Android decides when to tell the app about a move: at most every 15 minutes, and later when it saves battery.
+
+Google Play asks for a separate declaration, with a video, for background location. Do this before any release there.
 
 ## What it does not do
 
@@ -18,13 +30,14 @@ There is also a home-screen widget with the level and the garden checklist to ta
 - It never says a place is safe. A forecast is for a whole district, not for one person.
 - It is not an emergency alarm. Android decides when the check runs (about every 12 hours), so a message can be late.
 
-Permissions: internet, notifications, and starting again after a restart (for the reminder).
+Permissions: internet, notifications, starting again after a restart (for the reminder), and approximate location only for "Dengue where I am".
 
 ## Where things are
 
 | File | What it does |
 |---|---|
 | `Model.kt` | Reading the files, levels, when to send a message (plain Kotlin, tested on the laptop) |
+| `Area.kt`, `Here.kt` | "Dengue where I am": from a position to a district, and when to send a message |
 | `Store.kt` | Choices and the last downloaded files, on the phone only |
 | `Jobs.kt`, `Messages.kt` | The 12-hour check, the weekly reminder, the notifications |
 | `LevelWidget.kt`, `WidgetArt.kt` | The home-screen widget: level, checklist, tip of the day |
@@ -59,7 +72,19 @@ Samsung Galaxy Note 10+ (SM-N975U, Android 12), debug build:
 
 The widget was tested on the phone at 3 x 2: ticking, undoing, the same list in the app, the tip when all six are done, and opening Clean-up. At 4 columns it was seen in three heights: one row (bars only), two rows (six pictures in one line) and four rows (large pictures with their names).
 
-Not tested: the rain message with a real warning, and the notification question of Android 13 and newer.
+"Dengue where I am" on the same phone (31 December 2026):
+
+| Check | Result |
+|---|---|
+| Turning it on | Explanation, Android's two questions, then on |
+| Location switched off on the phone | Was silent; the app now says so and opens the right settings page |
+| Arriving in a district with a very high level | Message with sound and advice |
+| Arriving in a district with a low level (pretend position) | Silent message: "There can still be dengue here" |
+| App closed, process ended | Message about 4 seconds after Android had a position |
+| Same district again on the same day | No second message |
+| Sinhala and Tamil | Settings and explanation readable |
+
+Not tested: a real journey, and the rain message with a real warning.
 
 ## Licences
 

@@ -84,6 +84,8 @@ The widget was tested on the phone at 3 x 2: ticking, undoing, the same list in 
 | Same district again on the same day | No second message |
 | Sinhala and Tamil | Settings and explanation readable |
 
+On the emulator with Android 17 (API 37): the notification question, both location questions, and a message with the app closed (pretend position in Kandy) all work.
+
 Not tested: a real journey, and the rain message with a real warning.
 
 ## Licences

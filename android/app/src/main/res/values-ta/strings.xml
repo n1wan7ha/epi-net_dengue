@@ -27,8 +27,6 @@
     <string name="my_tasks">எனது பணிகள்</string>
     <string name="online">இணைப்பில்</string>
     <string name="offline">இணைப்பில்லை</string>
-    <string name="waiting_to_send">அனுப்பக் காத்திருப்பவை: %1$d</string>
-    <string name="sent_and_refused">அனுப்பியவை: %1$d · ஏற்கப்படாதவை: %2$d</string>
     <string name="sign_in_ended_outbox">உங்கள் உள்நுழைவு முடிந்துவிட்டது. அவற்றை அனுப்ப வெளியேறி மீண்டும் உள்நுழையவும்; அவை பாதுகாப்பாக வைக்கப்பட்டுள்ளன.</string>
     <string name="send_now">இப்போது அனுப்பு</string>
     <string name="refresh">புதுப்பி</string>
@@ -37,7 +35,6 @@
     <string name="no_tasks">இன்னும் பணிகள் இல்லை. MOH அலுவலர் ஒருவர் கட்டுப்பாட்டுப் பலகையிலிருந்து பணிகளை வழங்குவார்.</string>
     <string name="sign_out">வெளியேறு</string>
     <string name="sign_out_unsent">வெளியேறு (அனுப்பாத பதிவுகள் இந்தத் தொலைபேசியில் இருக்கும்)</string>
-    <string name="priority_due">முன்னுரிமை: %1$s · உரிய நேரம் %2$s</string>
     <plurals name="reports">
         <item quantity="one">%d அறிக்கை</item>
         <item quantity="other">%d அறிக்கைகள்</item>
@@ -53,7 +50,6 @@
     <string name="priority_routine">வழமையானது</string>
     <string name="priority_high">உயர்</string>
     <string name="priority_high_near_school">உயர், பாடசாலைக்கு அருகில்</string>
-    <string name="status_assigned">ஒப்படைக்கப்பட்டது</string>
     <string name="status_done">முடிந்தது</string>
 
     <string name="record_inspection">ஆய்வைப் பதிவுசெய்க</string>
@@ -68,7 +64,6 @@
     <string name="cancel">ரத்துசெய்</string>
     <string name="save">சேமி</string>
 
-    <string name="back_to_tasks">‹ பணிகள்</string>
     <string name="offline_map">இணைப்பில்லா வரைபடம்</string>
     <string name="map_download_title">வரைபடத்தை ஒருமுறை பதிவிறக்கி, இணையம் இல்லாமல் பயன்படுத்துங்கள்</string>
     <string name="map_download_body">இலங்கை முழுவதற்குமான வீதிகள், கட்டடங்கள், நகரப் பெயர்கள் (சுமார் 70 MB, OpenStreetMap இலிருந்து). முடிந்தால் Wi-Fi பயன்படுத்தவும். தடைப்பட்ட பதிவிறக்கம் நின்ற இடத்திலிருந்து தொடரும்.</string>
@@ -91,4 +86,15 @@
     <string name="map_stopped_early">பதிவிறக்கம் முன்கூட்டியே நின்றுவிட்டது. தொடர மீண்டும் முயற்சிக்கவும்.</string>
     <string name="map_sign_in_ended">உங்கள் உள்நுழைவு முடிந்துவிட்டது. வெளியேறி மீண்டும் உள்நுழைந்து, பின்னர் பதிவிறக்கவும்.</string>
     <string name="map_none_on_server">சேவையகத்தில் இன்னும் இணைப்பில்லா வரைபடம் இல்லை.</string>
+
+    <string name="tasks">பணிகள்</string>
+    <string name="stat_waiting">அனுப்ப</string>
+    <string name="stat_sent">சென்றவை</string>
+    <string name="stat_refused">நிராகரிப்பு</string>
+    <string name="to_do">செய்ய வேண்டியவை: %1$d</string>
+    <string name="finished">முடிந்தவை: %1$d</string>
+    <string name="due">உரிய நேரம் %1$s</string>
+    <string name="overdue">தாமதம், உரிய நேரம் %1$s</string>
+    <string name="one_less">ஒன்று குறை: %1$s</string>
+    <string name="one_more">ஒன்று கூட்டு: %1$s</string>
 </resources>

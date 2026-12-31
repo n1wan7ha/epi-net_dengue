@@ -60,7 +60,7 @@ data class Advisory(val kind: String, val tamil: Boolean = false, val issued: St
     val time: Instant? get() = runCatching { java.time.OffsetDateTime.parse(issued).toInstant() }.getOrNull()
 }
 
-/** Warnings of the Disaster Management Centre, collected every 30 minutes for the website. */
+/** Warnings of the Disaster Management Centre, collected a few times a day or more for the website. */
 @Serializable
 data class Advisories(val schema: Int, val items: List<Advisory>) {
     /** The newest warning of each kind from the last 24 hours. */
@@ -128,6 +128,12 @@ data class Mine(
     val seen: Map<String, Int> = emptyMap(),
     val lastUp: String = "",
     val lastRain: String = "",
+    /** Tell me the level where I am. Only the district's code is kept, never a position. */
+    val here: Boolean = false,
+    val area: String? = null,
+    /** An arrival that has not been handled yet, and the day each district was last told. */
+    val areaNew: Boolean = false,
+    val areaTold: Map<String, String> = emptyMap(),
 ) {
     /** The checklist starts again each Monday. */
     fun clearedNow(today: LocalDate): Set<Int> = if (week == monday(today)) cleared else emptySet()

@@ -33,6 +33,10 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             store.change { mine -> rainCheck(mine, alerts, Instant.now()).also { found = it.first }.second }
             found?.let { Messages.rain(applicationContext, it) }
         }
+        // The phone may have arrived somewhere before there was a forecast for this week.
+        var arrival: Arrival? = null
+        store.change { mine -> areaCheck(mine, site, mine.area, today()).also { arrival = it.first }.second }
+        if (site != null) arrival?.let { Messages.here(applicationContext, it, site) }
         return Result.success()
     }
 
@@ -54,6 +58,7 @@ class Reminder : BroadcastReceiver() {
         // Also called after a restart, an update or a clock change, when alarms must be set again.
         if (intent.action == DUE && Store.of(context).mine.value.weekly) Messages.weekly(context)
         schedule(context)
+        Here.schedule(context)
     }
 
     companion object {

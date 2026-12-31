@@ -12,11 +12,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
-/** The three kinds of message. Each has its own Android channel, so it can also be muted there. */
+/** The four kinds of message. Each has its own Android channel, so it can also be muted there. */
 object Messages {
     private const val WEEKLY = "weekly"
     private const val UP = "level-up"
     private const val RAIN = "rain"
+    private const val HERE = "here"
+    private const val HERE_QUIET = "here-quiet"
 
     fun allowed(context: Context): Boolean =
         NotificationManagerCompat.from(context).areNotificationsEnabled() &&
@@ -29,6 +31,9 @@ object Messages {
         for ((id, name) in listOf(WEEKLY to R.string.clean_title, UP to R.string.up_title, RAIN to R.string.rain_title)) {
             manager.createNotificationChannel(NotificationChannel(id, c.getString(name), NotificationManager.IMPORTANCE_DEFAULT))
         }
+        // A high level makes a sound and shows on top. The lower ones arrive silently.
+        manager.createNotificationChannel(NotificationChannel(HERE, c.getString(R.string.here_channel_high), NotificationManager.IMPORTANCE_HIGH))
+        manager.createNotificationChannel(NotificationChannel(HERE_QUIET, c.getString(R.string.here_channel_low), NotificationManager.IMPORTANCE_LOW))
     }
 
     fun weekly(base: Context) {
@@ -49,6 +54,18 @@ object Messages {
     fun rain(base: Context, advisory: Advisory) {
         val c = Language.wrap(base)
         show(base, 3, RAIN, c.getString(R.string.note_rain_title, warningName(c, advisory.kind)), c.getString(R.string.note_rain_text), tab = 0)
+    }
+
+    /** Never says a place is safe: a low level still comes with "there can still be dengue here". */
+    fun here(base: Context, arrival: Arrival, site: Site) {
+        val c = Language.wrap(base)
+        val name = site.district(arrival.code)?.name?.of(Language.code(c)) ?: return
+        val level = arrival.level
+        val title = c.getString(R.string.note_here_title, name, c.resources.getStringArray(R.array.levels)[level])
+        val say = c.resources.getStringArray(R.array.say)[level].format(name, c.getString(R.string.in_this_week))
+        val advice = if (level == 0) c.getString(R.string.why_low) else c.resources.getStringArray(R.array.todo_help)[1]
+        // One number for all of them: on a long trip the newest place replaces the one before.
+        show(base, 4, if (level >= 2) HERE else HERE_QUIET, title, "$say. $advice", tab = 0)
     }
 
     private fun show(context: Context, id: Int, channel: String, title: String, text: String, tab: Int) {

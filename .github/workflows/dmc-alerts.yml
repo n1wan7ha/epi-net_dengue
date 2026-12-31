@@ -1,7 +1,9 @@
-# Every 30 minutes, save DMC's recent severe-weather advisories to the
+# Save DMC's recent severe-weather advisories to the
 # live-forecasts branch, where the public app reads them (site/alerts.json).
 # The file is rewritten only when the advisories change, or every 6 hours to
 # renew its check time, so the branch gets a few commits a day at most.
+# GitHub skips most timed starts (seen: one every 3 to 7 hours in December 2026), so
+# scripts/forecast.ps1 on the owner's laptop also starts this job every hour it is on.
 name: dmc-alerts
 
 on:

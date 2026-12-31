@@ -43,6 +43,10 @@ class Store private constructor(private val context: Context) {
         json.decodeFromString(context.assets.open("hospitals.json").use { it.reader().readText() })
     }
 
+    val borders: Borders by lazy {
+        Borders.read(context.assets.open("districts.geojson").use { it.reader().readText() })
+    }
+
     @Synchronized
     fun change(edit: (Mine) -> Mine) {
         mineFlow.value = edit(mineFlow.value)

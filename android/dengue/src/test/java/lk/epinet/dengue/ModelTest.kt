@@ -155,4 +155,51 @@ class ModelTest {
         assertEquals("m12 28", shortDate("2026-12-28", "si", months))
         assertEquals("1 m1", shortDate("2026-12-31T19:00:00+00:00", "ta", months))
     }
+
+    private val borders = Borders.read(File("../../web/public/data/districts.geojson").readText())
+
+    @Test
+    fun aPositionBecomesItsDistrict() {
+        assertEquals("LKA.001.001", borders.of(6.915, 79.873)) // Colombo
+        assertEquals("LKA.002.001", borders.of(7.293, 80.635)) // Kandy
+        assertEquals("Galle, on the fort wall", borders.of(6.03, 80.215), borders.of(6.023, 80.215))
+        assertNull("Chennai", borders.of(13.08, 80.27))
+        assertNull("far out at sea", borders.of(7.0, 79.3))
+    }
+
+    @Test
+    fun aRoughPositionNearABorderDoesNotJumpBackAndForth() {
+        // The Kelani river is the border here: about 1 km into Gampaha, then about 10 km.
+        val near = 6.975 to 79.90
+        assertEquals("LKA.001.002", borders.of(near.first, near.second))
+        assertEquals("LKA.001.001", borders.of(near.first, near.second, last = "LKA.001.001"))
+        assertEquals("LKA.001.002", borders.of(7.08, 79.99, last = "LKA.001.001"))
+    }
+
+    @Test
+    fun anArrivalIsToldOnceAndNotAgainWithinAWeek() {
+        val site = site(2 to 0.8)
+        val home = Mine(district = "D1", here = true)
+        val (nothing, atHome) = areaCheck(home, site, "D1", monday)
+        assertNull("the home district has its own message", nothing)
+        val (first, there) = areaCheck(atHome, site, "D2", monday)
+        assertEquals(Arrival("D2", 3), first)
+        assertNull("still there", areaCheck(there, site, "D2", monday.plusDays(8)).first)
+        val back = areaCheck(there, site, "D1", monday.plusDays(1)).second
+        assertNull("again in the same week", areaCheck(back, site, "D2", monday.plusDays(2)).first)
+        assertEquals(Arrival("D2", 3), areaCheck(back, site, "D2", monday.plusDays(7)).first)
+        assertEquals("a low level is told too", 0, areaCheck(back, site, "D3", monday).first?.level)
+    }
+
+    @Test
+    fun anArrivalWaitsForAForecastAndNothingHappensWhenOff() {
+        val (none, waiting) = areaCheck(Mine(district = "D1", here = true), site(2 to null), "D2", monday)
+        assertNull(none)
+        assertEquals(Arrival("D2", 2), areaCheck(waiting, site(2 to 0.6), "D2", monday.plusDays(1)).first)
+        val off = Mine(district = "D1")
+        assertEquals(null to off, areaCheck(off, site(2 to 0.8), "D2", monday))
+        val abroad = areaCheck(waiting, site(), null, monday)
+        assertNull(abroad.first)
+        assertNull(abroad.second.area)
+    }
 }

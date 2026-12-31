@@ -27,8 +27,6 @@
     <string name="my_tasks">මගේ කාර්යයන්</string>
     <string name="online">සබැඳි</string>
     <string name="offline">නොබැඳි</string>
-    <string name="waiting_to_send">යැවීමට ඇති: %1$d</string>
-    <string name="sent_and_refused">යැවූ: %1$d · පිළිනොගත්: %2$d</string>
     <string name="sign_in_ended_outbox">ඔබේ පුරනය අවසන් වී ඇත. ඒවා යැවීමට ඉවත් වී නැවත පුරනය වන්න; ඒවා ආරක්ෂිතව තබා ඇත.</string>
     <string name="send_now">දැන් යවන්න</string>
     <string name="refresh">යාවත්කාලීන කරන්න</string>
@@ -37,7 +35,6 @@
     <string name="no_tasks">තවම කාර්යයන් නැත. MOH නිලධාරියෙකු පාලක පුවරුවෙන් කාර්යයන් ලබා දෙයි.</string>
     <string name="sign_out">ඉවත් වන්න</string>
     <string name="sign_out_unsent">ඉවත් වන්න (නොයැවූ වාර්තා මෙම දුරකථනයේ රැඳේ)</string>
-    <string name="priority_due">ප්‍රමුඛතාව: %1$s · නියමිත වේලාව %2$s</string>
     <plurals name="reports">
         <item quantity="one">වාර්තා %d</item>
         <item quantity="other">වාර්තා %d</item>
@@ -53,7 +50,6 @@
     <string name="priority_routine">සාමාන්‍ය</string>
     <string name="priority_high">ඉහළ</string>
     <string name="priority_high_near_school">ඉහළ, පාසලක් අසල</string>
-    <string name="status_assigned">පවරා ඇත</string>
     <string name="status_done">අවසන්</string>
 
     <string name="record_inspection">පරීක්ෂාව සටහන් කරන්න</string>
@@ -68,7 +64,6 @@
     <string name="cancel">අවලංගු කරන්න</string>
     <string name="save">සුරකින්න</string>
 
-    <string name="back_to_tasks">‹ කාර්යයන්</string>
     <string name="offline_map">නොබැඳි සිතියම</string>
     <string name="map_download_title">සිතියම එක් වරක් බාගත කර, ජාලයක් නැතිව භාවිත කරන්න</string>
     <string name="map_download_body">මුළු ශ්‍රී ලංකාවේම වීදි, ගොඩනැගිලි සහ නගර නාම (MB 70 පමණ, OpenStreetMap වෙතින්). හැකි නම් Wi-Fi භාවිත කරන්න. බාධා වූ බාගැනීමක් නැවතුණු තැන සිට දිගටම යයි.</string>
@@ -91,4 +86,15 @@
     <string name="map_stopped_early">බාගැනීම කලින් නැවතුණි. එය දිගටම කරගෙන යාමට නැවත උත්සාහ කරන්න.</string>
     <string name="map_sign_in_ended">ඔබේ පුරනය අවසන් වී ඇත. ඉවත් වී නැවත පුරනය වී, පසුව බාගන්න.</string>
     <string name="map_none_on_server">සේවාදායකයේ තවම නොබැඳි සිතියමක් නැත.</string>
+
+    <string name="tasks">කාර්යයන්</string>
+    <string name="stat_waiting">යැවීමට</string>
+    <string name="stat_sent">යැවූ</string>
+    <string name="stat_refused">පිළිනොගත්</string>
+    <string name="to_do">කළ යුතු: %1$d</string>
+    <string name="finished">අවසන්: %1$d</string>
+    <string name="due">නියමිත වේලාව %1$s</string>
+    <string name="overdue">ප්‍රමාදයි, නියමිතව තිබුණේ %1$s</string>
+    <string name="one_less">එකක් අඩු කරන්න: %1$s</string>
+    <string name="one_more">එකක් වැඩි කරන්න: %1$s</string>
 </resources>

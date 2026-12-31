@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from epinet import totals, vintages
+from epinet import forest, totals, vintages
 from epinet.vintages import Delay
 
 WEEKS = [date(2021, 5, 7) + timedelta(weeks=i) for i in range(4)]  # inside May 2021
@@ -58,3 +58,12 @@ def test_load_applies_the_factors(processed: Path) -> None:
     before = usual.known_at(usual.calendar.issue_time(40)).cases
     assert np.isnan(seen[11]).sum() == 1
     assert (seen[12:] == before[12:]).all()
+
+
+def test_calibration_skips_weeks_without_a_forecast(processed: Path) -> None:
+    data = vintages.load(processed, Delay.TWO_MISSING)
+    empty = np.full((len(vintages.DISTRICTS), 7), np.nan)
+    past = forest.Past([20, 21], [empty, np.zeros_like(empty)])
+    _, truth = past.finished(data, 10)
+    assert np.isnan(truth[0]).all()
+    assert np.isfinite(truth[1]).all()

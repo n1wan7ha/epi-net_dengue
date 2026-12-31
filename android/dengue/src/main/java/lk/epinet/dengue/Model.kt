@@ -128,6 +128,12 @@ data class Mine(
     val seen: Map<String, Int> = emptyMap(),
     val lastUp: String = "",
     val lastRain: String = "",
+    /** Tell me the level where I am. Only the district's code is kept, never a position. */
+    val here: Boolean = false,
+    val area: String? = null,
+    /** An arrival that has not been handled yet, and the day each district was last told. */
+    val areaNew: Boolean = false,
+    val areaTold: Map<String, String> = emptyMap(),
 ) {
     /** The checklist starts again each Monday. */
     fun clearedNow(today: LocalDate): Set<Int> = if (week == monday(today)) cleared else emptySet()

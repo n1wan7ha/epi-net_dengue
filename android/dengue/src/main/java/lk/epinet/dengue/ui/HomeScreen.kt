@@ -130,6 +130,25 @@ fun HomeScreen(
                 Text(stringResource(R.string.likely, n(week.cases[3]), n(week.cases[1]), n(week.cases[5])))
                 Text(stringResource(if (week.level!! > 0) R.string.why_high else R.string.why_low))
             }
+            val here = site.district(mine.area.orEmpty()).takeIf { mine.here && mine.area != mine.district }
+            if (here != null) {
+                val level = here.now(today)?.level
+                val (back, ink) = levelColours(level)
+                Row(
+                    Modifier.fillMaxWidth().background(c.panel, Round).border(1.5.dp, c.line, Round).padding(14.dp, 10.dp),
+                    Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Soft(stringResource(R.string.here_now))
+                        Text(here.name.of(language), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(
+                        level?.let { levels[it] } ?: stringResource(R.string.no_forecast),
+                        Modifier.background(back, RoundedCornerShape(8.dp)).padding(10.dp, 4.dp),
+                        color = ink, style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
             if (offline) Soft(stringResource(R.string.saved_copy))
         }
 

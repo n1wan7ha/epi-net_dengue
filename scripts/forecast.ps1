@@ -24,6 +24,14 @@ function Invoke-Epinet([string[]]$arguments) {
     return $LASTEXITCODE
 }
 
+# GitHub starts the timed rain-warning job (dmc-alerts.yml) only every 3 to 7 hours instead of
+# every 30 minutes, but a direct request runs at once. Without gh or internet the timer remains.
+$gh = "$env:ProgramFiles\GitHub CLI\gh.exe"
+if (Test-Path $gh) {
+    & $gh workflow run dmc-alerts.yml --repo n1wan7ha/epi-net_dengue 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Log "could not start the rain-warning job ($LASTEXITCODE)" }
+}
+
 $due = Invoke-Epinet @("forecast", "--due")
 if ($due -eq 0) {
     Write-Log "forecast due: refreshing data"

@@ -100,6 +100,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
             <DataStatus locale={lang} dict={dict} />
             <p className="text-sm">{dict.footer.privacy}</p>
             <p className="flex flex-wrap gap-x-5 gap-y-1">
+              <Link href={`/${lang}/#app`}>{dict.app.link}</Link>
               <Link href={`/${lang}/method/`}>{dict.site.nav.method}</Link>
               <a href="https://github.com/n1wan7ha/epi-net_dengue">{dict.method.repo}</a>
               <a href="https://github.com/n1wan7ha/epi-net_dengue/blob/main/docs/model-card.md">{dict.method.card}</a>

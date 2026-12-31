@@ -88,6 +88,18 @@ On the emulator with Android 17 (API 37): the notification question, both locati
 
 Not tested: a real journey, and the rain message with a real warning.
 
+## Make a release
+
+1. Raise `versionCode` and `versionName` in `build.gradle.kts`.
+2. From `android/`: `./gradlew -Pepinet.signing=<path>/dengue.properties :dengue:assembleRelease`. The signing key is private: every version must be signed with the same one, or phones refuse the update.
+3. Install that exact file on a phone or the emulator and try it: the release build is shrunk, so it can fail where the debug build works.
+4. Make a GitHub release `app-v<version>` with the file named `EPI-NET-Dengue.apk` and its SHA-256.
+5. Then change `web/src/data/app.json` and the link in the main README.
+
+A phone with a debug build must uninstall it first, because the signature differs.
+
+Certificate SHA-256: `6827d7107c7c53a5b786d87a54208c4b4f53c07283b928a3e43f91ff80958bd2`
+
 ## Licences
 
 Hospitals © OpenStreetMap contributors (ODbL). Yaldevi font, SIL Open Font License (`src/main/assets/Yaldevi-OFL.txt`).

@@ -19,7 +19,9 @@ def test_a_week_is_shared_over_its_days() -> None:
 
 
 def test_a_cut_week_is_masked_and_a_good_one_is_not() -> None:
-    history = [(end, "Colombo", c) for end, c in zip(WEEKS, (300.0, 30.0, 310.0, 290.0), strict=True)]
+    history = [
+        (end, "Colombo", c) for end, c in zip(WEEKS, (300.0, 30.0, 310.0, 290.0), strict=True)
+    ]
     official = {(MAY, "Colombo"): 1300.0, (MAY, totals.NATIONAL): 1300.0}
     result = totals.adjustments(history, official, "masked")
     assert list(result) == [(WEEKS[1], "Colombo")]

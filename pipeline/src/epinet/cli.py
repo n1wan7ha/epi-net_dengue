@@ -295,6 +295,22 @@ def _history_test(args: argparse.Namespace) -> int:
         for name, result in zip(("masked", "scaled"), significance.holm(tests), strict=True):
             print(f"{name} better than main? Holm p {result.holm_p:.3f}")
         print()
+
+    print("Do the faulty years change the main result? WIS of the main model and two baselines")
+    saved = {}
+    for name in (MAIN_MODEL, "seasonal-naive", "sarima"):
+        file = f"{name}-{delay.name.lower()}-development.csv"
+        found = significance.read(args.data_dir / "backtest" / file, data)
+        saved[name] = found.subset(found.step == step)
+    for label, faulty in (("2021-2023, faulty", True), ("2020, 2024, 2025, complete", False)):
+        scores = []
+        for run in saved.values():
+            years = run.target_end.astype("datetime64[Y]").astype(int) + 1970
+            part = run.subset(((years >= 2021) & (years <= 2023)) == faulty)
+            scores.append(backtest.summarise(part, backtest.truth_rate(data, part))[0].wis)
+        print(
+            f"{label:28}" + "".join(f"{n:>16} {w:.2f}" for n, w in zip(saved, scores, strict=True))
+        )
     return 0
 
 

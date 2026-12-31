@@ -1,6 +1,6 @@
 # 10. The weekly history misses cases: an extra experiment
 
-Date: 31 December 2026. Status: experiment, rules written before any score. Not part of the analysis plan.
+Date: 31 December 2026. Status: finished, no change to the model. The rules below were written and committed before any score. Not part of the analysis plan.
 
 ## What we found
 
@@ -56,6 +56,29 @@ Weeks from 2024 are never changed.
 **The test, fixed before the runs:** mean WIS at step 6, two newest weeks missing, for weeks ending from 1 March 2024 to 31 December 2025. The history is complete there, so every version is scored against the same true values. Forecasts for earlier weeks of 2024 were issued before the last totals of 2023 were out, so they are left out. Each version is compared with the main model by the plan's Diebold-Mariano test, with Holm correction over the two. Weeks of 2020 are shown as a second look only: there the scaled version uses totals of the same months, which a real forecast would not have had.
 
 **What follows.** If a version has a lower WIS and a Holm p below 0.05, it becomes a candidate for version 2 of the live forecast, after the final test. Otherwise we report that it did not help. The main model, the locked plan and the 2026 hold-out do not change in either case.
+
+## Result
+
+`epinet history-test`, step 6, 95 weeks from March 2024 to December 2025:
+
+| History | WIS | MAE | 80% range covers | Better than main? (Holm p) |
+|---|---|---|---|---|
+| Main (unchanged) | 0.868 | 1.359 | 83% | |
+| Masked | 0.846 | 1.382 | 81% | 0.181 |
+| Scaled | 0.878 | 1.376 | 82% | 0.785 |
+
+**Neither version passes the rule, so the model does not change.** Masking gives a slightly lower WIS but a slightly higher MAE, and the difference could be chance. In 2020, masking changes nothing (1.321 against 1.318) and scaling is worse (1.561).
+
+One likely reason is that the forest predicts growth: if a district loses the same share of its cases every week, most of that cancels out.
+
+**Does the main result depend on the faulty years?** No. WIS at step 6 on development weeks:
+
+| Weeks | Main model | Seasonal-naive | SARIMA |
+|---|---|---|---|
+| 2021-2023, faulty | 1.25 | 1.87 | 1.31 |
+| 2020, 2024 and 2025, complete | 1.18 | 3.68 | 1.53 |
+
+**One fix after the first score.** The first masked run gave no result: a forecast issued in a masked week was empty, and it spoiled the range adjustment of later weeks. Such forecasts are now left out of the adjustment, and the masked version was run again. The scaled result was already known by then. The masking rule, the test weeks and the main model's forecasts did not change.
 
 ## Limits
 

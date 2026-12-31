@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         // White status-bar icons always: they sit on the red demo notice in both modes.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
-            EPINETPHITheme {
+            EPINETPHITheme(resources.configuration.locales[0].language) {
                 // The Surface paints the page in the theme's background colour and sets the
                 // text colour to match. Without it a phone in dark mode got light text on the
                 // window's white background (found on the Note 10+).

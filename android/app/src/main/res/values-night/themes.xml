@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Dark window while the app starts, so a phone in dark mode does not flash white. -->
-    <style name="Theme.EPINETPHI" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.EPINETPHI" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+    </style>
 </resources>

@@ -87,6 +87,10 @@ fun LanguagePicker(modifier: Modifier = Modifier) {
     }
 }
 
+/** The shown language still waits for a check by a speaker. */
+@Composable
+fun reviewNeeded(): Boolean = stringResource(R.string.review_notice).isNotEmpty()
+
 /** "Please check this translation" under titles, only in Sinhala and Tamil. */
 @Composable
 fun ReviewNotice() {

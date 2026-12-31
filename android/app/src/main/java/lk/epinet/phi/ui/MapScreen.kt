@@ -3,6 +3,7 @@ package lk.epinet.phi.ui
 import android.graphics.RectF
 import android.os.Bundle
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,15 +11,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,8 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,13 +65,7 @@ fun MapScreen(app: PhiApp, username: String, openTask: (String) -> Unit, close: 
     BackHandler(onBack = close)
     val state by app.offlineMap.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = close) { Text(stringResource(R.string.back_to_tasks)) }
-            Text(stringResource(R.string.offline_map), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        }
+        Header(stringResource(R.string.offline_map))
         when (val now = state) {
             is MapState.Ready -> TaskMap(app, username, now.info.attribution, openTask)
             else -> DownloadCard(app, now)
@@ -83,25 +76,23 @@ fun MapScreen(app: PhiApp, username: String, openTask: (String) -> Unit, close: 
 @Composable
 private fun DownloadCard(app: PhiApp, state: MapState) {
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.map_download_title), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.map_download_body))
-                // Place names come from OpenStreetMap in English: MapLibre cannot shape
-                // Sinhala or Tamil letters on the map itself.
-                stringResource(R.string.map_names_in_english).takeIf { it.isNotEmpty() }?.let { Text(it) }
-                when (state) {
-                    is MapState.Downloading -> {
-                        val share = if (state.total > 0) state.done.toFloat() / state.total else 0f
-                        LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth())
-                        Text(stringResource(R.string.map_progress, MapDownload.mb(state.done), MapDownload.mb(state.total)))
-                    }
-                    is MapState.Failed -> {
-                        Text(problemText(state.problem), color = MaterialTheme.colorScheme.error)
-                        Button(onClick = app::downloadMap) { Text(stringResource(R.string.try_again)) }
-                    }
-                    else -> Button(onClick = app::downloadMap) { Text(stringResource(R.string.download_map)) }
+        Panel {
+            Text(stringResource(R.string.map_download_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.map_download_body))
+            // Place names come from OpenStreetMap in English: MapLibre cannot shape
+            // Sinhala or Tamil letters on the map itself.
+            stringResource(R.string.map_names_in_english).takeIf { it.isNotEmpty() }?.let { Text(it) }
+            when (state) {
+                is MapState.Downloading -> {
+                    val share = if (state.total > 0) state.done.toFloat() / state.total else 0f
+                    LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.map_progress, MapDownload.mb(state.done), MapDownload.mb(state.total)))
                 }
+                is MapState.Failed -> {
+                    Text(problemText(state.problem), color = MaterialTheme.colorScheme.error)
+                    MainButton(stringResource(R.string.try_again), onClick = app::downloadMap)
+                }
+                else -> MainButton(stringResource(R.string.download_map), onClick = app::downloadMap)
             }
         }
     }
@@ -110,6 +101,7 @@ private fun DownloadCard(app: PhiApp, state: MapState) {
 @Composable
 private fun TaskMap(app: PhiApp, username: String, attribution: String, openTask: (String) -> Unit) {
     val context = LocalContext.current
+    val density = LocalDensity.current.density
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // null until the database has answered, so the camera waits for the real list
     val tasks by remember(username) { app.database.tasks().watch(username) }
@@ -170,36 +162,21 @@ private fun TaskMap(app: PhiApp, username: String, attribution: String, openTask
         style.getSourceAs<GeoJsonSource>(MapStyle.TASKS)?.setGeoJson(MapStyle.tasks(list, recorded))
         if (!placed) {
             placed = true
-            map.moveCamera(cameraFor(list))
+            map.moveCamera(cameraFor(list, density))
         }
     }
 
     Column(Modifier.fillMaxSize()) {
         // Above the map, not on it: long Sinhala and Tamil words would cover task points.
         FlowRow(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().padding(12.dp, 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilledTonalButton(onClick = { loaded?.first?.animateCamera(cameraFor(tasks.orEmpty())) }) {
-                Text(stringResource(R.string.my_tasks_on_map))
-            }
-            OutlinedButton(onClick = app.offlineMap::delete) { Text(stringResource(R.string.remove_map)) }
+            PlainButton(stringResource(R.string.my_tasks_on_map), R.drawable.do_tasks) { loaded?.first?.animateCamera(cameraFor(tasks.orEmpty(), density)) }
+            TextButton(onClick = app.offlineMap::delete) { Text(stringResource(R.string.remove_map)) }
         }
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).clipToBounds()) {
             AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
-            Surface(
-                Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(8.dp).widthIn(max = 260.dp),
-                shape = MaterialTheme.shapes.small,
-                tonalElevation = 2.dp,
-            ) {
-                Column(Modifier.padding(8.dp)) {
-                    Legend("#c62828", stringResource(R.string.legend_urgent))
-                    Legend("#1565c0", stringResource(R.string.legend_routine))
-                    Legend("#2e7d32", stringResource(R.string.legend_recorded))
-                    Legend("#8a8a8a", stringResource(R.string.legend_done))
-                    Text(stringResource(R.string.tap_point), style = MaterialTheme.typography.labelSmall)
-                }
-            }
             // Buttons as well as pinching: one finger is enough to zoom (WCAG 2.5.1).
             Column(
                 Modifier.align(Alignment.CenterEnd).padding(8.dp),
@@ -208,13 +185,19 @@ private fun TaskMap(app: PhiApp, username: String, attribution: String, openTask
                 val map = loaded?.first
                 val zoomIn = stringResource(R.string.zoom_in)
                 val zoomOut = stringResource(R.string.zoom_out)
-                FilledTonalButton(onClick = { map?.animateCamera(CameraUpdateFactory.zoomIn()) }) {
-                    Text("+", modifier = Modifier.semantics { contentDescription = zoomIn })
-                }
-                FilledTonalButton(onClick = { map?.animateCamera(CameraUpdateFactory.zoomOut()) }) {
-                    Text("−", modifier = Modifier.semantics { contentDescription = zoomOut })
-                }
+                Zoom("+", zoomIn) { map?.animateCamera(CameraUpdateFactory.zoomIn()) }
+                Zoom("−", zoomOut) { map?.animateCamera(CameraUpdateFactory.zoomOut()) }
             }
+        }
+        // Under the map, not on it, so it never covers a task.
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp, 8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Legend("#c62828", stringResource(R.string.legend_urgent))
+                Legend("#1565c0", stringResource(R.string.legend_routine))
+                Legend("#2e7d32", stringResource(R.string.legend_recorded))
+                Legend("#8a8a8a", stringResource(R.string.legend_done))
+            }
+            Text(stringResource(R.string.tap_point), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -232,22 +215,30 @@ private fun problemText(problem: MapProblem): String = when (problem) {
 }
 
 @Composable
-private fun Legend(colour: String, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("●", color = Color(colour.toColorInt()))
-        Text(" $label", style = MaterialTheme.typography.labelSmall)
+private fun Zoom(sign: String, label: String, onClick: () -> Unit) = Surface(
+    onClick, Modifier.size(52.dp), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 3.dp,
+) {
+    Box(contentAlignment = Alignment.Center) {
+        Text(sign, Modifier.semantics { contentDescription = label }, style = MaterialTheme.typography.headlineSmall)
     }
 }
 
-private fun cameraFor(tasks: List<TaskRow>) = tasks.filter { it.lat != null && it.lng != null }
+@Composable
+private fun Legend(colour: String, label: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // A white ring, as on the map, so the dark dots also show in dark mode.
+        Box(Modifier.size(12.dp).background(Color.White, CircleShape).padding(1.5.dp).background(Color(colour.toColorInt()), CircleShape))
+        Text(label, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+/** Shows every task, or the whole island when there is none. */
+private fun cameraFor(tasks: List<TaskRow>, density: Float) = tasks.filter { it.lat != null && it.lng != null }
     .map { LatLng(it.lat!!, it.lng!!) }
     .let { points ->
         when (points.size) {
             0 -> CameraUpdateFactory.newLatLngBounds(ISLAND, 40)
             1 -> CameraUpdateFactory.newLatLngZoom(points[0], 15.0)
-            else -> CameraUpdateFactory.newLatLngBounds(
-                LatLngBounds.Builder().includes(points).build(),
-                120,
-            )
+            else -> CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().includes(points).build(), (48 * density).toInt())
         }
     }

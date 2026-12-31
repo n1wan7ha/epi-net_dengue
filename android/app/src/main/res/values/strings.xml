@@ -42,8 +42,6 @@
     <string name="my_tasks">My tasks</string>
     <string name="online">Online</string>
     <string name="offline">Offline</string>
-    <string name="waiting_to_send">Waiting to send: %1$d</string>
-    <string name="sent_and_refused" tools:ignore="PluralsCandidate">Sent: %1$d · Not accepted: %2$d</string>
     <string name="sign_in_ended_outbox">Your sign-in has ended. Sign out and in again to send them; they are kept safely.</string>
     <string name="send_now">Send now</string>
     <string name="refresh">Refresh</string>
@@ -53,12 +51,10 @@
     <string name="sign_out">Sign out</string>
     <string name="sign_out_unsent">Sign out (unsent records stay on this phone)</string>
     <string name="task_title" translatable="false">%1$s · %2$s</string>
-    <string name="priority_due">Priority: %1$s · due %2$s</string>
     <plurals name="reports">
         <item quantity="one">%d report</item>
         <item quantity="other">%d reports</item>
     </plurals>
-    <string name="reports_and_status" translatable="false">%1$s · %2$s</string>
     <string name="recorded_here">Inspection recorded on this phone</string>
     <string name="inspected_at">Inspected %1$s</string>
 
@@ -71,7 +67,6 @@
     <string name="priority_routine">routine</string>
     <string name="priority_high">high</string>
     <string name="priority_high_near_school">high, near a school</string>
-    <string name="status_assigned">assigned</string>
     <string name="status_done">done</string>
 
     <!-- Inspection form -->
@@ -88,7 +83,6 @@
     <string name="save">Save</string>
 
     <!-- Offline map -->
-    <string name="back_to_tasks">‹ Tasks</string>
     <string name="offline_map">Offline map</string>
     <string name="map_download_title">Download the map once, use it with no network</string>
     <string name="map_download_body">Streets, buildings and town names for all of Sri Lanka (about 70 MB, from OpenStreetMap). Use Wi-Fi if you can. A broken download continues where it stopped.</string>
@@ -112,4 +106,16 @@
     <string name="map_stopped_early">The download stopped early. Try again to continue it.</string>
     <string name="map_sign_in_ended">Your sign-in has ended. Sign out and in again, then download.</string>
     <string name="map_none_on_server">The server has no offline map yet.</string>
+
+    <!-- Task list and form: short labels -->
+    <string name="tasks">Tasks</string>
+    <string name="stat_waiting">To send</string>
+    <string name="stat_sent">Sent</string>
+    <string name="stat_refused">Not accepted</string>
+    <string name="to_do">To do: %1$d</string>
+    <string name="finished">Finished: %1$d</string>
+    <string name="due">Due %1$s</string>
+    <string name="overdue">Overdue since %1$s</string>
+    <string name="one_less">One less: %1$s</string>
+    <string name="one_more">One more: %1$s</string>
 </resources>

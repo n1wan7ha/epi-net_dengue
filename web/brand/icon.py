@@ -181,3 +181,36 @@ vector("ic_launcher_foreground", 108, 0.58, island)
 vector("ic_launcher_mono", 108, 0.58, one_colour("#000000"))
 vector("ic_logo", 48, 0.94, ripples + island, tile)
 vector("ic_note", 24, 1.1, one_colour("#FFFFFF"))
+
+# --- The PHI demo app: the same island on teal, with a tick for a finished inspection, so that
+# the two apps cannot be mixed up on one phone.
+RES = HERE.parents[1] / "android/app/src/main/res/drawable"
+TEAL = ((150, 90, 520), ((0, "#2b7f79"), (0.5, "#175753"), (1, "#0a2f2e")))
+PAPER = ((130, 40, 380, 320), ((0, "#ffffff"), (1, "#d3e9e4")))
+AMBER = ((150, 340, 330, 470), ((0, "#ffcf55"), (1, "#f0a01a")))
+TICK = "M206 392L244 428L318 352"
+teal = f'    <path android:pathData="M0 0H512V512H0Z">{fill("radial", TEAL)}</path>\n'
+
+
+def tick(colour, width=30):
+    return (
+        f'        <path android:pathData="{TICK}" android:strokeColor="{colour}" android:strokeWidth="{width}" '
+        'android:strokeLineCap="round" android:strokeLineJoin="round" />\n'
+    )
+
+
+phi = (
+    '        <group android:translateX="9" android:translateY="12">\n'
+    + "".join(plain(p, "#021a19", ' android:fillAlpha="0.35"') for p in bars)
+    + "        </group>\n"
+    + "".join(
+        f'        <path android:pathData="{p}">{fill("linear", f)}</path>\n'
+        for p, f in zip(bars, (PAPER, PAPER, AMBER))
+    )
+    + tick("#0A2F2E")
+)
+vector("ic_launcher_background", 108, 0.58, ripples, teal)
+vector("ic_launcher_foreground", 108, 0.58, phi)
+# Themed icons have one colour, so the lowest bar becomes the tick alone.
+vector("ic_launcher_mono", 108, 0.58, plain(bars[0], "#000000") + plain(bars[1], "#000000") + tick("#000000", 40))
+vector("ic_logo", 48, 0.94, ripples + phi, teal)

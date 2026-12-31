@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AppDownload } from "@/components/AppDownload";
 import { Home } from "@/components/Home";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { firstForecast } from "@/lib/server";
@@ -12,5 +13,11 @@ const madeAt = () => Date.now();
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  return <Home locale={lang} dict={getDictionary(lang)} first={await firstForecast()} madeAt={madeAt()} />;
+  const dict = getDictionary(lang);
+  return (
+    <>
+      <Home locale={lang} dict={dict} first={await firstForecast()} madeAt={madeAt()} />
+      <AppDownload dict={dict} />
+    </>
+  );
 }

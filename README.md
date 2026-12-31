@@ -6,6 +6,12 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 
 > **Status: in development.** Weekly forecasts are published at https://epi-net-dengue.vercel.app. EPI-NET is an independent research project. It is not medical advice and not a Ministry of Health product.
 
+## Get the Android app
+
+**[Download EPI-NET Dengue for Android](https://github.com/n1wan7ha/epi-net_dengue/releases/download/app-v0.2.0/EPI-NET-Dengue.apk)** (1.7 MB, Android 8 or newer, free, no account)
+
+The dengue level of your district, a weekly garden checklist, fever advice that works offline, and messages, in Sinhala, Tamil and English. Open the downloaded file and allow your browser to install it. [Details and file check](https://github.com/n1wan7ha/epi-net_dengue/releases/tag/app-v0.2.0). This is the public app; the health officers' app is a demo on mock data and is not offered for download.
+
 ## Progress
 
 | Part | Status |
@@ -17,6 +23,7 @@ Dengue reports in Sri Lanka are published as PDF files after each week ends. EPI
 | Climate data for each district from 2006 | Working |
 | Forecasting models and evaluation | Working (development results in the [model card](docs/model-card.md)) |
 | Public web app in Sinhala, Tamil and English | Live |
+| Public Android app | [Version 0.2.0](https://github.com/n1wan7ha/epi-net_dengue/releases/tag/app-v0.2.0) ([android/dengue/](android/dengue/README.md)) |
 | Demo tools for health officers, with an offline Android app | Backend, 8 watermarked screens and the offline PHI Android app working ([api/](api/README.md), [demo-web/](demo-web/README.md), [android/](android/README.md), mock data only) |
 
 ## How it will work

@@ -52,6 +52,7 @@ Every statement of fact on the public site must point to code, a test or a resul
 | Hospital list | OpenStreetMap, `ingest/hospitals.py` | Partly: it may be incomplete. The site says so, and shows the date the list was saved |
 | No accounts, no cookies, no tracking; location stays on the device | `web/src/lib/mine.ts`, `web/src/lib/district.ts`; the security policy in `web/next.config.ts` allows data only from this site and GitHub | Proven: seen in a browser on 29 December 2026, no cookies and only those two addresses |
 | The Android app's "Dengue where I am": the position is never sent or saved, only the district is kept on the phone | `android/dengue/src/main/java/lk/epinet/dengue/Here.kt` and `Area.kt`; `Store.kt` downloads two fixed files and sends nothing about the person | Proven: the saved settings were read on a phone on 31 December 2026 and held a district code, no position. Off until the person turns it on |
+| The Android app: free, no account, 1.7 MB, does not update itself, not on Google Play | `android/dengue/`; the release file on GitHub, with its SHA-256 | Proven: that exact file was installed and tried on Android 17 (emulator) on 31 December 2026 |
 | Opens without a connection | `web/public/sw.js` | Proven: tested offline on 30 December 2026 |
 
 ## Not claimed

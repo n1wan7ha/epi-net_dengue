@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -20,8 +22,8 @@ android {
         applicationId = "lk.epinet.dengue"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     // The hospital list and the district borders are the website's own files, so there is only one copy to update.
@@ -33,8 +35,21 @@ android {
         ignoreAssetsPatterns += listOf("latest.json", "alerts.json")
     }
 
+    // The key is private and never in the repo. Without it the release build is simply unsigned.
+    val keyFile = providers.gradleProperty("epinet.signing").orNull
+    if (keyFile != null) {
+        val key = Properties().apply { file(keyFile).inputStream().use(::load) }
+        signingConfigs.create("release") {
+            storeFile = file(key.getProperty("storeFile"))
+            storePassword = key.getProperty("storePassword")
+            keyAlias = key.getProperty("keyAlias")
+            keyPassword = key.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

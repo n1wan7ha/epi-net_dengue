@@ -256,6 +256,15 @@
     "review": "",
     "by": "Made by {name} as a research project. It is not a service of the Ministry of Health or the National Dengue Control Unit."
   },
+  "app": {
+    "link": "Android app",
+    "title": "Take it with you: the Android app",
+    "text": "Your district's dengue level, a weekly garden checklist, fever advice that works without internet, and messages when a level goes up. Free, no account.",
+    "button": "Download for Android ({size})",
+    "help": "For Android 8 or newer. Open the downloaded file. Android will ask if your browser may install apps: allow it for this once. The app does not update itself, so look here for new versions.",
+    "draft": "This is an early version. It is not on Google Play.",
+    "more": "Version {v}: details and file check on GitHub"
+  },
   "now": {
     "where": "Where",
     "when": "When",

@@ -188,11 +188,14 @@ def load(
     *,
     doubtful: bool = False,
     scale: dict[str, float] | None = None,
+    adjust: dict[tuple[date, str], float] | None = None,
 ) -> Data:
     """Join the history, the bulletins and the climate under one delay rule.
 
     For the sensitivity checks only: `doubtful` keeps doubtful history values
     as true values, and `scale` multiplies each district's history.
+    For the history experiment only: `adjust` multiplies single weeks, by week
+    end and district, and NaN makes a week missing.
     """
     history = [
         row
@@ -209,7 +212,9 @@ def load(
     weeks |= {(end - timedelta(days=6), end) for end in ends}
     calendar = Calendar([(start, end) for start, end in weeks])
 
-    cases, truth = _from_history(history, calendar, delay, doubtful=doubtful, scale=scale)
+    cases, truth = _from_history(
+        history, calendar, delay, doubtful=doubtful, scale=scale, adjust=adjust or {}
+    )
     newer_cases, newer_truth = _from_bulletins(bulletins, calendar, delay)
     cases += newer_cases
     truth |= newer_truth
@@ -247,6 +252,7 @@ def _from_history(
     *,
     doubtful: bool = False,
     scale: dict[str, float] | None = None,
+    adjust: dict[tuple[date, str], float] | None = None,
 ) -> tuple[list[CaseValue], dict[tuple[int, str], Truth]]:
     units: dict[int, dict[str, float]] = defaultdict(dict)
     trusted: dict[int, dict[str, float]] = defaultdict(dict)
@@ -259,15 +265,21 @@ def _from_history(
     cases: list[CaseValue] = []
     truth: dict[tuple[int, str], Truth] = {}
 
-    def scaled(counts: dict[str, float]) -> dict[str, float]:
+    def scaled(week: int, counts: dict[str, float]) -> dict[str, float]:
         totals = _by_district(counts)
-        return {d: n * scale[d] for d, n in totals.items()} if scale else totals
+        if scale:
+            totals = {d: n * scale[d] for d, n in totals.items()}
+        if adjust:
+            end = calendar.days(week)[1]
+            totals = {d: n * adjust.get((end, d), 1.0) for d, n in totals.items()}
+        return totals
 
     for week, counts in units.items():
         known = _assumed(calendar, week, delay)
         # Features see the raw values: the doubt labels were made with later weeks.
-        cases += [CaseValue(week, d, n, known, week) for d, n in scaled(counts).items()]
-        truth.update({(week, d): Truth(n, known) for d, n in scaled(trusted.get(week, {})).items()})
+        cases += [CaseValue(week, d, n, known, week) for d, n in scaled(week, counts).items()]
+        settled = scaled(week, trusted.get(week, {}))
+        truth.update({(week, d): Truth(n, known) for d, n in settled.items() if n == n})
     return cases, truth
 
 

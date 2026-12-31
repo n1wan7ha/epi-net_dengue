@@ -60,6 +60,8 @@ class Past:
         quantiles = np.array([self.log_quantiles[i] for i in keep]).reshape(
             len(weeks), len(DISTRICTS), len(QUANTILES)
         )
+        # No forecast was possible when a recent week was missing (history experiment).
+        truth[~np.isfinite(quantiles).all(axis=2)] = np.nan
         return quantiles, truth
 
 

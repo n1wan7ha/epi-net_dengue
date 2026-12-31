@@ -95,6 +95,7 @@ SHAP values (`epinet explain --year 2025`, and `--year 2019` to check stability)
 
 - **Development is a rehearsal.** The confirmatory test is the sealed 2026 hold-out, scored once. 2026 was an unusual year, and 52 weeks is a small test.
 - **The source changes when the hold-out starts** (WER history to 2025, NDCU bulletins from 2026), so a change in skill cannot be split from a change in data.
+- **The history misses cases.** It has 42% of the official total in 2022, 57% in 2021 and 53% to 76% from 2010 to 2016 ([decision 10](decisions/0010-history-misses-cases.md)). Two corrected versions did not give clearly better forecasts. The main model beats seasonal-naive and SARIMA both in the faulty years and in the complete ones.
 - **Assumed delays.** Before June 2026 there are no real publication times, so a 2-week delay is assumed throughout.
 - **Rare outbreaks are hard to spot.** Where outbreaks are rare (Vavuniya 8%, Mullaitivu 7% of weeks), PR-AUC is low (0.40, 0.44).
 - **SHAP is not cause.** It shows what the model uses, not what causes dengue; inputs that move together (season, humidity, rain) share credit.

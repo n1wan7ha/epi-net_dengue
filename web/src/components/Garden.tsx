@@ -105,7 +105,7 @@ export function GardenSection({ dict }: { dict: Dictionary }) {
           <div className="progress" aria-hidden="true">
             {t.items.map((item, i) => <i key={item} data-on={i < cleared.length ? "" : undefined} />)}
           </div>
-          <p className="font-semibold">{t.cleared.replace("{n}", String(cleared.length))}</p>
+          {cleared.length === 0 && <p className="font-semibold">{t.cleared.replace("{n}", "0")}</p>}
           <div aria-live="polite" className="grid gap-2">
             <p>{text}</p>
             {last !== null && <p className="tip"><strong>{t.items[last]}:</strong> {t.tips[last]}</p>}

@@ -21,7 +21,6 @@
     "nav": {
       "home": "Home",
       "fever": "I have a fever",
-      "travel": "Before you travel",
       "clean": "Weekly clean-up",
       "weather": "Weather warnings",
       "data": "Map and charts",
@@ -261,13 +260,20 @@
     "title": "Take it with you: the Android app",
     "text": "Your district's dengue level, a weekly garden checklist, fever advice that works without internet, and messages when a level goes up. Free, no account.",
     "button": "Download for Android ({size})",
-    "help": "For Android 8 or newer. Open the downloaded file. Android will ask if your browser may install apps: allow it for this once. The app does not update itself, so look here for new versions.",
     "draft": "This is an early version. It is not on Google Play.",
-    "more": "Version {v}: details and file check on GitHub"
+    "more": "Version {v}: details and file check on GitHub",
+    "how": "How to install it, in 3 steps",
+    "steps": [
+      "Tap the download button, then open the downloaded file.",
+      "Android will ask if your browser may install apps. Allow it for this once.",
+      "Tap Install. You need Android 8 or newer."
+    ],
+    "update": "The app does not update itself, so look here for new versions.",
+    "check": "File check (SHA-256):"
   },
   "now": {
     "where": "Where",
-    "when": "When",
+    "when": "Choose a week",
     "thisWeek": "This week",
     "nextWeek": "Next week",
     "from": "From {date}",
@@ -278,17 +284,17 @@
       "Very high"
     ],
     "say": [
-      "Dengue is not unusually high in {place} {when}",
-      "Dengue may be higher than usual in {place} {when}",
-      "Dengue is likely to be high in {place} {when}",
-      "Dengue is very likely to be high in {place} {when}"
+      "Expected dengue level in {place} {when}: low",
+      "Expected dengue level in {place} {when}: moderate",
+      "Expected dengue level in {place} {when}: high",
+      "Expected dengue level in {place} {when}: very high"
     ],
     "sayNone": "There is no forecast for {place} {when}",
     "inThisWeek": "this week",
     "inNextWeek": "next week",
     "inWeekOf": "in the week from {date}",
     "whyLow": "There can still be dengue here. Keep clearing water once a week.",
-    "whyHigh": "High means more people falling ill than in most past years at this time. A few minutes clearing water makes a real difference.",
+    "whyHigh": "High or very high means the district will probably have more cases than in most past years at this time. A few minutes clearing water makes a real difference.",
     "numbers": "More about these numbers",
     "likely": "Most likely {n} reported cases in the whole district. 8 times out of 10, the real count should be between {low} and {high} (80% range).",
     "usual": "A usual week at this time of year has up to {n}.",
@@ -358,7 +364,18 @@
     "unofficial": "EPI-NET is a research project, not an official health service.",
     "gardenTitle": "Check your garden for standing water",
     "orFewer": "or fewer",
-    "casesIn": "Cases in the whole district in one week"
+    "casesIn": "Cases in the whole district in one week",
+    "addChip": "+ Add a place",
+    "kalmunai": "Ampara includes the Kalmunai health division, which the official reports count separately.",
+    "cleared": "{n} of 6 checked",
+    "tips": [
+      "Clear out leaves so that rainwater can flow away.",
+      "Keep the lid closed tightly.",
+      "Empty the plates under the pots.",
+      "Throw it away, or keep it under cover.",
+      "Turn it upside down when it is empty.",
+      "Collect them and throw them away."
+    ]
   },
   "places": {
     "title": "My places and trips",

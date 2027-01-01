@@ -1,1 +1,7 @@
-{ "version": "0.2.0", "tag": "app-v0.2.0", "file": "EPI-NET-Dengue.apk", "size": "1.7 MB" }
+{
+  "version": "0.2.0",
+  "tag": "app-v0.2.0",
+  "file": "EPI-NET-Dengue.apk",
+  "size": "1.7 MB",
+  "sha256": "202179f40b61cb1f519cedac85837cf0325c0e376f0bbe4f6b2a65349eb92611"
+}

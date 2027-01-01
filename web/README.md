@@ -4,7 +4,7 @@ A static Next.js site in Sinhala, Tamil and English: it answers "what does dengu
 
 | Page | What it is for |
 |---|---|
-| `/` | Pick a district and a week, read the answer in words, tap through the garden checklist, compare saved places, see the weeks ahead and the map |
+| `/` | Pick a district and one of the next weeks, read the expected level and the numbers, then what to do, the garden checklist, the map and saved places |
 | `/fever/` | Danger signs first, then care at home and the hospital finder |
 | `/safety/` | The weekly clean-up, with a calendar reminder file made in the browser |
 | `/weather/` | Official warnings in force and what to do, each step taken from an official source |
@@ -13,6 +13,7 @@ A static Next.js site in Sinhala, Tamil and English: it answers "what does dengu
 
 - **Wording:** the four levels compare a district with its own past years. The site never says that a place or a person is safe, because a district forecast cannot know that.
 - **Saved choices:** the chosen district, saved places and garden progress stay in the browser's local storage (`src/lib/mine.ts`). The garden starts again each Monday.
+- **Shared links:** a link such as `/en/#district=galle&week=2027-01-04` opens that district and week without changing the saved one (`src/lib/view.ts`). The choice is after the `#` on purpose: browsers do not send that part to the host, so a district found from someone's location is not sent either.
 
 - **Data:** the browser loads `site/latest.json` from the `live-forecasts` branch, written each week by `epinet site-data`. If that fails it tries `/data/latest.json`. Set `NEXT_PUBLIC_DATA_URL` to use another copy.
 - **Weather warnings:** the browser loads `site/alerts.json` from the same branch. A GitHub job (`.github/workflows/dmc-alerts.yml`) runs `epinet dmc-alerts` (planned every 30 minutes, but GitHub starts it only every few hours; the owner's laptop also starts it every hour it is on): it keeps the Disaster Management Centre's advisories of the last 3 days and links to DMC's own PDFs, unchanged. The banner shows those from the last 24 hours. Set `NEXT_PUBLIC_ALERTS_URL` to use another copy.

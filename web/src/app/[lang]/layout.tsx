@@ -48,7 +48,6 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   const [before, after] = dict.footer.by.split("{name}");
   const nav = [
     { href: `/${lang}/`, label: dict.site.nav.home },
-    { href: `/${lang}/#places`, label: dict.site.nav.travel },
     { href: `/${lang}/safety/`, label: dict.site.nav.clean },
     { href: `/${lang}/weather/`, label: dict.site.nav.weather },
     { href: `/${lang}/data/`, label: dict.site.nav.data },
@@ -63,27 +62,35 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
         >
           {dict.site.skip}
         </a>
-        <header style={{ background: "var(--sky)", padding: "12px max(5vw, 16px)" }}>
-          <div className="in flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href={`/${lang}/`} className="flex items-center gap-2.5 text-xl font-bold">
+        <header className="top">
+          <div className="in flex items-center gap-x-5">
+            <Link href={`/${lang}/`} className="flex min-w-0 items-center gap-2.5 text-xl font-bold">
               <Image src="/icons/icon-192.png" alt="" width={40} height={40} unoptimized />
               {dict.site.name}
             </Link>
-            <nav aria-label={dict.site.name} className="order-3 flex w-full flex-wrap gap-x-5">
+            <div className="ml-auto hidden md:block">
+              <LanguageSwitcher current={lang} label={dict.site.languages} />
+            </div>
+            <Link href={`/${lang}/fever/`} className="btn btn-red ml-auto gap-2 md:ml-0">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 1h4v5h5v4h-5v5H6v-5H1V6h5z" fill="currentColor" /></svg>
+              {dict.site.nav.fever}
+            </Link>
+          </div>
+        </header>
+        <div className="menu">
+          <div className="in flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="md:hidden">
+              <LanguageSwitcher current={lang} label={dict.site.languages} />
+            </div>
+            <nav aria-label={dict.site.name} className="flex flex-wrap gap-x-5">
               {nav.map((item) => (
                 <Link key={item.href} href={item.href} className="py-1 font-medium underline-offset-4 hover:underline">
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <div className="order-2 md:order-1 md:ml-auto">
-              <LanguageSwitcher current={lang} label={dict.site.languages} />
-            </div>
-            <Link href={`/${lang}/fever/`} className="btn btn-red order-1 ml-auto md:order-2 md:ml-0">
-              {dict.site.nav.fever}
-            </Link>
           </div>
-        </header>
+        </div>
         <AlertStrip locale={lang} dict={dict} />
         {dict.footer.review && (
           <aside className="bg-surface px-4 py-2 text-center text-sm text-ink-2">{dict.footer.review}</aside>

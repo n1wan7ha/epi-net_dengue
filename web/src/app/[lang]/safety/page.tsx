@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
-import { Garden, GardenProgress } from "@/components/Garden";
+import { GardenSection } from "@/components/Garden";
 import { ReminderButton } from "@/components/ReminderButton";
 import { Steps } from "@/components/Steps";
 import { getDictionary, hasLocale } from "@/lib/i18n";
@@ -13,16 +13,15 @@ export default async function CleanUpPage({ params }: PageProps<"/[lang]/safety"
   const c = dict.clean;
   return (
     <article>
-      <div className="hero">
+      <div className="hero" style={{ paddingBottom: 0 }}>
         <div className="in">
           <header className="answer">
             <h1 className="t1">{c.title}</h1>
             <p>{c.intro}</p>
           </header>
-          <Garden dict={dict} />
         </div>
       </div>
-      <GardenProgress dict={dict} />
+      <GardenSection dict={dict} />
       <div className="band">
         <div className="in two">
           <section className="grid gap-5">

@@ -3,6 +3,7 @@ import { band, type Forecast, goodForecast, hasEnded, nextDue, type SiteData, sr
 import { formatChance, formatDate, formatDateTime, formatWeek, getDictionary, LOCALES } from "@/lib/i18n";
 import { oftenTooLow, openWeeks, startWeek, weeksAhead } from "@/lib/level";
 import { shareText } from "@/lib/share";
+import { readHash, slug, viewHash } from "@/lib/view";
 
 const days: [string, string][] = [
   ["2026-12-21", "2026-12-27"],
@@ -93,17 +94,45 @@ describe("a damaged forecast file is not shown", () => {
   });
 });
 
+const place = { ...file().districts[0], name: { en: "Nuwara Eliya", si: "a", ta: "a" } };
+
+describe("a shared link", () => {
+  test("opens the same district and week", () => {
+    expect(readHash(viewHash(place, "2026-12-28"))).toEqual({ place: slug(place), week: "2026-12-28" });
+  });
+  test("keeps the district after the #, which browsers never send to the host", () => {
+    const url = new URL(`https://example.org/en/${viewHash(place, "2026-12-28")}`);
+    expect(url.pathname + url.search).toBe("/en/");
+  });
+  test.each(["", "#map", "#places", "#district=", "#district=<b>", "#week=2026-12-28"])("ignores %s", (hash) => {
+    expect(readHash(hash)).toBeNull();
+  });
+  test("keeps the district when the week is not a date", () => {
+    expect(readHash("#district=galle&week=soon")).toEqual({ place: "galle", week: null });
+  });
+});
+
+test.each(LOCALES)("the headline names the level exactly as the scale does: %s", (locale) => {
+  const { levels, say } = getDictionary(locale).now;
+  say.forEach((sentence, i) => expect(sentence.toLowerCase().endsWith(` ${levels[i].toLowerCase()}`)).toBe(true));
+});
+
+test.each(LOCALES)("every garden item has a tip: %s", (locale) => {
+  const { items, tips } = getDictionary(locale).now;
+  expect(tips).toHaveLength(items.length);
+});
+
 describe("the shared message", () => {
   test("carries its own dates, range and warning", () => {
-    expect(shareText("Dengue may be higher", forecast[1], "2026-12-29T13:53:45+00:00", "en", getDictionary("en"))).toBe(
+    expect(shareText("Dengue may be higher", place, forecast[1], "2026-12-29T13:53:45+00:00", "en", getDictionary("en"))).toBe(
       "Dengue may be higher.\n" +
         "Forecast for 28 Dec – 3 Jan: about 4 reported cases in the whole district, 80% range 2–6. Made on 29 Dec 2026; it can be wrong.\n" +
         "Empty standing water once a week. For fever, use only paracetamol.\n" +
-        "https://epi-net-dengue.vercel.app/en/",
+        "https://epi-net-dengue.vercel.app/en/#district=nuwara-eliya&week=2026-12-28",
     );
   });
   test.each(LOCALES)("has nothing left to fill in: %s", (locale) => {
-    expect(shareText("x", forecast[1], "2026-12-29", locale, getDictionary(locale))).not.toMatch(/[{}]|undefined|NaN/);
+    expect(shareText("x", place, forecast[1], "2026-12-29", locale, getDictionary(locale))).not.toMatch(/[{}]|undefined|NaN/);
   });
 });
 

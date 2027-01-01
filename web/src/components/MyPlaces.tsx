@@ -8,7 +8,7 @@ import { change, type Kind, KINDS, useMine } from "@/lib/mine";
 import { DistrictOptions } from "./Home";
 
 /** The visitor's own places side by side, for the week chosen above. Saved in this browser only. */
-export function MyPlaces({ data, home, step, locale, dict }: { data: SiteData; home: District; step: number; locale: Locale; dict: Dictionary }) {
+export function MyPlaces({ data, home, shown, onShow, step, locale, dict }: { data: SiteData; home: District; shown: District; onShow: (d: District) => void; step: number; locale: Locale; dict: Dictionary }) {
   const t = dict.places;
   const { places } = useMine();
   const [kind, setKind] = useState<Kind>("work");
@@ -20,29 +20,39 @@ export function MyPlaces({ data, home, step, locale, dict }: { data: SiteData; h
     return <span className="level" style={levelStyle(level)}>{level === null ? dict.home.noData : dict.now.levels[level]}</span>;
   };
 
+  const name = (d: District) =>
+    d.code === shown.code ? (
+      <><strong>{d.name[locale]}</strong> <span className="soft">({t.showing})</span></>
+    ) : (
+      <button type="button" className="font-bold underline underline-offset-4" aria-label={t.show.replace("{place}", d.name[locale])} onClick={() => onShow(d)}>{d.name[locale]}</button>
+    );
+
   return (
     <div>
       <h2 className="t2">{t.title}</h2>
       <p className="soft mt-1">{t.private}</p>
       <ul className="mt-2">
         <li className="place-row">
-          <div><strong>{home.name[locale]}</strong><br /><span className="soft">{t.showing}</span></div>
+          <div>
+            {name(home)}
+            <br />
+            <span className="soft">{dict.home.mine.title}</span>
+          </div>
           {levelOf(home)}
           <span />
         </li>
         {places.map((p, i) => {
           const district = byCode.get(p.code);
           if (!district) return null;
-          const name = district.name[locale];
           return (
             <li key={`${p.kind}-${p.code}-${i}`} className="place-row">
               <div>
-                <button type="button" className="font-bold underline underline-offset-4" aria-label={t.show.replace("{place}", name)} onClick={() => change({ district: p.code })}>{name}</button>
+                {name(district)}
                 <br />
                 <span className="soft">{t.kinds[p.kind]}</span>
               </div>
               {levelOf(district)}
-              <button type="button" className="btn" aria-label={t.removeOne.replace("{place}", name)} onClick={() => change({ places: places.filter((_, j) => j !== i) })}>{t.remove}</button>
+              <button type="button" className="btn" aria-label={t.removeOne.replace("{place}", district.name[locale])} onClick={() => change({ places: places.filter((_, j) => j !== i) })}>{t.remove}</button>
             </li>
           );
         })}

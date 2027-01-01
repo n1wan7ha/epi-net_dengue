@@ -11,7 +11,7 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
   const path = usePathname() ?? `/${current}/`;
   const rest = path.replace(/^\/(en|si|ta)/, "");
   return (
-    <nav aria-label={label} className="flex gap-3 text-sm">
+    <nav aria-label={label} className="langs">
       {LOCALES.map((locale) => (
         <Link
           key={locale}
@@ -19,7 +19,6 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
           lang={locale}
           hrefLang={locale}
           aria-current={locale === current ? "page" : undefined}
-          className={locale === current ? "font-semibold underline underline-offset-4" : "hover:underline"}
         >
           {NAMES[locale]}
         </Link>

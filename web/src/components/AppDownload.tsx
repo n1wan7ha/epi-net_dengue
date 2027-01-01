@@ -19,7 +19,14 @@ export function AppDownload({ dict }: { dict: Dictionary }) {
               {t.button.replace("{size}", app.size)}
             </a>
           </p>
-          <p className="soft">{t.help}</p>
+          <details>
+            <summary className="min-h-8 cursor-pointer font-semibold">{t.how}</summary>
+            <ol className="mt-1 list-decimal space-y-1 pl-6">
+              {t.steps.map((line) => <li key={line}>{line}</li>)}
+            </ol>
+            <p className="mt-2 break-all text-sm">{t.check} <code>{app.sha256}</code></p>
+          </details>
+          <p className="soft">{t.update}</p>
           <p className="soft">
             {t.draft} <a className="underline" href={`${RELEASES}/tag/${app.tag}`}>{t.more.replace("{v}", app.version)}</a>
           </p>

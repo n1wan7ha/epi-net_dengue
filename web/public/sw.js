@@ -5,7 +5,7 @@
 // Pages and data: network first (fresh when online), the saved copy when not.
 // Built scripts (/_next/static, names change with content): saved copy first.
 
-const VERSION = "v11";
+const VERSION = "v12";
 const SHELL = `epinet-shell-${VERSION}`;
 // Not versioned, so the last good forecast survives a site update.
 const DATA = "epinet-data";

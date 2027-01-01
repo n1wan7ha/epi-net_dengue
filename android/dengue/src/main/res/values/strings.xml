@@ -20,7 +20,7 @@
     <string name="todo_high">Do these 3 things in %1$s</string>
     <string name="todo_low">3 good habits, even in a quiet week</string>
     <string name="why_low">There can still be dengue here. Keep clearing water once a week.</string>
-    <string name="why_high">High means more people falling ill than in most past years at this time. A few minutes clearing water makes a real difference.</string>
+    <string name="why_high">High or very high means the district will probably have more cases than in most past years at this time. A few minutes clearing water makes a real difference.</string>
     <string name="places">My places and trips</string>
     <string name="places_empty">Add your work, a school, family or a trip to compare them.</string>
     <string name="add_place">Add place</string>
@@ -116,10 +116,10 @@
         <item>Very high</item>
     </string-array>
     <string-array name="say">
-        <item>Dengue is not unusually high in %1$s %2$s</item>
-        <item>Dengue may be higher than usual in %1$s %2$s</item>
-        <item>Dengue is likely to be high in %1$s %2$s</item>
-        <item>Dengue is very likely to be high in %1$s %2$s</item>
+        <item>Expected dengue level in %1$s %2$s: low</item>
+        <item>Expected dengue level in %1$s %2$s: moderate</item>
+        <item>Expected dengue level in %1$s %2$s: high</item>
+        <item>Expected dengue level in %1$s %2$s: very high</item>
     </string-array>
     <string-array name="items">
         <item>Roof gutter</item>

@@ -2,7 +2,7 @@
 
 Every statement of fact on the public site must point to code, a test or a result in this repository. If one cannot be proven, it is corrected or removed. Commands run in `pipeline/` as `epinet ...`.
 
-**Last checked:** 30 December 2026. **Status:** *Proven* means that code and a test or result support it. *Partly* means that something is assumed or not yet complete, and the site says so.
+**Last checked:** 1 January 2027. **Status:** *Proven* means that code and a test or result support it. *Partly* means that something is assumed or not yet complete, and the site says so.
 
 ## The model
 
@@ -38,7 +38,9 @@ Every statement of fact on the public site must point to code, a test or a resul
 |---|---|---|---|
 | "Unusually high week": more cases than in three of four past years at this time, and at least 5 | `reporting.thresholds` | `test_reporting.py` | Proven |
 | The chance of it | `reporting.chance_above`, read from the forecast's quantiles | Brier score 0.160 against 0.271 for last year's numbers, 2020-2025 | Proven. It is about the district's count, not about one person |
-| Low, moderate, high, very high at 25%, 50% and 75% | `web/src/lib/data.ts`, `band` | `web/tests/forecast.test.ts` | Our own labels, not an official alert |
+| Low, moderate, high, very high at 25%, 50% and 75% | `web/src/lib/data.ts`, `band` | `web/tests/forecast.test.ts`: the headline names the level exactly as the scale does | Our own labels, not an official alert |
+| "High or very high means the district will probably have more cases than in most past years" | The same: a chance of 50% or more | The same | Proven as what the level means. The forecast itself can be wrong |
+| Ampara includes Kalmunai, which official reports count separately | `units.py`, `district_of` | `test_features.py`, `test_history.py`; bulletins have 26 rows | Proven |
 | "Why this forecast?" | `explain.py`, `drivers.py` (SHAP) | `test_explain.py`, `test_drivers.py`: the parts add up to the forecast | Proven. It explains the model, not the cause of dengue |
 | Dates, next forecast and model version in "About this data" and in the shared message | `web/src/components/AboutData.tsx`, `web/src/lib/share.ts`, read from the forecast file | `web/tests/forecast.test.ts` | Proven |
 
@@ -50,7 +52,7 @@ Every statement of fact on the public site must point to code, a test or a resul
 | Sinhala and Tamil texts | Drafts | Partly: fluent speakers have not checked them yet. Every page says so |
 | Weather warnings come from the Disaster Management Centre | `ingest/dmc.py`, checked from GitHub on a schedule | Proven. The site shows the issue time and links the official document. It shows warnings of the last 24 hours, because the documents do not give an end time in a form we can read |
 | Hospital list | OpenStreetMap, `ingest/hospitals.py` | Partly: it may be incomplete. The site says so, and shows the date the list was saved |
-| No accounts, no cookies, no tracking; location stays on the device | `web/src/lib/mine.ts`, `web/src/lib/district.ts`; the security policy in `web/next.config.ts` allows data only from this site and GitHub | Proven: seen in a browser on 29 December 2026, no cookies and only those two addresses |
+| No accounts, no cookies, no tracking; location stays on the device | `web/src/lib/mine.ts`, `web/src/lib/district.ts`, `web/src/lib/view.ts` (shared links keep the district after the `#`); the security policy in `web/next.config.ts` allows data only from this site and GitHub | Proven: seen in a browser on 29 December 2026, no cookies and only those two addresses |
 | The Android app's "Dengue where I am": the position is never sent or saved, only the district is kept on the phone | `android/dengue/src/main/java/lk/epinet/dengue/Here.kt` and `Area.kt`; `Store.kt` downloads two fixed files and sends nothing about the person | Proven: the saved settings were read on a phone on 31 December 2026 and held a district code, no position. Off until the person turns it on |
 | The Android app: free, no account, 1.7 MB, does not update itself, not on Google Play | `android/dengue/`; the release file on GitHub, with its SHA-256 | Proven: that exact file was installed and tried on Android 17 (emulator) on 31 December 2026 |
 | Opens without a connection | `web/public/sw.js` | Proven: tested offline on 30 December 2026 |

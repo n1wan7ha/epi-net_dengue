@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useMine, change } from "@/lib/mine";
 import type { Dictionary } from "@/lib/i18n";
 
@@ -14,11 +15,13 @@ const ITEMS = [
 ];
 
 /** The picture is the checklist: tap everything that can hold water. Starts again each Monday. */
-export function Garden({ dict }: { dict: Dictionary }) {
+function Garden({ dict, onTap }: { dict: Dictionary; onTap: (i: number) => void }) {
   const t = dict.now;
   const { cleared } = useMine();
-  const flip = (i: number) =>
+  const flip = (i: number) => {
     change({ cleared: cleared.includes(i) ? cleared.filter((x) => x !== i) : [...cleared, i] });
+    onTap(i);
+  };
 
   return (
     <div className="garden-box">
@@ -82,10 +85,11 @@ export function Garden({ dict }: { dict: Dictionary }) {
   );
 }
 
-/** How far the checklist has come, on the red earth under the picture. */
-export function GardenProgress({ dict }: { dict: Dictionary }) {
+/** The checklist: how far it has come, a short tip for the item just tapped, and the picture. */
+export function GardenSection({ dict }: { dict: Dictionary }) {
   const t = dict.now;
   const { cleared } = useMine();
+  const [last, setLast] = useState<number | null>(null);
   const next = t.items.find((_, i) => !cleared.includes(i));
   const text =
     cleared.length === 0
@@ -94,18 +98,28 @@ export function GardenProgress({ dict }: { dict: Dictionary }) {
         ? t.tapSome.replace("{n}", String(cleared.length)).replace("{item}", next)
         : t.tapAll;
   return (
-    <div className="earth">
+    <section className="garden-band" aria-labelledby="garden-title">
       <div className="in">
-        <div className="min-w-0 flex-1 basis-[300px]">
-          <h2 className="t3">{t.gardenTitle}</h2>
-          <p aria-live="polite">{text}</p>
+        <div className="garden-text">
+          <h2 className="t2" id="garden-title">{t.gardenTitle}</h2>
+          <div className="progress" aria-hidden="true">
+            {t.items.map((item, i) => <i key={item} data-on={i < cleared.length ? "" : undefined} />)}
+          </div>
+          <p className="font-semibold">{t.cleared.replace("{n}", String(cleared.length))}</p>
+          <div aria-live="polite" className="grid gap-2">
+            <p>{text}</p>
+            {last !== null && <p className="tip"><strong>{t.items[last]}:</strong> {t.tips[last]}</p>}
+          </div>
+          {cleared.length > 0 && (
+            <p>
+              <button type="button" className="btn" onClick={() => { change({ cleared: [] }); setLast(null); }}>
+                {t.again}
+              </button>
+            </p>
+          )}
         </div>
-        {cleared.length > 0 && (
-          <button type="button" className="btn" onClick={() => change({ cleared: [] })}>
-            {t.again}
-          </button>
-        )}
+        <Garden dict={dict} onTap={setLast} />
       </div>
-    </div>
+    </section>
   );
 }
